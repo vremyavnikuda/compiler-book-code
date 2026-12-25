@@ -1,0 +1,4 @@
+//@ отвергается: unterminated block comment
+main() {
+    /* забыли закрыть
+}

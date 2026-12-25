@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "E2020"
+enum Shape {
+    Dot,
+    Circle(r as int),
+}
+
+main() {
+    xs as List<Shape> = [Shape::Dot];
+    hit as bool = xs.any[Shape::Circle(_)](true);
+    print("{hit}");
+}

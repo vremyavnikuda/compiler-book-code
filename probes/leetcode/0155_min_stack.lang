@@ -1,0 +1,47 @@
+//@ expect: run-pass
+//@ stdout: contains "getMin: -3"
+//@ stdout: contains "top: 0"
+//@ stdout: contains "getMin после pop: -2"
+entity MinStack {
+    values as mut List<int> = [];
+    mins as mut List<int> = [];
+    height as mut int = 0;
+
+    push(val as int) mut {
+        low as mut int = val;
+        if state.height > 0 && state.mins[state.height - 1] < val {
+            low = state.mins[state.height - 1];
+        }
+        if state.height < state.values.len() {
+            state.values[state.height] = val;
+            state.mins[state.height] = low;
+        } else {
+            state.values.push(val);
+            state.mins.push(low);
+        }
+        state.height = state.height + 1;
+    }
+
+    pop() mut {
+        state.height = state.height - 1;
+    }
+
+    top() as int {
+        return state.values[state.height - 1];
+    }
+
+    get_min() as int {
+        return state.mins[state.height - 1];
+    }
+}
+
+main() {
+    s as mut MinStack = MinStack {};
+    s.push(-2);
+    s.push(0);
+    s.push(-3);
+    print("getMin: {s.get_min()}");
+    s.pop();
+    print("top: {s.top()}");
+    print("getMin после pop: {s.get_min()}");
+}

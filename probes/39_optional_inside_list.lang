@@ -1,0 +1,9 @@
+//@ stdout: contains "0"
+count(xs as List<~int>) as int {
+    return xs.len();
+}
+
+main() {
+    xs as List<~int> = [];
+    print("{count(xs)}");
+}

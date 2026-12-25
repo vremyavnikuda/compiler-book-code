@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "1 2 3"
+main() {
+    fail as int = 1;
+    try as mut int = 2;
+    try = try + fail - 1;
+    print("{fail} {try} {fail + try}");
+}

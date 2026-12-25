@@ -1,0 +1,24 @@
+//@ expect: check-fail
+//@ stderr: contains "E6002"
+struct Node {
+    n as mut int;
+}
+
+try_edit<(E)>(
+    node as mut Node, edit as (MutRef<Node>) as int (E),
+) as int (E) {
+    view as MutRef<Node> = node.mut_ref();
+    return edit(view);
+}
+
+empty(n as MutRef<Node>) as int () {
+    return 1;
+}
+
+bad() (pure) {
+    a as mut Node = Node { n = 1 };
+    try_edit(a, empty)~;
+}
+
+main() {
+}

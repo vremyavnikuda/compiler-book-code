@@ -1,0 +1,6 @@
+//@ отвергается: holds storage of its own
+main() {
+    outer as List<List<int>> = [[1], [2, 3]];
+    twin as List<List<int>> = outer.copy();
+    print("{twin}");
+}

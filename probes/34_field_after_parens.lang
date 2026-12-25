@@ -1,0 +1,10 @@
+//@ stdout: contains "да"
+struct Box {
+    x as int;
+}
+
+main() {
+    if (Box { x = 1 }).x == 1 {
+        print("да");
+    }
+}

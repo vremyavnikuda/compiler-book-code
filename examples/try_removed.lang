@@ -1,0 +1,5 @@
+//@ отвергается: `try` was removed
+main() {
+    n as int = try { 1 }.or_value(0);
+    print(n);
+}

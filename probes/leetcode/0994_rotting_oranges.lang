@@ -1,0 +1,57 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 4"
+//@ stdout: contains "пример 2: -1"
+//@ stdout: contains "пример 3: 0"
+rotting(start as List<List<int>>) as int {
+    grid as mut List<List<int>> = start;
+    m as int = grid.len();
+    n as int = grid[0].len();
+    qi as mut List<int> = [];
+    qj as mut List<int> = [];
+    fresh as mut int = 0;
+    for i in 0..m {
+        for j in 0..n {
+            if grid[i][j] == 2 {
+                qi.push(i);
+                qj.push(j);
+            } else if grid[i][j] == 1 {
+                fresh = fresh + 1;
+            }
+        }
+    }
+    dirs as List<int> = [-1, 0, 1, 0, -1];
+    head as mut int = 0;
+    minutes as mut int = 0;
+    while head < qi.len() && fresh > 0 {
+        minutes = minutes + 1;
+        layer_end as int = qi.len();
+        while head < layer_end {
+            i as int = qi[head];
+            j as int = qj[head];
+            head = head + 1;
+            for k in 0..4 {
+                x as int = i + dirs[k];
+                y as int = j + dirs[k + 1];
+                if x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1 {
+                    grid[x][y] = 2;
+                    qi.push(x);
+                    qj.push(y);
+                    fresh = fresh - 1;
+                    if fresh == 0 {
+                        return minutes;
+                    }
+                }
+            }
+        }
+    }
+    if fresh > 0 {
+        return -1;
+    }
+    return 0;
+}
+
+main() {
+    print("пример 1: {rotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]])}");
+    print("пример 2: {rotting([[2, 1, 1], [0, 1, 1], [1, 0, 1]])}");
+    print("пример 3: {rotting([[0, 2]])}");
+}

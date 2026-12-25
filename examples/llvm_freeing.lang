@@ -1,0 +1,24 @@
+//@ печатает: длина 3
+//@ печатает: взяли 2
+//@ печатает: готово
+build() as List<int> {
+    return [1, 2, 3];
+}
+
+hold(twice as bool) as int {
+    first as List<int> = build();
+    if twice {
+        second as List<int> = build();
+        second~;
+        return 2;
+    }
+    first~;
+    return 1;
+}
+
+main() {
+    nums as List<int> = build();
+    print("длина {nums.len()}");
+    print("взяли {hold(true)}");
+    print("готово");
+}

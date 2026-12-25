@@ -1,0 +1,16 @@
+//@ expect: check-fail
+//@ stderr: contains "`fail` was removed"
+//@ stderr: contains "`try` was removed"
+enum E {
+    X,
+    Y,
+}
+
+give() as ~int {
+    fail E::X;
+}
+
+main() {
+    n as int = try give();
+    print("{n}");
+}

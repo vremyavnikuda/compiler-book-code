@@ -1,0 +1,7 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+main() {
+    nothing as List<i8> = [];
+    x as ~i8 = nothing.first();
+    print(x.or(127) + 1);
+}

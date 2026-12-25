@@ -1,0 +1,10 @@
+//@ stdout: contains "-1"
+main() {
+    arena(bytes(64), "x") { |a|
+        s as MutSpan<int> = a.alloc_zeroed(4);
+        s.set(0, 1)~;
+        big as i128 = 18446744073709551616;
+        v as ~int = s.get(big);
+        print("{v.or(-1)}");
+    };
+}

@@ -1,0 +1,19 @@
+//@ expect: run-pass
+//@ stdout: contains "10, 1, 3, 7"
+struct Point {
+    x as int;
+    y as int;
+}
+
+first(items as List<int>) as ~int {
+    return items.first();
+}
+
+main() {
+    nums as List<int> = [1, 2, 3];
+    p as Point = Point { x = 10, y = 20 };
+    head as int = first(nums.copy()).or(0);
+    if nums.len() != 0 {
+        print("{p.x}, {head}, {nums.len()}, {3 + 4}");
+    }
+}

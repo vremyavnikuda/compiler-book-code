@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "E9007"
+const A as int = helper();
+const B as int = 3;
+
+helper() as int (pure) {
+    return B;
+}
+
+main() {
+    print("{A}");
+}

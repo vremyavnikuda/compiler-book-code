@@ -1,0 +1,7 @@
+//@ expect: run-pass
+main() {
+    print("Hello, Lang");
+    name as string = "мир";
+    print("Привет, {name}");
+    print("1 + 1 = {1 + 1}");
+}

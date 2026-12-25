@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "E7011"
+main() {
+    n as int = 3;
+    s as string = match n {
+        1 | 2 => "a",
+        _ => "b",
+    };
+    print(s);
+}

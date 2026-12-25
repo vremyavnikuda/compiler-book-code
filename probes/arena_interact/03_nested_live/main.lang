@@ -1,0 +1,22 @@
+//@ expect: run-pass
+//@ stdout: contains "both: 1 2"
+//@ stdout: contains "outer alive: 1"
+main() {
+    arena(bytes(32), "outer") { |a|
+        x as Span<int> = a.alloc(1);
+        arena(bytes(32), "inner") { |b|
+            y as Span<int> = b.alloc(2);
+            vx as ~int = x.get(0);
+            vy as ~int = y.get(0);
+            vx.then { |px|
+                vy.then { |py|
+                    print("both: {px} {py}");
+                };
+            };
+        };
+        vx2 as ~int = x.get(0);
+        vx2.then { |px|
+            print("outer alive: {px}");
+        };
+    };
+}

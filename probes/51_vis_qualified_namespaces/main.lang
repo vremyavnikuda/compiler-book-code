@@ -1,0 +1,15 @@
+//@ expect: run-pass
+//@ stdout: contains "16"
+use a;
+use b;
+
+main() {
+    x as a::Entry = a::Entry { n = 1 };
+    y as b::Entry = b::Entry { n = 2 };
+    m as a::Mode = a::Mode::Fast;
+    n as int = match m {
+        a::Mode::Fast => 10,
+        a::Mode::Slow => 20,
+    };
+    print("{x.n + y.n + n + a::LIMIT}");
+}

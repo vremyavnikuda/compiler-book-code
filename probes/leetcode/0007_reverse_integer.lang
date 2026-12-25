@@ -1,0 +1,27 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 321"
+//@ stdout: contains "пример 2: -321"
+//@ stdout: contains "пример 3: 21"
+//@ stdout: contains "за краем: 0"
+reverse(x as i32) as i32 {
+    low as i32 = -2147483648;
+    high as i32 = 2147483647;
+    answer as mut i32 = 0;
+    rest as mut i32 = x;
+    while rest != 0 {
+        if answer < low / 10 || answer > high / 10 {
+            return 0;
+        }
+        digit as i32 = rest % 10;
+        answer = answer * 10 + digit;
+        rest = rest / 10;
+    }
+    return answer;
+}
+
+main() {
+    print("пример 1: {reverse(123)}");
+    print("пример 2: {reverse(-123)}");
+    print("пример 3: {reverse(120)}");
+    print("за краем: {reverse(1534236469)}");
+}

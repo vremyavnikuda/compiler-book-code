@@ -1,0 +1,8 @@
+//@ expect: run-fail
+//@ stderr: contains "runtime trap[R1015]: ExpectationFailed: the list must not be empty"
+main() {
+    nothing as List<int> = [];
+    xs as List<~int> = [nothing.first()];
+    all as List<int> = xs.all().or_stop("the list must not be empty");
+    print("{all}");
+}

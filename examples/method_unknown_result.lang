@@ -1,0 +1,12 @@
+//@ отвергается: unknown type `Missing`
+entity Box {
+    value as int = 0;
+    read() as Missing {
+        return state.value;
+    }
+}
+
+main() {
+    box as Box = Box {};
+    box.read();
+}

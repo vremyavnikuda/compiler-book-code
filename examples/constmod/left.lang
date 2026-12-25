@@ -1,0 +1,3 @@
+use constmod::limits;
+
+public const RESULT as int = limits::LIMIT + limits::get_base();

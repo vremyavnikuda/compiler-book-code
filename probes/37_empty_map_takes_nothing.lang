@@ -1,0 +1,5 @@
+//@ expect: check-fail
+main() {
+    m as Map<int, int> = Map(1);
+    print("{m.len()}");
+}

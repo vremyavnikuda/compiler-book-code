@@ -1,0 +1,25 @@
+//@ expect: run-pass
+//@ stdout: contains "decorated: [record-42]"
+//@ stdout: contains "empty reached main"
+load(id as int) as ~string {
+    id.when { |i| i >= 0 }.or_return()~;
+    return "record-{id}";
+}
+
+decorate(id as int) as ~string {
+    raw as string = load(id).or_return();
+    return "[{raw}]";
+}
+
+main() {
+    decorate(42).then { |good|
+        print("decorated: {good}");
+    }.or_else {
+        print("decorate failed");
+    };
+    decorate(-1).then { |good|
+        print("unexpected: {good}");
+    }.or_else {
+        print("empty reached main");
+    };
+}

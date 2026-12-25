@@ -1,0 +1,21 @@
+//@ печатает: байт 200, вдвое 400
+//@ печатает: в i8: -1, в u8: 200
+//@ печатает: среднее 2.5, к нулю -2
+//@ печатает: цена 2.75, целых 2
+main() {
+    b as byte = 200;
+    n as int = b.to_i64();
+    print("байт {b}, вдвое {n * 2}");
+    small as ~i8 = n.to_i8();
+    fit as ~u8 = n.to_u8();
+    print("в i8: {small.or(-1)}, в u8: {fit.or(0)}");
+    sum as int = 10;
+    count as int = 4;
+    mean as f64 = sum.to_f64() / count.to_f64();
+    m as f64 = -2.7;
+    cut as ~i64 = m.to_i64();
+    print("среднее {mean}, к нулю {cut.or(0)}");
+    price as decimal = 2.75d;
+    whole as ~i32 = price.to_i32();
+    print("цена {price.to_f64()}, целых {whole.or(0)}");
+}

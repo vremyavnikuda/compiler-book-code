@@ -1,0 +1,7 @@
+//@ отвергается: E8017
+use shop::cart;
+use bank::ledger;
+
+main() {
+    print("{total(10, 2)}");
+}

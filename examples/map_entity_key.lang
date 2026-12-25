@@ -1,0 +1,11 @@
+//@ отвергается: value was moved; name still needed
+entity Key {
+    value as mut int = 0;
+}
+
+main() {
+    key as mut Key = Key {};
+    values as mut Map<Key, int> = Map();
+    values[key] = 3;
+    key.value = 1;
+}

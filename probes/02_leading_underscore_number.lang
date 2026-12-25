@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "name `_100` is not declared"
+main() {
+    x as int = _100;
+    print("{x}");
+}

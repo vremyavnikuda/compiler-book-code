@@ -1,0 +1,20 @@
+//@ stdout: contains "1 3"
+//@ stdout: contains "2 4"
+entity Pair {
+    first as int;
+    second as int;
+
+    make(early as bool) as State {
+        if early {
+            return State { first = 1, second = 3 };
+        }
+        State { first = 2, second = 4 }
+    }
+}
+
+main() {
+    p as Pair = Pair(true);
+    q as Pair = Pair(false);
+    print("{p.first} {p.second}");
+    print("{q.first} {q.second}");
+}

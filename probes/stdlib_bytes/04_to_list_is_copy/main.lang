@@ -1,0 +1,14 @@
+//@ expect: run-pass
+//@ stdout: contains "copy: 1 9"
+main() {
+    data as List<u8> = [1, 2];
+    values as mut List<u8> = data.copy();
+    values[0] = 9;
+    original as ~u8 = data.at(0);
+    changed as ~u8 = values.at(0);
+    original.then { |a|
+        changed.then { |b|
+            print("copy: {a} {b}");
+        };
+    };
+}

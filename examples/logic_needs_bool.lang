@@ -1,0 +1,5 @@
+//@ отвергается: `&&` applies to `bool`, not to `i64`
+main() {
+    a as int = 1;
+    b as bool = a && a;
+}

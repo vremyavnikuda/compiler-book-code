@@ -1,0 +1,63 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: [5, 4, 3, 2, 1]"
+//@ stdout: contains "пример 2: [2, 1]"
+//@ stdout: contains "пример 3: []"
+entity ListNode {
+    val as int;
+    next as mut ~ListNode;
+}
+
+build(values as List<int>) as ~ListNode {
+    last as int = values.last().or_return();
+    head as mut ~ListNode = ListNode { val = last, next~ };
+    i as mut int = values.len() - 2;
+    while i >= 0 {
+        node as mut ListNode = ListNode { val = values[i], next~ };
+        node.next = head;
+        head = node;
+        i = i - 1;
+    }
+    return head;
+}
+
+values_of(head as ~ListNode) as List<int> {
+    out as mut List<int> = [];
+    at as mut ~ListNode = head;
+    going as mut bool = true;
+    while going {
+        going = false;
+        at.then { |node|
+            out.push(node.val);
+            at = node.next;
+            going = true;
+        };
+    }
+    return out;
+}
+
+reverse(head as ~ListNode) as ~ListNode {
+    first as mut ListNode = head.or_return();
+    at as mut ~ListNode = first.next;
+    first.next~;
+    done as mut ~ListNode = first;
+    going as mut bool = true;
+    while going {
+        going = false;
+        at.then { |node|
+            cur as mut ListNode = node;
+            rest as ~ListNode = cur.next;
+            cur.next = done;
+            done = cur;
+            at = rest;
+            going = true;
+        };
+    }
+    return done;
+}
+
+main() {
+    print("пример 1: {values_of(reverse(build([1, 2, 3, 4, 5])))}");
+    print("пример 2: {values_of(reverse(build([1, 2])))}");
+    none as List<int> = [];
+    print("пример 3: {values_of(reverse(build(none)))}");
+}

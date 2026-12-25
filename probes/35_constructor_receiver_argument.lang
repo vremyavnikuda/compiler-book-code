@@ -1,0 +1,11 @@
+//@ expect: check-fail
+entity Counter {
+    n as mut int;
+
+    make(state as mut Counter) as State {
+        State { n = 9 }
+    }
+}
+main() {
+    print("готово");
+}

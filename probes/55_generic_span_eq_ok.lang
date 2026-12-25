@@ -1,0 +1,28 @@
+//@ expect: run-pass
+//@ stdout: contains "false false"
+//@ stdout: contains "true false"
+same_span<T>(a as Span<T>, b as Span<T>) as bool (pure) {
+    return a == b;
+}
+
+same_opt<T>(a as ~Span<T>, b as ~Span<T>) as bool (pure) {
+    return a == b;
+}
+
+main() {
+    arena(bytes(128), "s") { |r|
+        x as Span<int> = r.alloc(1);
+        y as Span<int> = r.alloc(1);
+        f as () as int (no_capture) = () as int {
+            return 7;
+        };
+        p as Span<() as int (no_capture)> = r.alloc(f);
+        q as Span<() as int (no_capture)> = r.alloc(f);
+        print("{same_span(x, y)} {same_span(p, q)}");
+        print("{same_span(x, x)}");
+        a as ~Span<int> = x;
+        b as ~Span<int> = x;
+        c as ~Span<int> = a.when { |v| false };
+        print("{same_opt(a, b)} {same_opt(a, c)}");
+    };
+}

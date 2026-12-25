@@ -1,0 +1,5 @@
+use cycle::a;
+
+public pong() as int {
+    return a::ping();
+}

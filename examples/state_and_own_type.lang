@@ -1,0 +1,25 @@
+//@ печатает: 11 2
+//@ печатает: вершина 1, за ней 2
+struct Point {
+    x as int;
+    y as int;
+
+    moved(dx as int) as State {
+        return State { x = state.x + dx, y = state.y };
+    }
+}
+
+struct Node {
+    v as int;
+    next as ~State;
+}
+
+main() {
+    p as Point = Point { x = 1, y = 2 };
+    q as Point = p.moved(10);
+    print("{q.x} {q.y}");
+    top as Node = Node { v = 1, next = Node { v = 2, next~ } };
+    first as int = top.v;
+    second as int = top.next.then { |n| n.v }.or(0);
+    print("вершина {first}, за ней {second}");
+}

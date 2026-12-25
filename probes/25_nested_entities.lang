@@ -1,0 +1,36 @@
+//@ expect: run-pass
+//@ stdout: contains "alice @ Москва, Тверская"
+struct Address {
+    city as string;
+    street as string;
+}
+
+entity Contact {
+    id as uint;
+    name as string;
+    address as mut ~Address;
+
+    make(id as uint, name as string) as State {
+        State { id = id, name = name, address~ }
+    }
+
+    attach(addr as Address) mut {
+        state.address = addr;
+    }
+
+    describe() as string {
+        view as Ref<~Address> = state.address.ref();
+        view.then { |a|
+            return "{state.name} @ {a.city}, {a.street}";
+        };
+        return "{state.name} (нет адреса)";
+    }
+}
+
+main() {
+    c as mut Contact = Contact(1, "alice");
+    print(c.describe());
+
+    c.attach(Address { city = "Москва", street = "Тверская" });
+    print(c.describe());
+}

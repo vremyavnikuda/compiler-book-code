@@ -1,0 +1,6 @@
+//@ отвергается: `.or_else` takes a block without parameters
+main() {
+    flag as bool = true;
+    a as ~bool = flag.when { |f| !f };
+    print(a.or_else { |x| false });
+}

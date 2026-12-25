@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "nul=3"
+use std::text;
+
+main() {
+    input as string = "a\0b";
+    v as Ref<string> = input.ref();
+    assert text::char_len(v) == 3;
+    assert text::byte_at(v, 1).or(255) == 0;
+    assert text::char_at(v, 1).or('?') == '\0';
+    print("nul={text::char_len(v)}");
+}

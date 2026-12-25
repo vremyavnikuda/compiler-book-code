@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "inclusive: 10"
+main() {
+    total as mut int = 0;
+    for value in 1..5 {
+        total += value;
+    }
+    print("inclusive: {total}");
+}

@@ -1,0 +1,8 @@
+public struct Entry {
+    public n as int;
+    private hidden as int = 7;
+}
+
+public make_entry() as Entry {
+    return Entry { n = 1 };
+}

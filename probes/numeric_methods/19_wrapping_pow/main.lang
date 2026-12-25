@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "wrapping_pow: 0 125"
+use std::math;
+
+main() {
+    sixteen as u8 = 16;
+    five as i8 = 5;
+    print("wrapping_pow: {math::wrapping_pow_u8(sixteen, 2)} {math::wrapping_pow_i8(five, 3)}");
+}

@@ -1,0 +1,12 @@
+//@ expect: check-fail
+build(x as int) as List<int>
+    (no_alloc)
+{
+    items as mut List<int> = [];
+    items.push(x);
+    return items;
+}
+
+main() {
+    print("{build(5)}");
+}

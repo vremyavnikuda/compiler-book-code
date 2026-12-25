@@ -1,0 +1,22 @@
+//@ expect: run-pass
+//@ stdout: contains "done"
+entity Node {
+    value as mut int;
+
+    make(value as int) as State {
+        State { value = value }
+    }
+}
+
+spin(n as int) {
+    if n <= 0 {
+        return;
+    }
+    _throwaway as Node = Node(n);
+    spin(n - 1);
+}
+
+main() {
+    spin(50);
+    print("done");
+}

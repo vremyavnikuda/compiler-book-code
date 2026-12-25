@@ -1,0 +1,8 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+main() {
+    k as int = 2;
+    nothing as List<i8> = [];
+    x as ~i8 = nothing.first();
+    print(match k { 1 => x.or(1), _ => x.or(127), } + 1);
+}

@@ -1,0 +1,11 @@
+//@ expect: check-fail
+down(n as int) as int (pure) {
+    if n <= 0 {
+        return 0;
+    }
+    return down(n - 1);
+}
+const DEEP as int = down(5000);
+main() {
+    print("{DEEP}");
+}

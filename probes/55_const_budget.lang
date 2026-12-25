@@ -1,0 +1,12 @@
+//@ expect: check-fail
+upward(n as int) as int (pure) {
+    m as mut int = n;
+    while m > 0 {
+        m = m + 1;
+    }
+    return m;
+}
+const LONG as int = upward(1);
+main() {
+    print("{LONG}");
+}

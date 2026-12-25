@@ -1,0 +1,9 @@
+//@ expect: run-pass
+use std::io;
+
+main() {
+    print("via print");
+    io::write("via write");
+    io::write(" no newline\n");
+    io::eprint("via eprint (stderr)");
+}

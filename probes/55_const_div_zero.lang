@@ -1,0 +1,6 @@
+//@ expect: check-fail
+const WIDTH as int = 80;
+const ZERO as int = WIDTH / 0;
+main() {
+    print("{ZERO}");
+}

@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E8003"
+use lib;
+
+main() {
+    e as lib::Entry = lib::make_entry();
+    print("{e.hidden}");
+}

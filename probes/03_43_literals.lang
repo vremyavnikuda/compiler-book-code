@@ -1,0 +1,15 @@
+//@ expect: run-pass
+//@ stdout: contains "3.14 10485760 5000000000 [1, 2, 3] 1 2"
+entity Point {
+    x as int;
+    y as int;
+}
+
+main() {
+    d as decimal = 3.14d;
+    sz as int = 10485760;
+    dur as int = 5000000000;
+    seq as List<int> = [1, 2, 3,];
+    p as Point = Point { x = 1, y = 2 };
+    print("{d} {sz} {dur} {seq} {p.x} {p.y}");
+}

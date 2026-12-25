@@ -1,0 +1,7 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+main() {
+    a as i8 = 127;
+    b as i8 = a + 1;
+    print("b = {b}");
+}

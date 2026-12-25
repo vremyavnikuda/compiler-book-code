@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "E8003"
+use lib::hidden;
+
+main() {
+    print(hidden::open_n());
+}

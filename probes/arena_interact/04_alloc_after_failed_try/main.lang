@@ -1,0 +1,29 @@
+//@ expect: run-pass
+//@ stdout: contains "first failed"
+//@ stdout: contains "second: 3"
+first_attempt() as ~int {
+    arena(bytes(16), "t1") { |a|
+        s as Span<int> = a.alloc(1);
+        s~;
+    };
+    found as List<int> = [];
+    return found.first();
+}
+
+main() {
+    result as ~int = first_attempt();
+    result.then { |v|
+        print("first: {v}");
+    }.or_else {
+        print("first failed");
+    };
+    second as ~int = arena(bytes(16), "t2") { |a|
+        s as Span<int> = a.alloc(3);
+        s.get(0)
+    };
+    second.then { |n|
+        print("second: {n}");
+    }.or_else {
+        print("second failed");
+    };
+}

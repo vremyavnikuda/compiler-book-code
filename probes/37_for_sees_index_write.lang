@@ -1,0 +1,11 @@
+//@ stdout: contains "9"
+main() {
+    numbers as mut List<int> = [1, 2];
+
+    for n in numbers {
+        print("{n}");
+        if n == 1 {
+            numbers[1] = 9;
+        }
+    }
+}

@@ -1,0 +1,27 @@
+//@ печатает: 1 раз
+//@ печатает: 9
+struct Box<T> {
+    value as T;
+}
+
+entity Holder<T> {
+    value as mut T;
+
+    make(value as T) as State {
+        State { value = value }
+    }
+
+    replace(value as T) mut {
+        state.value = value;
+    }
+}
+
+main() {
+    number as Box<int> = Box { value = 1 };
+    word as Box<string> = Box { value = "раз" };
+    print("{number.value} {word.value}");
+
+    held as mut Holder<int> = Holder(7);
+    held.replace(9);
+    print("{held.value}");
+}

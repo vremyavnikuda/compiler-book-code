@@ -1,0 +1,7 @@
+//@ expect: run-fail
+//@ stderr: contains "ExpectationFailed"
+main() {
+    result as ~(~string) = std::io::line(bytes(64));
+    line as string = result.or_stop("required line").or_stop("bad line");
+    print("required: {line}");
+}

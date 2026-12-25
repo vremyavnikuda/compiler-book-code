@@ -1,0 +1,7 @@
+public secret() as int {
+    return helper() * 6;
+}
+
+private helper() as int {
+    return 7;
+}

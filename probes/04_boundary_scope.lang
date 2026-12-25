@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "name `item` is not declared"
+main() {
+    items as List<int> = [1, 2, 3];
+    for item in items {
+        print("item={item}");
+    }
+    print("after={item}");
+}

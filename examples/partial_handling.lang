@@ -1,0 +1,16 @@
+//@ печатает: 0
+//@ печатает: 5
+//@ печатает: -1
+fetch(kind as int) as ~int {
+    return kind.when { |k| k != 0 && k != 1 };
+}
+
+resilient(kind as int) as int {
+    return fetch(kind).or(0);
+}
+
+main() {
+    print("{resilient(0)}");
+    print("{resilient(5)}");
+    print("{fetch(1).or(-1)}");
+}

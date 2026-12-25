@@ -1,0 +1,6 @@
+//@ stdout: contains "7"
+main() {
+    n as mut int = 0;
+    arena(bytes(8), "x") { |a| n = 7; };
+    print("{n}");
+}

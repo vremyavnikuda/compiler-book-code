@@ -1,0 +1,3 @@
+//@ отвергается: function `main` is already declared
+main() { }
+main() { }

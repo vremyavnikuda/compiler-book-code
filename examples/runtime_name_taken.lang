@@ -1,0 +1,8 @@
+//@ отвергается: name `lang_free` is taken: the `lang_` prefix belongs to the runtime
+lang_free(n as int) as int {
+    return n;
+}
+
+main() {
+    print(lang_free(1));
+}

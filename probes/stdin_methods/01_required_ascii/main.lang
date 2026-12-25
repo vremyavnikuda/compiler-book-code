@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdin: "hello\n"
+//@ stdout: contains "required: hello"
+main() {
+    match std::io::line(bytes(64)) {
+        line as string => {
+            print("required: {line}");
+        },
+        _ => {}
+    };
+}

@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E8012"
+use shop::cart;
+use warehouse::cart;
+
+main() {
+    cart::load();
+}

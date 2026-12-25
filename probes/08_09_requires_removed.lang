@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "expected `)`, found name `database`"
+//@ stderr: contains "|"
+process(packet as int) as int
+    (requires database.read)
+{
+    return packet;
+}
+
+main() {
+    print("{process(5)}");
+}

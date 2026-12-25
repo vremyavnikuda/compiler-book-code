@@ -1,0 +1,25 @@
+//@ expect: run-pass
+//@ stdout: contains "small big Ann"
+struct Person {
+    name as string;
+    age as int;
+    active as bool;
+}
+
+classify(n as int) as string {
+    return match n {
+        0 => "zero",
+        1..10 => "small",
+        10.. => "big",
+        _ => "neg",
+    };
+}
+
+main() {
+    p as Person = Person { name = "Ann", age = 22, active = true };
+    who as string = match p {
+        Person { age = 18.., active = true, name, .. } => name,
+        _ => "other",
+    };
+    print("{classify(4)} {classify(15)} {who}");
+}

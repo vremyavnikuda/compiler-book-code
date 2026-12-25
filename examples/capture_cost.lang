@@ -1,0 +1,7 @@
+//@ печатает: 6
+main() {
+    factor as int = 3;
+    scale as (int) as int =
+        capture(factor) (x as int) as int { x * factor };
+    print("{scale(2)}");
+}

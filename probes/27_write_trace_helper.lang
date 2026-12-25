@@ -1,0 +1,18 @@
+//@ expect: run-pass
+//@ stdout: contains "9"
+struct Box { n as mut int; }
+
+leaf(b as MutRef<Box>) {
+    b.n = 9;
+}
+
+outer(b as MutRef<Box>) (panic) {
+    leaf(b);
+}
+
+main() {
+    b as mut Box = Box { n = 0 };
+    r as MutRef<Box> = b.mut_ref();
+    outer(r);
+    print(b.n);
+}

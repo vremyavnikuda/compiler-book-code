@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "bytes=4 first=104"
+use std::text;
+
+main() {
+    input as string = "hi";
+    v as Ref<string> = input.ref();
+    data as List<u8> = text::encode(v, text::Encoding::Utf16Le);
+    first as u8 = data.at(0).or_stop("первый байт");
+    print("bytes={data.len()} first={first}");
+}

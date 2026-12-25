@@ -1,0 +1,18 @@
+//@ expect: run-pass
+//@ stdout: contains "5 4"
+struct Counter {
+    n as int;
+
+    get() as int {
+        state.n
+    }
+}
+
+add(a as int, b as int) as int {
+    a + b
+}
+
+main() {
+    c as Counter = Counter { n = 4 };
+    print("{add(2, 3)} {c.get()}");
+}

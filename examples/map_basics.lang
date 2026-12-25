@@ -1,0 +1,13 @@
+//@ печатает: 8080 2
+//@ печатает: Map { "port" = 9090, "host" = 1 }
+main() {
+    cfg as mut Map<string, int> = Map();
+    cfg.put("port", 8080);
+    cfg["host"] = 1;
+
+    port as int = cfg["port"];
+    print("{port} {cfg.len()}");
+
+    cfg["port"] = 9090;
+    print("{cfg}");
+}

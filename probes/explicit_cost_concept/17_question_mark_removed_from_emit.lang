@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "expected `;`, found `?`"
+//@ stderr: contains "|"
+main() {
+    emit audit.record()?;
+}

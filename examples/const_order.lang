@@ -1,0 +1,7 @@
+//@ отвергается: `B` is not a constant declared above
+const A as int = B;
+const B as int = 1;
+
+main() {
+    print("{A}");
+}

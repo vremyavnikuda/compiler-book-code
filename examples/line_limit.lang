@@ -1,0 +1,18 @@
+//@ печатает: R1017 EndOfInput: read_line(limit) — std/io.lang:2; получено: examples/line_limit.lang:6
+//@ печатает: R1017 EndOfInput: read_line(limit) — std/io.lang:2; получено: examples/line_limit.lang:11
+use std::io;
+
+main() {
+    first as string = match io::line(bytes(8)) {
+        line as string => line,
+        bad as ~string => "{~}",
+        ~ => "{~}",
+    };
+    second as string = match io::line(bytes(8)) {
+        line as string => line,
+        bad as ~string => "{~}",
+        ~ => "{~}",
+    };
+    print(first);
+    print(second);
+}

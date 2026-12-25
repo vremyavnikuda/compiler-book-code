@@ -1,0 +1,8 @@
+//@ печатает: обошли 0 раз
+main() {
+    count as mut int = 0;
+    for _i in 10..0 {
+        count = count + 1;
+    }
+    print("обошли {count} раз");
+}

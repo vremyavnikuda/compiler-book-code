@@ -1,0 +1,10 @@
+//@ отвергается: effect `panic` is not declared
+replace() as int (alloc) {
+    values as mut List<int> = [1];
+    values[0] = 2;
+    return 2;
+}
+
+main() {
+    print("{replace()}");
+}

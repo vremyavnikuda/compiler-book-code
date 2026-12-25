@@ -1,0 +1,21 @@
+//@ печатает: сумма 10, точка 1, коробка 2
+struct Point { x as int; }
+entity Box { value as int; }
+
+sum(items as List<int>) as int {
+    total as mut int = 0;
+    for n in items {
+        total = total + n;
+    }
+    return total;
+}
+
+main() {
+    nums as mut List<int> = [1, 2, 3];
+    nums.push(4);
+
+    p as Point = Point { x = 1 };
+    b as Box = Box { value = 2 };
+
+    print("сумма {sum(nums)}, точка {p.x}, коробка {b.value}");
+}

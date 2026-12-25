@@ -1,0 +1,7 @@
+main() {
+    total as mut decimal = 0.0d;
+    for _i in 1..2000000 {
+        total = total + 1.001d;
+    }
+    print("{total}");
+}

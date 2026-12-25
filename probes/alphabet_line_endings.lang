@@ -1,0 +1,7 @@
+//@ expect: run-pass
+//@ stdout: contains "3"
+main() {
+    a as int = 1;
+    b as int = 2;
+    print("{a + b}");
+}

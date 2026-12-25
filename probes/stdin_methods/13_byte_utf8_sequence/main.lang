@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdin: "Ж"
+//@ stdout: contains "bytes: 208 150"
+main() {
+    r1 as ~u8 = std::io::byte();
+    r2 as ~u8 = std::io::byte();
+    r1.then { |a|
+        r2.then { |b|
+            print("bytes: {a} {b}");
+        };
+    };
+}

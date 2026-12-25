@@ -1,0 +1,30 @@
+//@ expect: run-pass
+//@ stdout: contains "1: alicia (10)"
+entity User {
+    id as uint;
+    name as mut string;
+    points as mut int = 0;
+
+    make(id as uint, name as string) as State {
+        State { id = id, name = name }
+    }
+
+    rename(name as string) mut {
+        state.name = name;
+    }
+
+    award(points as int) mut {
+        state.points = state.points + points;
+    }
+
+    display() as string {
+        return "{state.id}: {state.name} ({state.points})";
+    }
+}
+
+main() {
+    u as mut User = User(1, "alice");
+    u.award(10);
+    u.rename("alicia");
+    print(u.display());
+}

@@ -1,0 +1,4 @@
+//@ отвергается: `main` has one signature: `main() { ... }`
+main() (io) {
+    print("раз");
+}

@@ -1,0 +1,26 @@
+//@ expect: run-pass
+main() {
+    numbers as mut List<int> = [10, 20, 30];
+    numbers.push(40);
+
+    print("len = {numbers.len()}");
+    print("first = {numbers.at(0).or(0)}");
+
+    last as ~int = numbers.pop();
+    last.then { |v|
+        print("popped = {v}");
+    };
+
+    numbers[1] = 25;
+    print("len after = {numbers.len()}");
+
+    total as mut int = 0;
+    for value in numbers {
+        total = total + value;
+    }
+    print("sum = {total}");
+
+    if numbers.any(25) {
+        print("has 25");
+    }
+}

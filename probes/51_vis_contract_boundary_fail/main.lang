@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "E6005"
+use lib;
+
+total() as int (pure) {
+    return lib::silent();
+}
+
+main() {
+    print("{total()}");
+}

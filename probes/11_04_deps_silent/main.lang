@@ -1,0 +1,5 @@
+//@ expect: check-fail
+//@ stderr: contains "function `helper` is not declared"
+main() {
+    print("{helper()}");
+}

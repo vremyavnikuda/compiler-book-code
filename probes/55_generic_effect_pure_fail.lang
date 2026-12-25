@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E6014"
+f<(E)>(cb as (int) as int (E)) as int (pure, E) {
+    return cb(1);
+}
+
+main() {
+}

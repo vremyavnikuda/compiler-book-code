@@ -1,0 +1,15 @@
+//@ expect: run-pass
+//@ stdin: "hello\n"
+//@ stdout: contains "read: hello"
+main() {
+    result as ~(~string) = std::io::line(bytes(64));
+    result.then { |inner|
+        inner.then { |line|
+            print("read: {line}");
+        }.or_else {
+            print("read failed");
+        };
+    }.or_else {
+        print("read failed");
+    };
+}

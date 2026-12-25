@@ -1,0 +1,6 @@
+//@ отвергается: a nested function cannot use `a`
+main() {
+    a as int = 1;
+    inner() as int { return a; }
+    print("{inner()}");
+}

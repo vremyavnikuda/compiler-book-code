@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "9 4 -1"
+half(n as int) as ~int {
+    n.when { |v| v % 2 == 0 }.or_return()~;
+    return n / 2;
+}
+
+main() {
+    a as ~int = 8;
+    nothing as List<int> = [];
+    b as ~int = nothing.first();
+    c as ~int = b.then { |v| v + 1 };
+    d as ~int = a.then { |v| v + 1 };
+    e as ~int = a.then { |v| half(v) };
+    print("{d.or(-1)} {e.or(-1)} {c.or(-1)}");
+}

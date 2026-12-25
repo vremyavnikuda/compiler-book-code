@@ -1,0 +1,10 @@
+//@ expect: run-fail
+//@ stdin: "Ж"
+//@ stderr: contains "ExpectationFailed"
+main() {
+    raw as ~u8 = std::io::byte();
+    byte as u8 = raw.or_stop("byte required");
+    text as ~(~char) = std::io::char();
+    character as char = text.or_stop("input ended").or_stop("invalid utf8");
+    print("shared: {byte} {character}");
+}

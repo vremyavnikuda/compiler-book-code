@@ -1,0 +1,41 @@
+//@ expect: run-pass
+//@ stdout: contains "sum 5"
+//@ stdout: contains "[6, 2, 3]"
+//@ stdout: contains "[6, 9, 4]"
+struct Point {
+    x as mut int;
+    y as mut int;
+}
+
+bump(p as *mut Point) {
+    (*p).x += 1;
+}
+
+bump_field(q as *mut int) {
+    *q += 1;
+}
+
+bump_first(q as *mut int) {
+    *q += 5;
+}
+
+set_at(p as *mut List<int>, i as int, v as int) {
+    (*p)[i] = v;
+}
+
+add_at(p as *mut List<int>, i as int) {
+    (*p)[i] += 1;
+}
+
+main() {
+    pt as mut Point = Point { x = 1, y = 2 };
+    bump(&mut pt);
+    bump_field(&mut pt.y);
+    print("sum {pt.x + pt.y}");
+    xs as mut List<int> = [1, 2, 3];
+    bump_first(&mut xs[0]);
+    print(xs);
+    set_at(&mut xs, 1, 9);
+    add_at(&mut xs, 2);
+    print(xs);
+}

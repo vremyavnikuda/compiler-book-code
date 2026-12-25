@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E3004"
+main() {
+    x as int = 9;
+    for x in 0..2 {
+        print(x);
+    }
+}

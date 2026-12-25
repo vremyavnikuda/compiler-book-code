@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E8009"
+use lib::hidden;
+
+main() {
+    g as Cell<hidden::Gate> = create hidden::Gate();
+    print(g.ask().give().n);
+}

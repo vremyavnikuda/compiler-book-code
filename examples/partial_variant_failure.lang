@@ -1,0 +1,10 @@
+//@ отвергается: `fail` was removed
+enum E { A, B }
+
+pick() as int {
+    fail E::B;
+}
+
+main() {
+    pick()~;
+}

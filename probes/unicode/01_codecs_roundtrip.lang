@@ -1,0 +1,25 @@
+//@ expect: run-pass
+//@ stdout: contains "utf8=7 utf16le=8 utf16be=8 utf32le=12 utf32be=12"
+//@ stdout: contains "roundtrip=ok"
+use std::text;
+
+roundtrip(input as Ref<string>, encoding as text::Encoding) as int {
+    data as List<u8> = text::encode(input, encoding);
+    size as int = data.len();
+    back as string = text::decode(data, encoding).or_stop("кодек");
+    assert back == input;
+    return size;
+}
+
+main() {
+    input as string = "AЖ💡";
+    v as Ref<string> = input.ref();
+    u8_len as int = roundtrip(v, text::Encoding::Utf8);
+    le16 as int = roundtrip(v, text::Encoding::Utf16Le);
+    be16 as int = roundtrip(v, text::Encoding::Utf16Be);
+    le32 as int = roundtrip(v, text::Encoding::Utf32Le);
+    be32 as int = roundtrip(v, text::Encoding::Utf32Be);
+    print("utf8={u8_len} utf16le={le16} utf16be={be16} \
+        utf32le={le32} utf32be={be32}");
+    print("roundtrip=ok");
+}

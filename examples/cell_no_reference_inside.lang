@@ -1,0 +1,20 @@
+//@ отвергается: value was moved; name still needed
+entity Shared {
+    n as mut int;
+}
+
+cell Worker {
+    seen as mut int = 0;
+
+    take(s as Shared) mut {
+        state.seen = 1;
+    }
+}
+
+main() {
+    w as Cell<Worker> = create Worker();
+    s as Shared = Shared { n = 1 };
+    w.post().take(s);
+    w.post().take(s);
+    w.drain();
+}

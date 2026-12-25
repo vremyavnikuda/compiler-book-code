@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "function: 3"
+use std::list;
+
+main() {
+    left as List<u8> = [4, 5];
+    right as List<u8> = [6];
+    lv as Ref<List<u8>> = left.ref();
+    rv as Ref<List<u8>> = right.ref();
+    data as List<u8> = list::concat_u8(lv, rv);
+    print("function: {data.len()}");
+}

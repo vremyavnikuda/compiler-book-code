@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "11 12"
+use a;
+use b;
+
+main() {
+    print("{a::VAL} {b::VAL}");
+}

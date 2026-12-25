@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "unknown type `Date`"
+main() {
+    d as Date = Date(2026, 8, 28);
+    print("date = {d}");
+}

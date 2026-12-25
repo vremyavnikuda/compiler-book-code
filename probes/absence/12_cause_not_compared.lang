@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "`.or_else` takes a block without parameters"
+main() {
+    nothing as List<int> = [];
+    a as ~int = nothing.first();
+    b as int = a.or_else { |w| 0 };
+}

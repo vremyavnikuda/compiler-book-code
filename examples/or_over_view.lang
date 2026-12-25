@@ -1,0 +1,6 @@
+//@ отвергается: the answer of `.or` would be a copy
+main() {
+    names as List<List<string>> = [["а"], ["в", "г"]];
+    print("{names.at(0).or(["б"]).len()}");
+    print("{names}");
+}

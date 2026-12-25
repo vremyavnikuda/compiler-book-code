@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "5 -1"
+//@ stdout: contains "R1002 DivisionByZero"
+//@ stdout: contains "0"
+divide(a as int, b as int) as ~int {
+    return a.div(b);
+}
+
+main() {
+    ok as ~int = divide(10, 2);
+    bad as ~int = divide(10, 0);
+    print("{ok.or(-1)} {bad.or(-1)}");
+
+    kept as int = bad.or_else { print("{~}"); 0 };
+    print("{kept}");
+}

@@ -1,0 +1,18 @@
+//@ expect: run-pass
+//@ stdout: contains "concat: 2 1 3 1 3"
+use std::list;
+
+main() {
+    left as List<u8> = [1, 2];
+    right as List<u8> = [3];
+    lv as Ref<List<u8>> = left.ref();
+    rv as Ref<List<u8>> = right.ref();
+    joined as List<u8> = list::concat_u8(lv, rv);
+    first as ~u8 = joined.at(0);
+    last as ~u8 = joined.at(2);
+    first.then { |a|
+        last.then { |b|
+            print("concat: {left.len()} {a} {b} {right.len()} {joined.len()}");
+        };
+    };
+}

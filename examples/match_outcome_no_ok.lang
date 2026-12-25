@@ -1,0 +1,8 @@
+//@ отвергается: this pattern was removed
+main() {
+    x as int = match 1 {
+        ok(v) => v,
+        _ => 0,
+    };
+    print("{x}");
+}

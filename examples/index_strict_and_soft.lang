@@ -1,0 +1,11 @@
+//@ печатает: 10 30
+//@ печатает: 20 -1
+//@ печатает: 42
+main() {
+    nums as List<int> = [10, 20, 30];
+    print("{nums[0]} {nums[nums.len() - 1]}");
+    print("{nums.at(1).or(0)} {nums.at(9).or(0 - 1)}");
+
+    none as List<int> = [];
+    print("{none.first().or(42)}");
+}

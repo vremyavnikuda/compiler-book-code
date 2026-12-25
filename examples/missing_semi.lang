@@ -1,0 +1,4 @@
+//@ отвергается: expected `;`, found `}`
+main() {
+    print("а")
+}

@@ -1,0 +1,11 @@
+//@ expect: check-fail
+struct Point {
+    x as int;
+}
+
+main() {
+    arena(bytes(64), "склад") { |a|
+        view as MutSpan<Point> = a.alloc_zeroed(1);
+        print("{view.len}");
+    };
+}

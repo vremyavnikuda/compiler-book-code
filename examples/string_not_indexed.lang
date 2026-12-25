@@ -1,0 +1,6 @@
+//@ отвергается: indexing takes from a list or a map, but this is `string`
+main() {
+    text as string = "AЖ";
+    c as char = text[0];
+    print("{c}");
+}

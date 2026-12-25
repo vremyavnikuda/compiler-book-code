@@ -1,0 +1,51 @@
+//@ expect: run-pass
+//@ stdout: contains "leaf"
+//@ stdout: contains "mid"
+//@ stdout: contains "root"
+//@ stdout: contains "root has no parent"
+use std::pool;
+
+struct Node {
+    name as string;
+    parent as ~pool::Handle<Node>;
+}
+
+parent_of(
+    pool as Ref<pool::Pool<Node>>, h as pool::Handle<Node>,
+) as ~pool::Handle<Node> {
+    return pool::inspect(
+        pool, h, (n as Ref<Node>) as pool::Handle<Node> {
+        print(n.name.copy());
+        link as Ref<~pool::Handle<Node>> = n.parent.ref();
+        return link.then { |q| q.duplicate() }.or_stop("top");
+    });
+}
+
+main() {
+    p as mut pool::Pool<Node> = pool::Pool();
+    root as pool::Handle<Node> = p.insert(
+        Node { name = "root", parent~ },
+    ).or_stop("root");
+    mid as pool::Handle<Node> = p.insert(
+        Node { name = "mid", parent = root.duplicate() },
+    ).or_stop("mid");
+    leaf as pool::Handle<Node> = p.insert(
+        Node { name = "leaf", parent = mid.duplicate() },
+    ).or_stop("leaf");
+    view as Ref<pool::Pool<Node>> = p.ref();
+    up1 as pool::Handle<Node> = parent_of(view, leaf.duplicate())
+        .or_stop("up1");
+    up2 as pool::Handle<Node> = parent_of(view, up1)
+        .or_stop("up2");
+    rooted as bool = pool::inspect(
+        view, up2, (n as Ref<Node>) as bool {
+            print(n.name.copy());
+            link as Ref<~pool::Handle<Node>> = n.parent.ref();
+            return link.then { |_q| false }.or(true);
+        },
+    ).or_stop("root check");
+    if rooted {
+        print("root has no parent");
+    }
+    print("len {p.len()}");
+}

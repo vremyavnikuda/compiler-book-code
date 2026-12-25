@@ -1,0 +1,39 @@
+//@ expect: run-pass
+//@ stdout: contains "sum=25"
+public(x as int) as int {
+    return x + 1;
+}
+
+private() as int {
+    return 2;
+}
+
+struct Pair {
+    public as int;
+    private as int;
+}
+
+add(private as int) as int {
+    public as int = private;
+    return public + private;
+}
+
+public {
+    sectioned() as int {
+        return 4;
+    }
+}
+
+private {
+    hidden() as int {
+        return 5;
+    }
+}
+
+main() {
+    p as Pair = Pair { public = 6, private = 7 };
+    s as int = add(3);
+    t as int = public(1);
+    u as int = private();
+    print("sum={s + p.public + sectioned() + hidden() + t + u}");
+}

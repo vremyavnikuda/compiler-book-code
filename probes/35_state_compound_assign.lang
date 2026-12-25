@@ -1,0 +1,20 @@
+//@ expect: run-pass
+//@ stdout: contains "2 2"
+entity Counter {
+    n as mut int = 0;
+
+    bump() mut {
+        state.n += 1;
+    }
+
+    get() as int {
+        return state.n;
+    }
+}
+
+main() {
+    c as mut Counter = Counter {};
+    c.bump();
+    c.bump();
+    print("{c.get()} {c.n}");
+}

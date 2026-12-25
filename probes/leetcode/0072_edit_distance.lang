@@ -1,0 +1,55 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 3"
+//@ stdout: contains "пример 2: 5"
+smallest(a as int, b as int, c as int) as int {
+    least as mut int = a;
+    if b < least {
+        least = b;
+    }
+    if c < least {
+        least = c;
+    }
+    return least;
+}
+
+distance(one as List<char>, two as List<char>) as int {
+    m as int = one.len();
+    n as int = two.len();
+    f as mut List<List<int>> = [];
+    for _i in 0..m + 1 {
+        row as mut List<int> = [];
+        for _j in 0..n + 1 {
+            row.push(0);
+        }
+        f.push(row);
+    }
+    for j in 1..n + 1 {
+        f[0][j] = j;
+    }
+    for i in 1..m + 1 {
+        f[i][0] = i;
+        for j in 1..n + 1 {
+            if one[i - 1] == two[j - 1] {
+                f[i][j] = f[i - 1][j - 1];
+            } else {
+                f[i][j] = smallest(
+                    f[i - 1][j],
+                    f[i][j - 1],
+                    f[i - 1][j - 1],
+                ) + 1;
+            }
+        }
+    }
+    return f[m][n];
+}
+
+main() {
+    horse as List<char> = ['h', 'o', 'r', 's', 'e'];
+    ros as List<char> = ['r', 'o', 's'];
+    print("пример 1: {distance(horse, ros)}");
+    intention as List<char> =
+        ['i', 'n', 't', 'e', 'n', 't', 'i', 'o', 'n'];
+    execution as List<char> =
+        ['e', 'x', 'e', 'c', 'u', 't', 'i', 'o', 'n'];
+    print("пример 2: {distance(intention, execution)}");
+}

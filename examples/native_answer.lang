@@ -1,0 +1,8 @@
+//@ печатает: 42
+twice(n as int) as int {
+    return n + n;
+}
+
+main() {
+    print(twice(21));
+}

@@ -1,0 +1,28 @@
+//@ печатает: взято 1
+entity Shared {
+    n as mut int;
+}
+
+cell Worker {
+    seen as mut int = 0;
+
+    make() as State {
+        State { seen = 0 }
+    }
+
+    take(s as Shared) mut {
+        state.seen = s.n;
+    }
+
+    seen_count() as int {
+        return state.seen;
+    }
+}
+
+main() {
+    w as Cell<Worker> = create Worker();
+    s as Shared = Shared { n = 1 };
+    w.post().take(s);
+    print("взято {w.ask().seen_count()}");
+    w.drain();
+}

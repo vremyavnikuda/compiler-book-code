@@ -1,0 +1,6 @@
+//@ отвергается: operands of different types: `i32` and `i64`
+main() {
+    a as i32 = 1;
+    b as i64 = 2;
+    c as i64 = a + b;
+}

@@ -1,0 +1,28 @@
+//@ expect: run-pass
+//@ stdout: contains "1"
+cell Peer {
+    other as mut ~Addr<Peer>;
+
+    make() as State {
+        State { other~ }
+    }
+
+    meet(p as Addr<Peer>) mut {
+        state.other = p;
+    }
+
+    ping() as int {
+        return match state.other {
+            ~ => 0,
+            _ => 1,
+        };
+    }
+}
+
+main() {
+    a as Cell<Peer> = create Peer();
+    b as Cell<Peer> = create Peer();
+    a.post().meet(&b);
+    b.post().meet(&a);
+    print(a.ask().ping());
+}

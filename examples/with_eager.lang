@@ -1,0 +1,31 @@
+//@ печатает: слева
+//@ печатает: справа
+//@ печатает: блок
+//@ печатает: 9
+//@ печатает: пусто
+//@ печатает: справа
+//@ печатает: -1
+left() as ~int {
+    print("слева");
+    return 7;
+}
+
+right() as ~int {
+    print("справа");
+    return 2;
+}
+
+nothing() as ~int {
+    print("пусто");
+    zero as int = 0;
+    return zero.when { |v| v > 0 };
+}
+
+main() {
+    sum as int = left().with(right())
+        .then { |a, b| print("блок"); a + b }.or(0);
+    print("{sum}");
+    none as int = nothing().with(right())
+        .then { |a, b| print("блок"); a + b }.or(-1);
+    print("{none}");
+}

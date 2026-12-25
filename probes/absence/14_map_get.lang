@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "3 0"
+//@ stdout: contains "R1005 KeyNotFound"
+main() {
+    prices as mut Map<string, int> = Map();
+    prices.put("tea", 3);
+    milk as int = prices.get("milk").or_else { print("{~}"); 0 };
+    tea as ~int = prices.get("tea");
+    print("{tea.or(-1)} {milk}");
+}

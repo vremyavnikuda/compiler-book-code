@@ -1,0 +1,3 @@
+public total() as int {
+    return 2;
+}

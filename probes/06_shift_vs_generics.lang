@@ -1,0 +1,9 @@
+//@ expect: run-pass
+main() {
+    nested as List<List<int>> = [[1, 2], [3, 4]];
+    print("nested len = {nested.len()}");
+
+    a as mut u16 = 64;
+    a = a >> 2;
+    print("a after shift = {a}");
+}

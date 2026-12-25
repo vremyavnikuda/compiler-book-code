@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "`&&` applies to `bool`, not to `i64`"
+main() {
+    a as int = 1;
+    b as int = 2;
+    if a && b {
+        print("недостижимо");
+    }
+}

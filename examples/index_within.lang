@@ -1,0 +1,15 @@
+//@ печатает: взяли 20
+//@ печатает: 99 за краем
+main() {
+    nums as List<int> = [10, 20, 30];
+    i as int = 1;
+    if i within nums {
+        print("взяли {nums[i]}");
+    }
+    far as int = 99;
+    if far within nums {
+        print("сюда не дойдёт");
+    } else {
+        print("{far} за краем");
+    }
+}

@@ -1,0 +1,171 @@
+//@ отвергается: expected `;`, found `{`
+
+enum InputError {
+    InvalidEdge,
+    NotTree,
+    InvalidQuery
+}
+
+answer_for(
+    query as List<int>,
+    depth as List<int>,
+    up as List<List<int>>,
+    powers as List<int>
+) as int {
+    start as int = query[0];
+    finish as int = query[1];
+
+    if start == finish {
+        return 0;
+    }
+
+    u as mut int = start;
+    v as mut int = finish;
+
+    if depth[u] < depth[v] {
+        other as int = u;
+        u = v;
+        v = other;
+    }
+
+    level as mut int = up.len() - 1;
+    while level >= 0 {
+        above as int = up[level][u];
+        if depth[above] >= depth[v] {
+            u = above;
+        }
+        level = level - 1;
+    }
+
+    ancestor as mut int = u;
+    if u != v {
+        level = up.len() - 1;
+        while level >= 0 {
+            above_u as int = up[level][u];
+            above_v as int = up[level][v];
+            if above_u != above_v {
+                u = above_u;
+                v = above_v;
+            }
+            level = level - 1;
+        }
+        ancestor = up[0][u];
+    }
+
+    distance as int = depth[start] + depth[finish] - 2 * depth[ancestor];
+    return powers[distance - 1];
+}
+
+assign_edge_weights(edges as List<List<int>>, queries as List<List<int>>) as ~List<int> {
+    n as int = edges.len() + 1;
+    modulus as int = 1_000_000_007;
+
+    neighbors as mut List<List<int>> = (0..n + 1).map(node) {
+        []
+    }.list();
+
+    for edge in edges {
+        pair as List<int> = edge.when { |e|
+            e.len() == 2 && e[0] >= 1 && e[0] <= n && e[1] >= 1 && e[1] <= n
+        }.or_return();
+        u as int = pair[0];
+        v as int = pair[1];
+        neighbors[u].push(v);
+        neighbors[v].push(u);
+    }
+
+    parent as mut List<int> = (0..n + 1).map(node) {
+        0
+    }.list();
+
+    depth as mut List<int> = (0..n + 1).map(node) {
+        0
+    }.list();
+
+    seen as mut List<bool> = (0..n + 1).map(node) {
+        false
+    }.list();
+    seen[1] = true;
+    visited as mut int = 1;
+    depth[0] = 0 - 1;
+
+    walk as mut List<int> = [1];
+    cursor as mut int = 0;
+    while cursor < walk.len() {
+        u as int = walk[cursor];
+        cursor = cursor + 1;
+        for v in neighbors[u] {
+            if !seen[v] {
+                seen[v] = true;
+                visited = visited + 1;
+                parent[v] = u;
+                depth[v] = depth[u] + 1;
+                walk.push(v);
+            }
+        }
+    }
+    visited.when { |c| c == n }.or_return()~;
+
+    for query in queries {
+        query.ref().when { |q|
+            q.len() == 2 && q[0] >= 1 && q[0] <= n && q[1] >= 1 && q[1] <= n
+        }.or_return()~;
+    }
+
+    levels as mut int = 1;
+    span as mut int = 2;
+    while span < n {
+        span = span * 2;
+        levels = levels + 1;
+    }
+    up as mut List<List<int>> = [parent];
+
+    for level in 1..levels {
+        previous as List<int> = up[level - 1];
+
+        row as List<int> = (0..n + 1).map(vertex) {
+            previous[previous[vertex]]
+        }.list();
+
+        up.push(row);
+    }
+
+    powers as mut List<int> = [1];
+    for distance in 1..n {
+        powers.push((powers[distance - 1] * 2) % modulus);
+    }
+
+    return queries.copy().map(query) {
+        answer_for(query, depth, up, powers)
+    }.list();
+}
+
+main() {
+    edges as List<List<int>> = [[1, 2]];
+    queries as List<List<int>> = [[1, 1], [1, 2]];
+    first as List<int> = assign_edge_weights(edges, queries)
+        .or_else { [] };
+    print("{first}");
+
+    branch_edges as List<List<int>> = [[1, 2], [1, 3], [3, 4], [3, 5]];
+    branch_queries as List<List<int>> = [[1, 4], [3, 4], [2, 5]];
+    branch as List<int> = assign_edge_weights(branch_edges, branch_queries)
+        .or_else { [] };
+    print("{branch}");
+
+    chain_edges as mut List<List<int>> = [];
+    for vertex in 1..9 {
+        chain_edges.push([vertex, vertex + 1]);
+    }
+    chain_queries as List<List<int>> = [[9, 1], [9, 5], [4, 4], [8, 2], [6, 3]];
+    chain as List<int> = assign_edge_weights(chain_edges, chain_queries)
+        .or_else { [] };
+    print("{chain}");
+
+    empty_edges as List<List<int>> = [];
+    invalid_queries as List<List<int>> = [[0, 1]];
+    invalid as string = assign_edge_weights(empty_edges, invalid_queries)
+        .then { |value| "неожиданный успех" }
+        .or_else { "неверный запрос" };
+    print("{invalid}");
+}

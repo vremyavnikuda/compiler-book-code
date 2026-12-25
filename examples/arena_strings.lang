@@ -1,0 +1,19 @@
+//@ печатает: слово0
+//@ печатает: слово1
+//@ печатает: слово2
+//@ печатает: арены больше нет
+name(n as int) as string {
+    return "слово{n}";
+}
+
+main() {
+    arena(bytes(64), "слова") { |a|
+        i as mut int = 0;
+        while i < 3 {
+            w as Span<string> = a.alloc(name(i));
+            print(w.get(0).or("?"));
+            i = i + 1;
+        }
+    };
+    print("арены больше нет");
+}

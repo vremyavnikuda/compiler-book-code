@@ -1,0 +1,4 @@
+//@ отвергается: unknown escape `\q`
+main() {
+    print("a\qb");
+}

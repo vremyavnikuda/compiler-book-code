@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "range bounds of different types: `u8` and `u16`"
+main() {
+    lo as u8 = 1;
+    hi as u16 = 4;
+    for value in lo..hi {
+        print("{value}");
+    }
+}

@@ -1,0 +1,13 @@
+//@ stdout: contains "1"
+entity Point {
+    x as int;
+
+    make(x as int) as State {
+        State { x = x }
+    }
+}
+
+main() {
+    p as Point = Point(1);
+    print("{p.x}");
+}

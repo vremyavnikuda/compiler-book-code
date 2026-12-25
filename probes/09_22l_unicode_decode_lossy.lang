@@ -1,0 +1,19 @@
+//@ expect: run-pass
+//@ stdout: contains "lossy=2 strict=failed"
+//@ stdout: contains "R1012"
+use std::text;
+
+main() {
+    strict_data as List<u8> = [0, 216, 65, 0];
+    lossy_data as List<u8> = [0, 216, 65, 0];
+    encoding as text::Encoding = text::Encoding::Utf16Le;
+    repaired as string = text::decode_lossy(lossy_data, encoding);
+    assert repaired == "\u{FFFD}A";
+    v as Ref<string> = repaired.ref();
+    strict as ~string = text::decode(strict_data, encoding);
+    strict.then { |value|
+        print("strict=ok: {value}");
+    }.or_else {
+        print("lossy={text::char_len(v)} strict=failed {~}");
+    };
+}

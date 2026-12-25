@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "[\"a, b\"]\n[\"a\", \"b\"]\na, b"
+show(xs as List<string>) (no_alloc) {
+    print("{xs}");
+}
+
+main() {
+    one as List<string> = ["a, b"];
+    two as List<string> = ["a", "b"];
+    print(one);
+    show(two);
+    print(one[0]);
+}

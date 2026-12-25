@@ -1,0 +1,31 @@
+//@ печатает: начал
+//@ печатает: кончил
+//@ печатает: отложенное 1
+//@ печатает: main дальше
+//@ печатает: закрыто
+cell Talker {
+    n as mut int = 0;
+
+    make() as State {
+        State { n = 0 }
+    }
+
+    later() mut {
+        state.n = state.n + 1;
+        print("отложенное {state.n}");
+    }
+
+    now(me as Addr<Talker>) mut {
+        print("начал");
+        me.post().later();
+        print("кончил");
+    }
+}
+
+main() {
+    t as Cell<Talker> = create Talker();
+    t.post().now(&t);
+    print("main дальше");
+    t.drain();
+    print("закрыто");
+}

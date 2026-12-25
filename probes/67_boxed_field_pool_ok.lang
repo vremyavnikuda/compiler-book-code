@@ -1,0 +1,24 @@
+//@ expect: run-pass
+//@ stdout: contains "true"
+use std::pool;
+
+struct Node {
+    parent as mut ~pool::Handle<Node>;
+}
+
+main() {
+    p as mut pool::Pool<Node> = pool::Pool();
+    root as pool::Handle<Node> = p.insert(
+        Node { parent~ },
+    ).or_stop("root");
+    mid as pool::Handle<Node> = p.insert(
+        Node { parent = root.duplicate() },
+    ).or_stop("mid");
+    done as bool = p.with_mut(
+        mid.duplicate(), capture(root) (n as MutRef<Node>) {
+            r as MutRef<~pool::Handle<Node>> = n.parent.mut_ref();
+            r = root.duplicate();
+        },
+    ).or_stop("edit");
+    print("{done}");
+}

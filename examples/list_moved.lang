@@ -1,0 +1,7 @@
+//@ отвергается: value was moved; name still needed
+main() {
+    first as mut List<int> = [1];
+    second as mut List<int> = first;
+    second.push(2);
+    print("{first} {second}");
+}

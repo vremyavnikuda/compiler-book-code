@@ -1,0 +1,7 @@
+//@ отвергается: `pure` and `alloc` contradict
+f() as List<int> (pure, alloc) {
+    return [1];
+}
+
+main() {
+}

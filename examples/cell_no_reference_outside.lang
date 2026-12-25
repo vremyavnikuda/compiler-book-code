@@ -1,0 +1,20 @@
+//@ отвергается: a part of `state` stays with its owner
+entity Shared {
+    n as mut int;
+}
+
+cell Worker {
+    kept as mut Shared;
+
+    make() as State {
+        State { kept = Shared { n = 0 } }
+    }
+
+    give() as Shared {
+        return state.kept;
+    }
+}
+
+main() {
+    w as Cell<Worker> = create Worker();
+}

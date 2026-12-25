@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "-999"
+compute(x as int) as ~int {
+    x.when { |v| v >= 0 }.or_return()~;
+    return x * 2;
+}
+
+main() {
+    v as int = compute(-1).then { |value| value }.or_else { -999 };
+    print("{v}");
+}

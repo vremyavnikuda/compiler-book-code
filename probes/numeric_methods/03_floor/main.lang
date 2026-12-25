@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "floor: 3 -4"
+use std::math;
+
+main() {
+    positive as f64 = 3.7;
+    negative as f64 = -3.2;
+    print("floor: {math::floor_f64(positive)} {math::floor_f64(negative)}");
+}

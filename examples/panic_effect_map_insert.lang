@@ -1,0 +1,10 @@
+//@ печатает: 7
+insert() as int (alloc) {
+    values as mut Map<int, int> = Map();
+    values[0] = 7;
+    return 7;
+}
+
+main() {
+    print("{insert()}");
+}

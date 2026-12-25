@@ -1,0 +1,3 @@
+use base;
+
+public const VAL as int = base::SEED + 1;

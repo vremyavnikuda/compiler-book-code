@@ -1,0 +1,23 @@
+//@ expect: run-fail
+//@ stderr: contains "CellStopped"
+cell Counter {
+    n as mut int = 0;
+
+    make() as State {
+        State { n = 0 }
+    }
+
+    get() as int {
+        return state.n;
+    }
+}
+
+leaked() as Addr<Counter> {
+    c as Cell<Counter> = create Counter();
+    return &c;
+}
+
+main() {
+    a as Addr<Counter> = leaked();
+    print(a.ask().get());
+}

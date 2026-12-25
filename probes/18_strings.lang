@@ -1,0 +1,39 @@
+//@ expect: run-pass
+//@ stdout: contains "slice = bcd"
+use std::text;
+
+main() {
+    input as string = "Hello, Lang!";
+    v as Ref<string> = input.ref();
+
+    print("len (bytes) = {text::byte_len(v)}");
+    print("len (chars) = {text::char_len(v)}");
+    print("upper = {text::ascii_upper(v)}");
+    print("lower = {text::ascii_lower(v)}");
+
+    if text::starts_with(v, "Hello") {
+        print("starts with Hello");
+    }
+    if text::ends_with(v, "!") {
+        print("ends with !");
+    }
+    if text::contains(v, "Lang") {
+        print("contains Lang");
+    }
+    assert text::find(v, "Lang").or(-1) == 7;
+
+    stripped as ~string = text::strip_prefix(v, "Hello, ");
+    stripped.then { |rest|
+        print("rest = {rest}");
+    };
+
+    a as int = 6;
+    print("a * 7 = {a * 7}");
+
+    letters as string = "abcdef";
+    chars as Ref<string> = letters.ref();
+    sub as ~string = text::slice(chars, 1, 4);
+    sub.then { |s|
+        print("slice = {s}");
+    };
+}

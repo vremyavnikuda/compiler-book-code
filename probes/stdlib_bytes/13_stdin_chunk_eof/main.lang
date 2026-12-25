@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "chunk: empty"
+main() {
+    result as ~List<u8> = std::io::chunk(bytes(4));
+    result.then { |data|
+        print("unexpected: {data.len()}");
+    }.or_else {
+        print("chunk: empty");
+    };
+}

@@ -1,0 +1,21 @@
+//@ expect: run-pass
+//@ stdout: contains "3"
+struct Pair {
+    a as int;
+    b as int;
+}
+
+struct L {
+    next as mut ~Pair;
+}
+
+main() {
+    p as Pair = Pair { a = 1, b = 2 };
+    l as mut L = L { next = p };
+    r as MutRef<L> = l.mut_ref();
+    v as int = match r {
+        L { next } => next.then { |q| q.a + q.b }.or(0),
+        _ => 0,
+    };
+    print("{v}");
+}

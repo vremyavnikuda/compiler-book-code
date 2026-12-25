@@ -1,0 +1,6 @@
+//@ авария: IndexOutOfBounds
+main() {
+    nums as List<int> = [1, 2];
+    print("до");
+    print("{nums[5]}");
+}

@@ -1,0 +1,24 @@
+//@ печатает: да
+//@ печатает: через 3: занят
+//@ печатает: Answer::Later { days = 3, why = "занят" }
+enum Answer {
+    Yes,
+    No,
+    Later(days as int, why as string)
+}
+
+describe(a as Answer) as string {
+    return match a {
+        Answer::Yes => "да",
+        Answer::No => "нет",
+        Answer::Later(days, why) => "через {days}: {why}",
+    };
+}
+
+main() {
+    print(describe(Answer::Yes));
+    later as Answer = Answer::Later { days = 3, why = "занят" };
+    shown as string = "{later}";
+    print(describe(later));
+    print(shown);
+}

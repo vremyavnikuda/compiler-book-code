@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "the match is incomplete"
+//@ stderr: contains "add the arm `_ => ...`"
+main() {
+    n as int = 3;
+    t as string = match n {
+        1 => "один",
+    };
+    print("{t}");
+}

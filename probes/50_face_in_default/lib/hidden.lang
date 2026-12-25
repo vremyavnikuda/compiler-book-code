@@ -1,0 +1,7 @@
+private secret_n() as int (pure) {
+    return 7;
+}
+
+public open_n() as int (pure) {
+    return secret_n();
+}

@@ -1,0 +1,8 @@
+//@ печатает: 127
+//@ печатает: 128
+main() {
+    small as i8 = 127;
+    wide as i32 = 128;
+    print("{small}");
+    print("{wide}");
+}

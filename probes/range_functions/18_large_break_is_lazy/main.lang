@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "lazy first: 0"
+main() {
+    lo as u64 = 0;
+    top as u64 = 18446744073709551615;
+    for value in lo..top {
+        print("lazy first: {value}");
+        break;
+    }
+}

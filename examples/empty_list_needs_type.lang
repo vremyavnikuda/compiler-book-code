@@ -1,0 +1,4 @@
+//@ отвергается: an empty list has nowhere to take its type from
+main() {
+    print("{[]}");
+}

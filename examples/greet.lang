@@ -1,0 +1,11 @@
+//@ печатает: Как вас зовут?
+//@ печатает: ввода нет: R1017 EndOfInput: read_line(limit) — std/io.lang:2; получено: examples/greet.lang:5
+main() {
+    print("Как вас зовут?");
+    greeting as string = match std::io::line(bytes(64)) {
+        name as string => "Привет, {name}!",
+        bad as ~string => "строка негодна: {~}",
+        ~ => "ввода нет: {~}",
+    };
+    print(greeting);
+}

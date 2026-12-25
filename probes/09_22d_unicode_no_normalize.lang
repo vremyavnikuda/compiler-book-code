@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "no_norm=false"
+main() {
+    a as string = "\u{00E9}";
+    b as string = "e\u{0301}";
+    eq as bool = a == b;
+    print("no_norm={eq}");
+}

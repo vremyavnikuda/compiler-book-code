@@ -1,0 +1,6 @@
+[package]
+name = "lang-trap"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

@@ -1,0 +1,12 @@
+//@ отвергается: declared result `string`, but `~i64` is returned
+divide(a as int, b as int) as ~int (requires(b != 0)) {
+    return a / b;
+}
+
+half(n as int) as string {
+    return divide(n, 2);
+}
+
+main() {
+    half(10)~;
+}

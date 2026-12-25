@@ -1,0 +1,40 @@
+//@ expect: run-pass
+//@ stdout: contains "same false"
+//@ stdout: contains "old has false"
+//@ stdout: contains "fresh has true"
+//@ stdout: contains "old R1023 StaleHandle"
+//@ stdout: contains "fresh 2"
+//@ stdout: contains "len 1"
+use std::pool;
+
+struct Node {
+    value as int;
+}
+
+show(n as Ref<Node>) as int {
+    return n.value;
+}
+
+main() {
+    p as mut pool::Pool<Node> = pool::Pool();
+    old as pool::Handle<Node> = p.insert(
+        Node { value = 1 },
+    ).or_stop("old");
+    p.remove(old.duplicate()).or_stop("take");
+    fresh as pool::Handle<Node> = p.insert(
+        Node { value = 2 },
+    ).or_stop("fresh");
+    print("same {fresh == old}");
+    print("old has {p.has(old.duplicate())}");
+    print("fresh has {p.has(fresh.duplicate())}");
+    print("len {p.len()}");
+    view as Ref<pool::Pool<Node>> = p.ref();
+    pool::inspect(view, old.duplicate(), show).or_else {
+        print("old {~}");
+        -1
+    }~;
+    pool::inspect(view, fresh.duplicate(), (n as Ref<Node>) as int {
+        print("fresh {n.value}");
+        return n.value;
+    }).or_stop("look")~;
+}

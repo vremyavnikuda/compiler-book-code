@@ -1,0 +1,16 @@
+//@ печатает: 1
+//@ печатает: 3
+main() {
+    for i in 0..10 {
+        if i == 0 {
+            continue;
+        }
+        if i == 2 {
+            continue;
+        }
+        if i > 3 {
+            break;
+        }
+        print("{i}");
+    }
+}

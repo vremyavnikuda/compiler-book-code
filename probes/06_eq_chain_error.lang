@@ -1,0 +1,9 @@
+//@ expect: check-fail
+main() {
+    a as int = 1;
+    b as int = 1;
+    c as int = 1;
+    if a == b == c {
+        print("should not compile");
+    }
+}

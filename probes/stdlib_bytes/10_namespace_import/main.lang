@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "namespace: 2"
+use std::list;
+
+main() {
+    data as List<u8> = [4, 5];
+    v as Ref<List<u8>> = data.ref();
+    rev as List<u8> = list::reverse_u8(v);
+    print("namespace: {rev.len()}");
+}

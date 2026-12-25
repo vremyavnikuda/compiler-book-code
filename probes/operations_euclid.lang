@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "`i64` has no method `div_euclid`"
+main() {
+    x as int = -7;
+    print("{x.div_euclid(3)}");
+}

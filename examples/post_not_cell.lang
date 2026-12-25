@@ -1,0 +1,5 @@
+//@ отвергается: `post` takes a cell, but this is `i64`
+main() {
+    x as int = 1;
+    x.post().bump();
+}

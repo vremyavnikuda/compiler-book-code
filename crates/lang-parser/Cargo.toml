@@ -1,0 +1,9 @@
+[package]
+name = "lang-parser"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lang-diagnostics = { workspace = true }
+lang-lexer = { workspace = true }
+lang-tree = { workspace = true }

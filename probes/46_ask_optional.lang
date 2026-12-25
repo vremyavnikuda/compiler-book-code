@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "7"
+cell Counter {
+    n as int = 0;
+
+    count() as ~int {
+        found as List<int> = [];
+        return found.first();
+    }
+}
+
+main() {
+    c as Cell<Counter> = create Counter();
+    n as int = c.ask().count().or(7);
+    print("{n}");
+}

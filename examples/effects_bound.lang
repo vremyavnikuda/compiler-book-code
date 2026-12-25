@@ -1,0 +1,8 @@
+//@ отвергается: effect `io` is not declared
+greet(name as string) (alloc) {
+    print("привет, {name}");
+}
+
+main() {
+    greet("Ada");
+}

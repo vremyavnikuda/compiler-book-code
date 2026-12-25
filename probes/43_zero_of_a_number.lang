@@ -1,0 +1,7 @@
+//@ stdout: contains "4"
+main() {
+    arena(bytes(64), "склад") { |a|
+        view as MutSpan<int> = a.alloc_zeroed(4);
+        print("{view.len}");
+    };
+}

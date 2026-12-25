@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "отлично ошибка дальше"
+grade(score as int) as string {
+    if score < 0 {
+        return "ошибка";
+    }
+    match score / 10 {
+        10 => "отлично",
+        9 => "отлично",
+        _ => "дальше",
+    }
+}
+
+main() {
+    print("{grade(95)} {grade(-1)} {grade(40)}");
+}

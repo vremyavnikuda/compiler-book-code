@@ -1,0 +1,5 @@
+//@ expect: check-fail
+main() {
+    cap as Resource = bytes("три");
+    print("{cap}");
+}

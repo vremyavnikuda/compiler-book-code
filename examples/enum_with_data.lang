@@ -1,0 +1,14 @@
+//@ печатает: не нашли /etc/hosts
+enum ReadError {
+    NotFound(path as string),
+    Denied
+}
+
+main() {
+    e as ReadError = ReadError::NotFound { path = "/etc/hosts" };
+    said as string = match e {
+        ReadError::NotFound(path) => "не нашли {path}",
+        ReadError::Denied => "нет доступа",
+    };
+    print(said);
+}

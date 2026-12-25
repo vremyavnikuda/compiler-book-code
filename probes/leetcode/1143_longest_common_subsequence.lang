@@ -1,0 +1,34 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 3"
+//@ stdout: contains "пример 2: 3"
+//@ stdout: contains "пример 3: 0"
+lcs(one as List<char>, two as List<char>) as int {
+    m as int = one.len();
+    n as int = two.len();
+    f as mut List<List<int>> = [];
+    for _i in 0..m + 1 {
+        row as mut List<int> = [];
+        for _j in 0..n + 1 {
+            row.push(0);
+        }
+        f.push(row);
+    }
+    for i in 1..m + 1 {
+        for j in 1..n + 1 {
+            if one[i - 1] == two[j - 1] {
+                f[i][j] = f[i - 1][j - 1] + 1;
+            } else if f[i - 1][j] > f[i][j - 1] {
+                f[i][j] = f[i - 1][j];
+            } else {
+                f[i][j] = f[i][j - 1];
+            }
+        }
+    }
+    return f[m][n];
+}
+
+main() {
+    print("пример 1: {lcs(['a', 'b', 'c', 'd', 'e'], ['a', 'c', 'e'])}");
+    print("пример 2: {lcs(['a', 'b', 'c'], ['a', 'b', 'c'])}");
+    print("пример 3: {lcs(['a', 'b', 'c'], ['d', 'e', 'f'])}");
+}

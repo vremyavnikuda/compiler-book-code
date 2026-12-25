@@ -1,0 +1,9 @@
+main() {
+    text as mut string = "x";
+    total as mut int = 0;
+    for _i in 1..20000 {
+        text = "{text}y";
+        total = total + text.len();
+    }
+    print("{total}");
+}

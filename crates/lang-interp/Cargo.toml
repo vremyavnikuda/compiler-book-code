@@ -1,0 +1,14 @@
+[package]
+name = "lang-interp"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lang-check = { workspace = true }
+lang-diagnostics = { workspace = true }
+lang-trap = { workspace = true }
+lang-tree = { workspace = true }
+
+[dev-dependencies]
+lang-lexer = { workspace = true }
+lang-parser = { workspace = true }

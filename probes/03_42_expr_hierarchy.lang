@@ -1,0 +1,14 @@
+//@ expect: run-pass
+//@ stdout: contains "7 2 5 12 3 true true"
+main() {
+    a as int = 6;
+    b as int = 3;
+    r1 as int = a | b;
+    r2 as int = a & b;
+    r3 as int = a ^ b;
+    r4 as int = a << 1;
+    r5 as int = a >> 1;
+    r6 as bool = 1 < 2 <= 3;
+    r7 as bool = true && false || true;
+    print("{r1} {r2} {r3} {r4} {r5} {r6} {r7}");
+}

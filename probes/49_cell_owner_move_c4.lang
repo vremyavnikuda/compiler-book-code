@@ -1,0 +1,29 @@
+//@ expect: run-pass
+//@ stdout: contains "1"
+cell Counter {
+    n as mut int = 0;
+
+    make() as State {
+        State { n = 0 }
+    }
+
+    bump() mut {
+        state.n += 1;
+    }
+
+    get() as int {
+        return state.n;
+    }
+}
+
+read(a as Addr<Counter>) as int {
+    return a.ask().get();
+}
+
+main() {
+    owner1 as Cell<Counter> = create Counter();
+    a as Addr<Counter> = &owner1;
+    owner2 as Cell<Counter> = owner1;
+    owner2.post().bump();
+    print(read(a));
+}

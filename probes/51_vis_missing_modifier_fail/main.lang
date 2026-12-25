@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "E8014"
+use lib;
+
+main() {
+    print("{lib::seven()}");
+}

@@ -1,0 +1,11 @@
+//@ expect: run-pass
+absorb(data as List<int>) {
+    print("inside absorb, len = {data.len()}");
+}
+
+main() {
+    original as mut List<int> = [1];
+    absorb(original.copy());
+    original.push(999);
+    print("original len after = {original.len()}");
+}

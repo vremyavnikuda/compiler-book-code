@@ -1,0 +1,7 @@
+//@ expect: run-fail
+//@ stderr: contains "runtime trap[R1001]: ArithmeticOverflow"
+main() {
+    x as int = 1;
+    y as int = x << 64;
+    print("y = {y}");
+}

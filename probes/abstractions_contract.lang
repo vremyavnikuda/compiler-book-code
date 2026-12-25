@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "7"
+use std::math;
+
+pure_sum(a as int, b as int) as int (pure) {
+    return math::wrapping_add_i64(a, b);
+}
+
+main() {
+    print("{pure_sum(3, 4)}");
+}

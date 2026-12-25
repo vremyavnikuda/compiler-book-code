@@ -1,0 +1,18 @@
+//@ expect: run-pass
+//@ stdout: contains "slice: 2 20 30"
+use std::list;
+
+main() {
+    data as List<u8> = [10, 20, 30, 40];
+    v as Ref<List<u8>> = data.ref();
+    part as ~List<u8> = list::slice_u8(v, 1, 3);
+    part.then { |bytes|
+        first as ~u8 = bytes.at(0);
+        last as ~u8 = bytes.at(1);
+        first.then { |a|
+            last.then { |b|
+                print("slice: {bytes.len()} {a} {b}");
+            };
+        };
+    };
+}

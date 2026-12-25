@@ -1,0 +1,23 @@
+//@ печатает: 7
+//@ печатает: замена
+//@ печатает: 0
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+fallback() as int {
+    print("замена");
+    return 0;
+}
+
+main() {
+    found as ~int = 7;
+    odd as int = 7;
+    none as ~int = half(odd);
+
+    a as int = found.or_else { fallback() };
+    print("{a}");
+
+    b as int = none.or_else { fallback() };
+    print("{b}");
+}

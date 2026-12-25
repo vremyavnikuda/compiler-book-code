@@ -1,0 +1,10 @@
+//@ expect: test-pass
+use lib::hidden;
+
+test outside {
+    assert hidden::open_n() == 7;
+}
+
+main() {
+    print(hidden::open_n());
+}

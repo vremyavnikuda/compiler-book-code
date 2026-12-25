@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "R1012 Rejected: не прошло: v > 10 — "
+//@ stdout: contains "08_cause_shows_its_place.lang:11"
+//@ stdout: contains "R1014 NotFound: нет x, где x > 5 — "
+//@ stdout: contains "08_cause_shows_its_place.lang:12"
+main() {
+    a as ~int = 8;
+    xs as List<int> = [1, 2];
+    p as int = a.when { |v| v > 10 }.or_else { print("{~}"); 0 };
+    q as int = xs.find[x](x > 5).or_else { print("{~}"); 0 };
+    print("{p} {q}");
+}

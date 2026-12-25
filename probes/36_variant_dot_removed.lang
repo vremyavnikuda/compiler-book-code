@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "E2015"
+//@ stderr: contains "`Status.Open` was removed"
+enum Status { Open, Closed }
+
+main() {
+    st as Status = Status.Open;
+    print("{st}");
+}

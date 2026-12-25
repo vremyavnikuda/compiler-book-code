@@ -1,0 +1,45 @@
+//@ expect: run-pass
+//@ stdout: contains "removed true"
+//@ stdout: contains "has false"
+//@ stdout: contains "len 0"
+//@ stdout: contains "remove R1023 StaleHandle"
+//@ stdout: contains "with_mut R1023 StaleHandle"
+//@ stdout: contains "inspect R1023 StaleHandle"
+//@ stdout: contains "; получено: "
+use std::pool;
+
+struct Node {
+    value as mut int;
+}
+
+touch(n as MutRef<Node>) {
+    n.value = 0;
+}
+
+show(n as Ref<Node>) as int {
+    return n.value;
+}
+
+main() {
+    p as mut pool::Pool<Node> = pool::Pool();
+    h as pool::Handle<Node> = p.insert(
+        Node { value = 7 },
+    ).or_stop("h");
+    gone as bool = p.remove(h.duplicate()).or_stop("remove");
+    print("removed {gone}");
+    print("has {p.has(h.duplicate())}");
+    print("len {p.len()}");
+    p.remove(h.duplicate()).or_else {
+        print("remove {~}");
+        false
+    }~;
+    p.with_mut(h.duplicate(), touch).or_else {
+        print("with_mut {~}");
+        false
+    }~;
+    view as Ref<pool::Pool<Node>> = p.ref();
+    pool::inspect(view, h.duplicate(), show).or_else {
+        print("inspect {~}");
+        -1
+    }~;
+}

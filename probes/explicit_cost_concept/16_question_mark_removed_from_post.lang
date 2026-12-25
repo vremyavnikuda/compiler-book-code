@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "expected `;`, found `?`"
+//@ stderr: contains "|"
+cell Worker {
+    tick() {}
+}
+
+main() {
+    worker as Cell<Worker> = create Worker();
+    worker.post().tick()?;
+}

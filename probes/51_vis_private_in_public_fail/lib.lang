@@ -1,0 +1,15 @@
+private struct Secret {
+    n as int;
+}
+
+public struct Box {
+    private s as Secret;
+}
+
+public ok() as int {
+    return 1;
+}
+
+public all() as List<Secret> {
+    return [Secret { n = 1 }];
+}

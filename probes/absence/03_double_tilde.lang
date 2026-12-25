@@ -1,0 +1,5 @@
+//@ expect: check-fail
+//@ stderr: contains "two optional layers need brackets"
+main() {
+    a as ~~int = 1;
+}

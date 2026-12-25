@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "ceil: 4 -3"
+use std::math;
+
+main() {
+    positive as f64 = 3.2;
+    negative as f64 = -3.7;
+    print("ceil: {math::ceil_f64(positive)} {math::ceil_f64(negative)}");
+}

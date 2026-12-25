@@ -1,0 +1,19 @@
+//@ expect: check-fail
+//@ stderr: contains "E4017"
+cell Counter {
+    n as mut int = 0;
+
+    make() as State {
+        State { n = 0 }
+    }
+
+    get() as int {
+        return state.n;
+    }
+}
+
+main() {
+    c as Cell<Counter> = create Counter();
+    a as Addr<Counter> = &mut c;
+    print("{a.ask().get()}");
+}

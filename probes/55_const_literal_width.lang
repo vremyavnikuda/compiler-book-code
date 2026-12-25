@@ -1,0 +1,10 @@
+//@ expect: check-fail
+pick(n as i8) as i8 (pure) {
+    return n.when { |v| v > 0 }.or(127) + 1;
+}
+
+const X as i8 = pick(0);
+
+main() {
+    print(X);
+}

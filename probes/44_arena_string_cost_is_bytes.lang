@@ -1,0 +1,14 @@
+//@ expect: run-fail
+//@ stderr: contains "ArenaExhausted: a.alloc(name(2)) in arena \"две\""
+name(n as int) as string {
+    return "слово{n}";
+}
+
+main() {
+    arena(bytes(12), "две") { |a|
+        w as Span<string> = a.alloc(name(1));
+        print(w.get(0).or("?"));
+        x as Span<string> = a.alloc(name(2));
+        print(x.get(0).or("?"));
+    };
+}

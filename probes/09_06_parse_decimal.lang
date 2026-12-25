@@ -1,0 +1,71 @@
+//@ expect: run-pass
+//@ stdout: contains "a = 1.2300"
+//@ stdout: contains "b = 1.2300"
+//@ stdout: contains "c = 0.000"
+//@ stdout: contains "high = 170141183460469231731687303715884105727.00"
+//@ stdout: contains "low = -170141183460469231731687303715884105728.00"
+//@ stdout: contains "s28 = 0.0000000000000000000000000001"
+//@ stdout: contains "over = R1001"
+//@ stdout: contains "scale29 = R1001"
+//@ stdout: contains "exp = R1012"
+//@ stdout: contains "dot = R1012"
+//@ stdout: contains "lead = R1012"
+use std::parse;
+use std::text;
+
+main() {
+    a as decimal = parse::decimal("1.2300").or(0.00d);
+    print("a = {a}");
+    b as decimal = parse::decimal("+001.2300").or(0.00d);
+    print("b = {b}");
+    c as decimal = parse::decimal("-0.000").or(0.00d);
+    print("c = {c}");
+    high as decimal = parse::decimal(
+        "170141183460469231731687303715884105727"
+    ).or(0.00d);
+    print("high = {high}");
+    low as decimal = parse::decimal(
+        "-170141183460469231731687303715884105728"
+    ).or(0.00d);
+    print("low = {low}");
+    s28 as decimal = parse::decimal(
+        "0.0000000000000000000000000001"
+    ).or(0.00d);
+    print("s28 = {s28}");
+    over as ~decimal = parse::decimal(
+        "170141183460469231731687303715884105728"
+    );
+    over.then { |v|
+        print("over = ok {v}");
+    }.or_else {
+        print("over = {~}");
+    };
+    zeros as string = text::repeat("0", 29).or("");
+    zeros_ref as Ref<string> = zeros.ref();
+    text29 as string = text::concat("0.", zeros_ref);
+    view as Ref<string> = text29.ref();
+    scale29 as ~decimal = parse::decimal(view);
+    scale29.then { |v|
+        print("scale29 = ok {v}");
+    }.or_else {
+        print("scale29 = {~}");
+    };
+    exp as ~decimal = parse::decimal("1e2");
+    exp.then { |v|
+        print("exp = ok {v}");
+    }.or_else {
+        print("exp = {~}");
+    };
+    dot as ~decimal = parse::decimal("1.");
+    dot.then { |v|
+        print("dot = ok {v}");
+    }.or_else {
+        print("dot = {~}");
+    };
+    lead as ~decimal = parse::decimal(".5");
+    lead.then { |v|
+        print("lead = ok {v}");
+    }.or_else {
+        print("lead = {~}");
+    };
+}

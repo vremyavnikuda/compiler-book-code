@@ -1,0 +1,32 @@
+//@ печатает: -1
+//@ печатает: ["начало"] Map { 1 = "Анна" }
+//@ печатает: 1
+//@ печатает: ["начало", "правка 1"] Map { 1 = "Вера" }
+rename(
+    log as MutRef<List<string>>,
+    names as MutRef<Map<int, string>>,
+    id as int,
+    to as string,
+    ok as bool,
+) as ~int {
+    log.push~("правка {id}");
+    names.put~(id, to);
+    ok.when { |f| f }.or_return()~;
+    return id;
+}
+
+main() {
+    log as mut List<string> = ["начало"];
+    names as mut Map<int, string> = Map();
+    names.put(1, "Анна");
+
+    lines as MutRef<List<string>> = log.mut_ref();
+    view as MutRef<Map<int, string>> = names.mut_ref();
+    print("{rename(lines, view, 1, "Вера", false).or(-1)}");
+    print("{log} {names}");
+
+    again as MutRef<List<string>> = log.mut_ref();
+    seen as MutRef<Map<int, string>> = names.mut_ref();
+    print("{rename(again, seen, 1, "Вера", true).or(-1)}");
+    print("{log} {names}");
+}

@@ -1,0 +1,11 @@
+//@ expect: run-pass
+main() {
+    a as int = 5;
+    b as int = 7;
+    print("eq = {a == b}");
+    print("ne = {a != b}");
+    print("lt = {a < b}");
+    print("le = {a <= b}");
+    print("gt = {a > b}");
+    print("ge = {a >= b}");
+}

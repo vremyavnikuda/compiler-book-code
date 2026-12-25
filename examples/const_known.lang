@@ -1,0 +1,13 @@
+//@ печатает: окно 80 на 24, знаков 1920
+const WIDTH as int = 80;
+const HEIGHT as int = 24;
+
+area(w as int, h as int) as int (pure) {
+    return w * h;
+}
+
+const CELLS as int = area(WIDTH, HEIGHT);
+
+main() {
+    print("окно {WIDTH} на {HEIGHT}, знаков {CELLS}");
+}

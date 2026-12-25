@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "finite: true false false"
+use std::math;
+
+main() {
+    number as f64 = 42.0;
+    infinity as f64 = math::div_f64(1.0, 0.0);
+    nan as f64 = math::div_f64(0.0, 0.0);
+    print("finite: {math::is_finite_f64(number)} {math::is_finite_f64(infinity)} {math::is_finite_f64(nan)}");
+}

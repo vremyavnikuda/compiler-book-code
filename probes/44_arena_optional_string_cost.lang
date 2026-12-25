@@ -1,0 +1,17 @@
+//@ expect: run-fail
+//@ stderr: contains "ArenaExhausted: a.alloc(maybe(i)) in arena \"цикл\""
+maybe(n as int) as ~string {
+    n.when { |v| v > 0 }.or_return()~;
+    return "есть{n}";
+}
+
+main() {
+    arena(bytes(30), "цикл") { |a|
+        i as mut int = 0;
+        while i < 5 {
+            w as Span<~string> = a.alloc(maybe(i));
+            print(w.get(0).or_stop("место есть").or("нет"));
+            i = i + 1;
+        }
+    };
+}

@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "field `id` is named twice"
+entity User {
+    id as uint;
+}
+main() {
+    u as User = User { id = 1, id = 2 };
+    print("{u.id}");
+}

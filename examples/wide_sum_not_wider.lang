@@ -1,0 +1,8 @@
+//@ отвергается: declared result `i64`, but `i8` is returned
+wide(a as i8, b as i8) as i64 {
+    return a + b;
+}
+
+main() {
+    print("{wide(1, 2)}");
+}

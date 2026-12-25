@@ -1,0 +1,39 @@
+//@ печатает: счёт открыт
+//@ печатает: на счету 130
+//@ печатает: снять 200 нечем
+cell Account {
+    money as mut int;
+
+    make(start as int) as State {
+        print("счёт открыт");
+        State { money = start }
+    }
+
+    deposit(n as int) mut {
+        state.money = state.money + n;
+    }
+
+    take(n as int) as ~int mut {
+        money as int = state.money.when { |m| m >= n }.or_return();
+        state.money = money - n;
+        return state.money;
+    }
+
+    balance() as int {
+        return state.money;
+    }
+}
+
+main() {
+    acc as Cell<Account> = create Account(100);
+
+    acc.post().deposit(50);
+    acc.post().deposit(-20);
+
+    print("на счету {acc.ask().balance()}");
+
+    left as int = acc.ask().take(200).or(0);
+    if left == 0 {
+        print("снять 200 нечем");
+    }
+}

@@ -1,0 +1,25 @@
+//@ expect: check-fail
+plain(x as int) as int { return x + 1; }
+
+reads_input(v as int) as int (stateless) {
+    line as ~(~string) = std::io::line(bytes(64));
+    line~;
+    return v;
+}
+logs(v as int) as int (idempotent) {
+    print("log");
+    return v;
+}
+
+ordered(v as int) as int (parallel) {
+    print("log");
+    return v;
+}
+
+loose_callee(v as int) as int (stateless) {
+    return plain(v);
+}
+
+main() {
+    print("{reads_input(1)}");
+}

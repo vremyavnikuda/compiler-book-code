@@ -1,0 +1,26 @@
+//@ expect: run-pass
+//@ stdout: contains "hello world"
+use std::text;
+
+to_celsius(f as float) as float (pure) {
+    return (f - 32.0) * 5.0 / 9.0;
+}
+
+normalize(input as Ref<string>) as string (alloc, panic) {
+    trimmed as string = text::trim(input);
+    v as Ref<string> = trimmed.ref();
+    return text::ascii_lower(v);
+}
+
+same_name(left as Ref<string>, right as Ref<string>) as bool (pure) {
+    return text::equals_ignore_case(left, right);
+}
+
+main() {
+    print("212F = {to_celsius(212.0)}C");
+    normalized as string = normalize("  Hello World  ");
+    assert normalized == "hello world";
+    v as Ref<string> = normalized.ref();
+    assert same_name(v, "Hello World");
+    print(normalized);
+}

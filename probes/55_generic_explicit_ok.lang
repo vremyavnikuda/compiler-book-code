@@ -1,0 +1,41 @@
+//@ expect: run-pass
+//@ stdout: contains "5 1 1 1 1 3"
+//@ stdout: contains "7"
+use std::pool;
+
+identity<T>(x as T) as T (pure) {
+    return x;
+}
+
+struct Box<T> {
+    value as T;
+}
+
+struct Node {
+    value as int;
+}
+
+wrapped<T>(x as T) as List<List<T>> {
+    one as List<T> = [identity::<T>(x)];
+    return [one];
+}
+
+main() {
+    n as int = identity::<int>(5);
+    m as mut Map<string, int> = Map::<string, int>();
+    m.put("a", 1);
+    b as Box<int> = Box::<int> { value = 1 };
+    p as mut pool::Pool<Node> = pool::Pool::<Node>();
+    h as pool::Handle<Node> = p.insert(
+        Node { value = 7 },
+    ).or_stop("h");
+    xs as List<List<int>> = wrapped::<int>(2);
+    f as (int) as int (no_capture) = (y as int) as int {
+        return identity::<int>(y);
+    };
+    z as int = f(3);
+    print("{n} {m.len()} {b.value} {p.len()} {xs.len()} {z}");
+    p.with_mut(h.duplicate(), (node as MutRef<Node>) {
+        print("{node.value}");
+    }).or_stop("w");
+}

@@ -1,0 +1,7 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+main() {
+    a as decimal = 170141183460469231731687303715884105727;
+    b as decimal = 1.5d;
+    print("{a == b}");
+}

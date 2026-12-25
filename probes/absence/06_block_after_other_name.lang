@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "`.map` does not take a block"
+main() {
+    xs as List<int> = [1, 2, 3];
+    ys as List<int> = xs.map { |v| v * 2 };
+}

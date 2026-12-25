@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdin: "Ж"
+//@ stdout: contains "parent namespace: Ж"
+use std::io;
+
+main() {
+    result as ~(~char) = io::char();
+    result.then { |value|
+        value.then { |character|
+            print("parent namespace: {character}");
+        };
+    };
+}

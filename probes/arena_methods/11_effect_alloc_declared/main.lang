@@ -1,0 +1,10 @@
+//@ expect: run-pass
+use_arena() (alloc, panic) {
+    _x as int = arena(bytes(16), "t") { |a|
+        1
+    };
+}
+
+main() {
+    use_arena();
+}

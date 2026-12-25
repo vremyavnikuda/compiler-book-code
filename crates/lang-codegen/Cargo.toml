@@ -1,0 +1,17 @@
+[package]
+name = "lang-codegen"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lang-graph = { workspace = true }
+lang-check = { workspace = true }
+lang-trap = { workspace = true }
+lang-tree = { workspace = true }
+inkwell = { version = "0.10", default-features = false, features = [
+    "llvm21-1",
+    "target-x86",
+] }
+
+[dev-dependencies]
+lang-diagnostics = { workspace = true }

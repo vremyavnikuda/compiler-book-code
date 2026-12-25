@@ -1,0 +1,16 @@
+//@ expect: run-pass
+clamp(value as int, low as int, high as int) as int (no_alloc, pure) {
+    if value < low {
+        return low;
+    }
+    if value > high {
+        return high;
+    }
+    return value;
+}
+
+main() {
+    print("clamp(15, 0, 10) = {clamp(15, 0, 10)}");
+    print("clamp(-3, 0, 10) = {clamp(-3, 0, 10)}");
+    print("clamp(7, 0, 10)  = {clamp(7, 0, 10)}");
+}

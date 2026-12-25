@@ -1,0 +1,6 @@
+//@ expect: check-fail
+main() {
+    text as string = "AЖ💡";
+    c as char = text[0];
+    print("{c}");
+}

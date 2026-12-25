@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "E5020"
+swap(a as *mut int, b as *mut int) {
+    t as int = *a;
+    *a = *b;
+    *b = t;
+}
+
+main() {
+    n as mut int = 1;
+    swap(&mut n, &mut n);
+}

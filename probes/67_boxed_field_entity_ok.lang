@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "3"
+entity Node {
+    value as int;
+    next as mut ~Node;
+}
+main() {
+    head as mut Node = Node { value = 1, next~ };
+    head.next = Node { value = 2, next~ };
+    r as MutRef<~Node> = head.next.mut_ref();
+    r = Node { value = 3, next~ };
+    print("{head.next?.value.or(0)}");
+}

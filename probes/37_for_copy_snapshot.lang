@@ -1,0 +1,10 @@
+//@ stdout: contains "[1, 2, 1, 2]"
+main() {
+    numbers as mut List<int> = [1, 2];
+
+    for n in numbers.copy() {
+        numbers.push(n);
+    }
+
+    print("{numbers}");
+}

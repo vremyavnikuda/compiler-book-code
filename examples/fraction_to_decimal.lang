@@ -1,0 +1,6 @@
+//@ отвергается: `f64` has no method `to_decimal`
+main() {
+    x as f64 = 0.1;
+    d as decimal = x.to_decimal();
+    print("{d}");
+}

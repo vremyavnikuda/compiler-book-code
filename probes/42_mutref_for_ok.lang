@@ -1,0 +1,37 @@
+//@ expect: run-pass
+//@ stdout: contains "3 3 45"
+struct Box {
+    n as mut int;
+}
+
+read(xs as MutRef<List<Box>>) as int (pure) {
+    total as mut int = 0;
+    for item in xs {
+        total = total + item.n;
+    }
+    return total;
+}
+
+count(view as Ref<List<Box>>) as int (pure) {
+    total as mut int = 0;
+    for item in view {
+        total = total + item.n;
+    }
+    return total;
+}
+
+sum() as int (pure) {
+    total as mut int = 0;
+    for i in 0..10 {
+        total = total + i;
+    }
+    return total;
+}
+
+main() {
+    a as mut List<Box> = [Box { n = 1 }, Box { n = 2 }];
+    v as MutRef<List<Box>> = a.mut_ref();
+    b as List<Box> = [Box { n = 1 }, Box { n = 2 }];
+    r as Ref<List<Box>> = b.ref();
+    print("{read(v)} {count(r)} {sum()}");
+}

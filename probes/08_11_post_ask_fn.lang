@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "`post` takes no answer, but handler `Counter.current` gives one"
+cell Counter {
+    count as mut int = 0;
+    current() as int { return state.count; }
+}
+main() {
+    c as Cell<Counter> = create Counter();
+    c.post().current();
+    print("done");
+}

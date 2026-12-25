@@ -1,0 +1,10 @@
+//@ отвергается: function `sign` does not return a value on every path
+sign(x as int) as int {
+    if x > 0 {
+        return 1;
+    }
+}
+
+main() {
+    print("{sign(1)}");
+}

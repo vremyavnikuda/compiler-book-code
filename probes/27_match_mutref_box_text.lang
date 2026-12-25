@@ -1,0 +1,25 @@
+//@ expect: run-pass
+//@ stdout: contains "0 3 1"
+struct Link<T> {
+    next as mut ~T;
+}
+
+main() {
+    a as mut Link<string> = Link { next~ };
+    ra as MutRef<Link<string>> = a.mut_ref();
+    n as int = match ra {
+        Link { next } => next.then { |s| s.len() }.or(0),
+        _ => 0,
+    };
+    b as mut Link<string> = Link { next = "{1}bc" };
+    rb as MutRef<Link<string>> = b.mut_ref();
+    m as int = match rb {
+        Link { next } => next.then { |s| s.len() }.or(0),
+        _ => 0,
+    };
+    k as int = match rb {
+        Link { next } => 1,
+        _ => 0,
+    };
+    print("{n} {m} {k}");
+}

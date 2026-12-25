@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "E6002"
+zero(p as *mut int) (pure) {
+    *p = 0;
+}
+
+main() {
+    n as mut int = 7;
+    zero(&mut n);
+    print(n);
+}

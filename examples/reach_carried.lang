@@ -1,0 +1,12 @@
+//@ отвергается: callee lacks contract `stateless`
+plain(v as int) as int {
+    return v + 1;
+}
+
+steady(v as int) as int (stateless) {
+    return plain(v);
+}
+
+main() {
+    print("{steady(1)}");
+}

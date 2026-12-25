@@ -1,0 +1,6 @@
+public discount(total as int) as int {
+    if total >= 1000 {
+        return total / 10;
+    }
+    return 0;
+}

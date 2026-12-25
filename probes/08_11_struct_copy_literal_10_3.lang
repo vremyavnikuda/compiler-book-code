@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "a.x=1 b.x=1"
+struct Point { x as float; y as float; }
+
+main() {
+    a as Point = Point { x = 1.0, y = 2.0 };
+    b as Point = a.copy();
+    print("a.x={a.x} b.x={b.x}");
+}

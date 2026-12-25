@@ -1,0 +1,4 @@
+//@ отвергается: name `zzz` is not declared
+main() {
+    print("итого: {zzz}");
+}

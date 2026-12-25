@@ -1,0 +1,7 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+main() {
+    x as i8 = 100;
+    y as i8 = (x * 3) / 3;
+    print("{y}");
+}

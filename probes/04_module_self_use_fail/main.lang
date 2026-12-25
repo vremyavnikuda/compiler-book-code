@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "E8016"
+use a;
+
+main() {
+    print("{a::ping()}");
+}

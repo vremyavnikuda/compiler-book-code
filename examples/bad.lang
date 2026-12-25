@@ -1,0 +1,5 @@
+//@ отвергается: expected `;`, found name `zzz`
+main() {
+    x as int = 1
+    zzz("два");
+}

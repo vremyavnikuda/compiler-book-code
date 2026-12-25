@@ -1,0 +1,9 @@
+//@ отвергается: `invariant` only appears in a scenario
+main() {
+    print("пусто");
+}
+
+test wrong {
+    c as int = 1;
+    invariant c == 1;
+}

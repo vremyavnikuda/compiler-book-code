@@ -1,0 +1,6 @@
+//@ expect: run-pass
+//@ stdout: contains "1"
+main() {
+    _ as int = 1;
+    print("{_}");
+}

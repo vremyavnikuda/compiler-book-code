@@ -1,0 +1,14 @@
+main() {
+    xs as mut List<int> = [];
+    for i in 1..800000 {
+        xs.push(i);
+    }
+    total as mut int = 0;
+    for v in xs {
+        total = total + v;
+    }
+    for _k in 1..2000 {
+        total = total + xs[100] + xs[400000];
+    }
+    print("{total}");
+}

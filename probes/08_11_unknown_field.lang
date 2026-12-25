@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "`User` has no field `unknown`"
+entity User {
+    id as uint;
+}
+main() {
+    u as User = User { id = 1, unknown = 5 };
+    print("{u.id}");
+}

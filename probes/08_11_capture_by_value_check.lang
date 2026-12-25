@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "30"
+main() {
+    factor as mut int = 3;
+    multiply as (int) as int =
+        capture(factor) (value as int) as int { value * factor };
+    factor = 100;
+    print("{multiply(10)}");
+}

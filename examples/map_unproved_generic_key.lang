@@ -1,0 +1,9 @@
+//@ отвергается: `T` cannot be a map key
+store<T>(key as T) {
+    values as mut Map<T, int> = Map();
+    values[key] = 1;
+}
+
+main() {
+    store(1);
+}

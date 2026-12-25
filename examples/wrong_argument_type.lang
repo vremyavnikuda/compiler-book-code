@@ -1,0 +1,9 @@
+//@ отвергается: argument of type `string`, parameter `i64`
+main() {
+    word as string = "два";
+    print("{double(word)}");
+}
+
+double(x as int) as int {
+    return x + x;
+}

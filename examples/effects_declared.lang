@@ -1,0 +1,8 @@
+//@ печатает: привет, Ada
+greet(name as string) (io, alloc) {
+    print("привет, {name}");
+}
+
+main() {
+    greet("Ada");
+}

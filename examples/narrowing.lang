@@ -1,0 +1,22 @@
+//@ печатает: нашли 7
+//@ печатает: увеличили: 8
+//@ печатает: ничего не нашли
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    found as ~int = 7;
+    found.then { |v|
+        print("нашли {v}");
+        print("увеличили: {v + 1}");
+    };
+
+    odd as int = 7;
+    none as ~int = half(odd);
+    none.then { |v| print("этого не будет"); };
+    none.or_else {
+        print("ничего не нашли");
+        0
+    };
+}

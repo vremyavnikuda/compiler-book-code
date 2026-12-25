@@ -1,0 +1,6 @@
+//@ отвергается: `WIDTH` is declared as `i64`, but `string` is assigned
+const WIDTH as int = "восемьдесят";
+
+main() {
+    print("{WIDTH}");
+}

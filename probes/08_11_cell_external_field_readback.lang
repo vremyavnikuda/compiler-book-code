@@ -1,0 +1,18 @@
+//@ expect: run-pass
+//@ stdout: contains "v = 42"
+cell Counter {
+    count as mut int = 0;
+
+    set(n as int) as int mut {
+        state.count = n;
+        return n;
+    }
+
+    current() as int { return state.count; }
+}
+main() {
+    c as Cell<Counter> = create Counter();
+    c.ask().set(42)~;
+    v as int = c.ask().current();
+    print("v = {v}");
+}

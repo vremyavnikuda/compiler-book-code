@@ -1,0 +1,17 @@
+//@ expect: check-fail
+//@ stderr: contains "E4034"
+entity Counter {
+    n as int;
+
+    make(k as int) as State {
+        match k {
+            0 => State { n = 0 },
+            _ => State { n = 1 },
+        }
+    }
+}
+
+main() {
+    c as Counter = Counter(3);
+    print("{c.n}");
+}

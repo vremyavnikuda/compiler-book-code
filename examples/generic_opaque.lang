@@ -1,0 +1,9 @@
+//@ отвергается: `+` does not apply to `T`
+twice<T>(value as T) as T {
+    return value + value;
+}
+
+main() {
+    x as int = twice(21);
+    print("{x}");
+}

@@ -1,0 +1,42 @@
+//@ expect: run-pass
+//@ stdout: contains "step 0 len 1"
+//@ stdout: contains "step 1 len 1"
+//@ stdout: contains "step 2 len 2"
+//@ stdout: contains "step 3 len 2"
+//@ stdout: contains "step 4 len 3"
+//@ stdout: contains "name узел"
+//@ stdout: contains "xs 0 2"
+//@ stdout: contains "kept 3"
+//@ stdout: contains "after remove 2"
+use std::pool;
+
+struct Node {
+    name as string;
+    xs as List<int>;
+}
+
+main() {
+    p as mut pool::Pool<Node> = pool::Pool();
+    kept as mut List<pool::Handle<Node>> = [];
+    for i in 0..5 {
+        h as pool::Handle<Node> = p.insert(
+            Node { name = "узел", xs = [i, i + 1] },
+        ).or_stop("insert");
+        if i % 2 == 0 {
+            kept.push(h.duplicate());
+        } else {
+            p.remove(h.duplicate()).or_stop("remove");
+        }
+        print("step {i} len {p.len()}");
+    }
+    first as pool::Handle<Node> = kept.first().or_stop("keep");
+    view as Ref<pool::Pool<Node>> = p.ref();
+    pool::inspect(view, first.duplicate(), (n as Ref<Node>) as int {
+        print("name {n.name.copy()}");
+        print("xs {n.xs.at(0).or(-1)} {n.xs.len()}");
+        return n.xs.len();
+    }).or_stop("look")~;
+    print("kept {p.len()}");
+    p.remove(first.duplicate()).or_stop("drop");
+    print("after remove {p.len()}");
+}

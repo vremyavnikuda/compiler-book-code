@@ -1,0 +1,35 @@
+//@ stdout: contains "писем 0"
+cell Log {
+    n as mut int = 0;
+
+    mark() mut {
+        state.n = state.n + 1;
+    }
+
+    count() as int {
+        return state.n;
+    }
+}
+
+cell Purse {
+    log as Addr<Log>;
+    money as mut int;
+
+    make(l as Addr<Log>) as State {
+        State { log = l, money = 1 }
+    }
+
+    atomic take(n as int) as ~int mut {
+        emit state.log.mark();
+        state.money.when { |m| m >= n }.or_return()~;
+        state.money = state.money - n;
+        return state.money;
+    }
+}
+
+main() {
+    l as Cell<Log> = create Log();
+    p as Cell<Purse> = create Purse(&l);
+    left as int = p.ask().take(9).or(-1);
+    print("осталось {left}, писем {l.ask().count()}");
+}

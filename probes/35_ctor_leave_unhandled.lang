@@ -1,0 +1,18 @@
+//@ expect: check-fail
+checked_name(raw as string) as ~string {
+    return raw.when { |r| r.len() > 0 };
+}
+
+entity User {
+    name as string;
+
+    make(name as string) as ~State {
+        name_ok as ~string = checked_name(name);
+        State { name = name_ok.or_return() }
+    }
+}
+
+main() {
+    u as User = User("");
+    print("{u.name}");
+}

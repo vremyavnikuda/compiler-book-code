@@ -1,0 +1,7 @@
+//@ печатает: -128 -32768 0
+main() {
+    low as i8 = -128;
+    lower as i16 = -32768;
+    none as u8 = 0;
+    print("{low} {lower} {none}");
+}

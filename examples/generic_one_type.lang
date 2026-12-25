@@ -1,0 +1,9 @@
+//@ отвергается: `T` is already inferred as `string`, but here it is `i64`
+pair<T>(a as T, b as T) as T {
+    return a;
+}
+
+main() {
+    x as int = pair(1, "два");
+    print("{x}");
+}

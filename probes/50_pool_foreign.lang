@@ -1,0 +1,50 @@
+//@ expect: run-pass
+//@ stdout: contains "equal false"
+//@ stdout: contains "b has a false"
+//@ stdout: contains "remove R1023 StaleHandle"
+//@ stdout: contains "with_mut R1023 StaleHandle"
+//@ stdout: contains "inspect R1023 StaleHandle"
+//@ stdout: contains "b len 1"
+//@ stdout: contains "intact 9"
+use std::pool;
+
+struct Node {
+    value as mut int;
+}
+
+show(n as Ref<Node>) as int {
+    return n.value;
+}
+
+main() {
+    a as mut pool::Pool<Node> = pool::Pool();
+    b as mut pool::Pool<Node> = pool::Pool();
+    ha as pool::Handle<Node> = a.insert(
+        Node { value = 7 },
+    ).or_stop("ha");
+    hb as pool::Handle<Node> = b.insert(
+        Node { value = 9 },
+    ).or_stop("hb");
+    print("equal {ha == hb}");
+    print("b has a {b.has(ha.duplicate())}");
+    b.remove(ha.duplicate()).or_else {
+        print("remove {~}");
+        false
+    }~;
+    b.with_mut(ha.duplicate(), (n as MutRef<Node>) {
+        n.value = 0;
+    }).or_else {
+        print("with_mut {~}");
+        false
+    }~;
+    bview as Ref<pool::Pool<Node>> = b.ref();
+    pool::inspect(bview, ha.duplicate(), show).or_else {
+        print("inspect {~}");
+        -1
+    }~;
+    print("b len {b.len()}");
+    pool::inspect(bview, hb.duplicate(), (n as Ref<Node>) as int {
+        print("intact {n.value}");
+        return n.value;
+    }).or_stop("look")~;
+}

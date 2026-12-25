@@ -1,0 +1,3 @@
+public parse(_text as string) as int {
+    return 2;
+}

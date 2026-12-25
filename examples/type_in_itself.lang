@@ -1,0 +1,9 @@
+//@ отвергается: lies in itself by value
+struct Node {
+    value as int;
+    next as Node;
+}
+
+main() {
+    print("узел");
+}

@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "unknown type `never`"
+falls_through() as never {
+    print("oops");
+}
+
+breaks_out() as never {
+    while true {
+        break;
+    }
+}
+
+main() {
+}

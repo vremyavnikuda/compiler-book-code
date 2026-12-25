@@ -1,0 +1,70 @@
+//@ expect: run-pass
+//@ stdout: contains "3 4 3 3 3 3"
+use std::text;
+
+show_len(v as Ref<string>) as int {
+    return text::byte_len(v);
+}
+
+f(r as MutRef<~string>) as int {
+    return r.then { |s| s.len() }.or(0);
+}
+
+f_ref(r as MutRef<~string>) as int {
+    return r.then { |s|
+        view as Ref<string> = s.ref();
+        show_len(view)
+    }.or(0);
+}
+
+enum E {
+    None,
+    Text(value as ~string),
+}
+
+struct Hold {
+    v as mut string;
+}
+
+struct ImmutHold {
+    v as string;
+}
+
+main() {
+    x as mut ~string = "{1}bc";
+    r as MutRef<~string> = x.mut_ref();
+    first as int = f(r);
+    via_ref as int = f_ref(r);
+    e as mut E = E::Text { value = "{2}bcd" };
+    q as MutRef<E> = e.mut_ref();
+    n as int = match q {
+        E::Text(value) => value.then { |s| s.len() }.or(0),
+        E::None => 0,
+    };
+    h as mut Hold = Hold { v = "{1}bc" };
+    hr as MutRef<Hold> = h.mut_ref();
+    hv as int = match hr {
+        Hold { v } => {
+            view as Ref<string> = v.ref();
+            show_len(view)
+        },
+        _ => 0,
+    };
+    im as mut ImmutHold = ImmutHold { v = "{1}bc" };
+    imr as MutRef<ImmutHold> = im.mut_ref();
+    iv as int = match imr {
+        ImmutHold { v } => {
+            view as Ref<string> = v.ref();
+            show_len(view)
+        },
+        _ => 0,
+    };
+    ib as int = match imr {
+        ImmutHold { v } => {
+            view as Ref<string> = v.ref();
+            text::byte_len(view)
+        },
+        _ => 0,
+    };
+    print("{first} {n} {via_ref} {hv} {iv} {ib}");
+}

@@ -1,0 +1,4 @@
+//@ отвергается: `break` and `continue` exist only inside a loop
+main() {
+    break;
+}

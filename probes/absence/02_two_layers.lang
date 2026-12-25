@@ -1,0 +1,5 @@
+//@ expect: check-fail
+//@ stderr: contains "only one `~` layer is added"
+main() {
+    a as ~(~int) = 5;
+}

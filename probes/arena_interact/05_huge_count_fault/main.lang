@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "does not fit in `i64`"
+main() {
+    arena(bytes(16), "t") { |a|
+        b1 as MutSpan<u8> = a.alloc_zeroed(1);
+        b2 as MutSpan<u8> = a.alloc_zeroed(170141183460469231731687303715884105727);
+        b1~;
+        b2~;
+    };
+}

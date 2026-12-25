@@ -1,0 +1,21 @@
+//@ expect: check-fail
+//@ stderr: contains "parameter `(i64) as i64 (pure)`"
+//@ stderr: contains "|"
+takes_str(s as string) as int { print(s); return 1; }
+takes_uint(n as uint) as uint { return n; }
+plain_fn(x as int) as int { print("side"); return x; }
+apply_pure(f as (int) as int (pure), x as int) as int { return f(x); }
+
+struct Box {
+    text as string;
+    at(i as uint) as bool { return state.text.len() > 0 && i == 0; }
+}
+
+main() {
+    n as int = 5;
+    takes_str(n)~;
+    takes_uint(n)~;
+    apply_pure(plain_fn, 1)~;
+    b as Box = Box { text = "hi" };
+    b.at(n)~;
+}

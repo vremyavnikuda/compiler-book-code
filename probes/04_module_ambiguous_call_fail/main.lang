@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "E8017"
+use a;
+use b;
+
+main() {
+    x as int = parse("z");
+    print("x={x}");
+}

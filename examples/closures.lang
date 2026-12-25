@@ -1,0 +1,25 @@
+//@ печатает: 5
+//@ печатает: 30
+//@ печатает: 7
+//@ печатает: hi
+//@ печатает: hi! hi!
+make_adder(n as int) as ((int) as int) {
+    return capture(n) (x as int) as int { x + n };
+}
+
+main() {
+    add5 as (int) as int = make_adder(5);
+    print("{add5(0)}");
+    factor as mut int = 3;
+    scale as (int) as int =
+        capture(factor) (x as int) as int { x * factor };
+    factor = 100;
+    print("{scale(10)}");
+    print("{make_adder(2)(5)}");
+    tag as string = "hi";
+    greet as () as string = capture(tag.copy()) () as string {
+        "{tag}!"
+    };
+    print("{tag}");
+    print("{greet()} {greet()}");
+}

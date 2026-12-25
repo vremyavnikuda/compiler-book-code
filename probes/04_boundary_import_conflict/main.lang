@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "x=1, y=2"
+use a;
+use b;
+
+main() {
+    x as int = a::parse("z");
+    y as int = b::parse("z");
+    print("x={x}, y={y}");
+}

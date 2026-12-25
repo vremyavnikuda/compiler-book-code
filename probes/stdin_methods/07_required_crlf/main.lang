@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdin: "line\r\n"
+//@ stdout: contains "crlf: line"
+main() {
+    match std::io::line(bytes(4)) {
+        line as string => {
+            print("crlf: {line}");
+        },
+        _ => {}
+    };
+}

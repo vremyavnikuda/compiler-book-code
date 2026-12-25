@@ -1,0 +1,12 @@
+//@ печатает: 5
+struct Box<T> {
+    value as T;
+}
+
+main() {
+    inner as Box<int> = Box { value = 2 };
+    key as Box<Box<int>> = Box { value = inner };
+    values as mut Map<Box<Box<int>>, int> = Map();
+    values[key.copy()] = 5;
+    print("{values[key]}");
+}

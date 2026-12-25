@@ -1,0 +1,23 @@
+//@ печатает: наибольший 9
+largest(a as int, b as int) as int {
+    if a < b {
+        return b;
+    }
+    return a;
+}
+
+countdown(from as int) as int {
+    n as mut int = from;
+    while n > 0 {
+        n = n - 1;
+    }
+    return n;
+}
+
+main() {
+    best as int = largest(4, 9);
+    if best > 0 && best < 100 {
+        print("наибольший {best}");
+    }
+    countdown(3)~;
+}

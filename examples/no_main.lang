@@ -1,0 +1,4 @@
+//@ отвергается: the program has no `main` function
+other() {
+    print("а");
+}

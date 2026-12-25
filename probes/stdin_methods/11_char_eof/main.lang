@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "char: empty"
+main() {
+    result as ~(~char) = std::io::char();
+    result.then { |value|
+        value.then { |character|
+            print("unexpected: {character}");
+        };
+    }.or_else {
+        print("char: empty");
+    };
+}

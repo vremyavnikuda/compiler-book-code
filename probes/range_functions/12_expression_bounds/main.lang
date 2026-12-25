@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "expression bounds: 9"
+main() {
+    total as mut int = 0;
+    for value in 1 + 1..6 - 1 {
+        total += value;
+    }
+    print("expression bounds: {total}");
+}

@@ -1,0 +1,11 @@
+//@ печатает: 7
+struct Box { v as int; }
+
+value_of(b as ~Box) as int {
+    return b?.v.or(0);
+}
+
+main() {
+    b as ~Box = Box { v = 7 };
+    print("{value_of(b)}");
+}

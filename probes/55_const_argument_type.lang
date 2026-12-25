@@ -1,0 +1,8 @@
+//@ expect: check-fail
+same(n as int) as int (pure) {
+    return n;
+}
+const N as int = same("x");
+main() {
+    print("{N}");
+}

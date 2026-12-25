@@ -1,0 +1,11 @@
+//@ печатает: 2
+build() as List<int> (idempotent) {
+    xs as mut List<int> = [1];
+    xs[0] = 5;
+    xs.push(6);
+    return xs;
+}
+
+main() {
+    print("{build().len()}");
+}

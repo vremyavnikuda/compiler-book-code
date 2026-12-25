@@ -1,0 +1,74 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: [7, 0, 8]"
+//@ stdout: contains "пример 2: [0]"
+//@ stdout: contains "пример 3: [8, 9, 9, 9, 0, 0, 0, 1]"
+entity ListNode {
+    val as int;
+    next as mut ~ListNode;
+}
+
+build(values as List<int>) as ~ListNode {
+    last as int = values.last().or_return();
+    head as mut ~ListNode = ListNode { val = last, next~ };
+    i as mut int = values.len() - 2;
+    while i >= 0 {
+        node as mut ListNode = ListNode { val = values[i], next~ };
+        node.next = head;
+        head = node;
+        i = i - 1;
+    }
+    return head;
+}
+
+values_of(head as ~ListNode) as List<int> {
+    out as mut List<int> = [];
+    at as mut ~ListNode = head;
+    going as mut bool = true;
+    while going {
+        going = false;
+        at.then { |node|
+            out.push(node.val);
+            at = node.next;
+            going = true;
+        };
+    }
+    return out;
+}
+
+add(one as ~ListNode, two as ~ListNode) as ~ListNode {
+    digits as mut List<int> = [];
+    carry as mut int = 0;
+    a as mut ~ListNode = one;
+    b as mut ~ListNode = two;
+    going as mut bool = true;
+    while going {
+        s as mut int = carry;
+        going = false;
+        a.then { |n|
+            s = s + n.val;
+            a = n.next;
+            going = true;
+        };
+        b.then { |n|
+            s = s + n.val;
+            b = n.next;
+            going = true;
+        };
+        if going || s > 0 {
+            digits.push(s % 10);
+            carry = s / 10;
+            going = true;
+        }
+    }
+    return build(digits);
+}
+
+main() {
+    one as ~ListNode = add(build([2, 4, 3]), build([5, 6, 4]));
+    print("пример 1: {values_of(one)}");
+    two as ~ListNode = add(build([0]), build([0]));
+    print("пример 2: {values_of(two)}");
+    three as ~ListNode =
+        add(build([9, 9, 9, 9, 9, 9, 9]), build([9, 9, 9, 9]));
+    print("пример 3: {values_of(three)}");
+}

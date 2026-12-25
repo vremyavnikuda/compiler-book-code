@@ -1,0 +1,6 @@
+//@ expect: check-fail
+main() {
+    x as int = 5;
+    y as int = ~x;
+    print("{y}");
+}

@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "descending half-open: 0"
+main() {
+    count as mut int = 0;
+    for value in 10..0 {
+        count += value;
+    }
+    print("descending half-open: {count}");
+}

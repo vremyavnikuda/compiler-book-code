@@ -1,0 +1,33 @@
+//@ expect: run-pass
+//@ stdout: contains "191, пример 1: 3"
+//@ stdout: contains "191, пример 2: 1"
+//@ stdout: contains "191, пример 3: 30"
+//@ stdout: contains "338, пример 1: [0, 1, 1]"
+//@ stdout: contains "338, пример 2: [0, 1, 1, 2, 1, 2]"
+ones(start as u32) as int {
+    n as mut u32 = start;
+    count as mut int = 0;
+    while n != 0 {
+        n = n & (n - 1);
+        count = count + 1;
+    }
+    return count;
+}
+
+count_bits(n as u32) as List<int> {
+    out as mut List<int> = [];
+    i as mut u32 = 0;
+    while i <= n {
+        out.push(ones(i));
+        i = i + 1;
+    }
+    return out;
+}
+
+main() {
+    print("191, пример 1: {ones(11)}");
+    print("191, пример 2: {ones(128)}");
+    print("191, пример 3: {ones(2147483645)}");
+    print("338, пример 1: {count_bits(2)}");
+    print("338, пример 2: {count_bits(5)}");
+}

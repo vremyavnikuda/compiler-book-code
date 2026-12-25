@@ -1,0 +1,10 @@
+//@ отвергается: nothing to infer `T` from
+default_value<T>() as ~T {
+    none as List<T> = [];
+    return none.first();
+}
+
+main() {
+    x as int = default_value().or(0);
+    print("{x}");
+}

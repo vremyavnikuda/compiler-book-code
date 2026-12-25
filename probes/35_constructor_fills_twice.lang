@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "field `n` is named twice"
+entity Counter {
+    n as int;
+
+    make() as State {
+        State { n = 1, n = 2 }
+    }
+}
+
+main() {
+    c as Counter = Counter();
+    print("{c.n}");
+}

@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "3 6"
+main() {
+    total1 as mut int = 0;
+    for i in 0..3 {
+        total1 = total1 + i;
+    }
+    total2 as mut int = 0;
+    for i in 0..4 {
+        total2 = total2 + i;
+    }
+    print("{total1} {total2}");
+}

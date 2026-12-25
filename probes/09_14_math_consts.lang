@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "name `math` is not declared"
+main() {
+    p as float = math.pi;
+    print("pi = {p}");
+}

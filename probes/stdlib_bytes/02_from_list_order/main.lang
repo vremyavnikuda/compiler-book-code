@@ -1,0 +1,15 @@
+//@ expect: run-pass
+//@ stdout: contains "order: 3 1 127 255"
+main() {
+    data as List<u8> = [1, 127, 255];
+    first as ~u8 = data.at(0);
+    middle as ~u8 = data.at(1);
+    last as ~u8 = data.at(2);
+    first.then { |a|
+        middle.then { |b|
+            last.then { |c|
+                print("order: {data.len()} {a} {b} {c}");
+            };
+        };
+    };
+}

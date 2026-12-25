@@ -1,0 +1,7 @@
+//@ expect: check-fail
+main() {
+    arena(bytes(8), "x") { |a|
+        s as MutSpan<int> = a.alloc_zeroed(1);
+        s.set(18446744073709551616, 7)~;
+    };
+}

@@ -1,0 +1,103 @@
+//@ expect: run-pass
+//@ stdout: contains "101, пример 1: true"
+//@ stdout: contains "101, пример 2: false"
+//@ stdout: contains "112, пример 1: true"
+//@ stdout: contains "112, пример 2: false"
+//@ stdout: contains "112, пример 3: false"
+entity TreeNode {
+    val as int;
+    left as mut ~TreeNode;
+    right as mut ~TreeNode;
+}
+
+has<T>(x as Ref<~T>) as bool {
+    return x.then { |_v| true }.or(false);
+}
+
+leaf(v as int) as ~TreeNode {
+    return TreeNode { val = v, left~, right~ };
+}
+
+join(v as int, l as ~TreeNode, r as ~TreeNode) as ~TreeNode {
+    node as mut TreeNode = TreeNode { val = v, left~, right~ };
+    node.left = l;
+    node.right = r;
+    return node;
+}
+
+left_only(v as int, l as ~TreeNode) as ~TreeNode {
+    node as mut TreeNode = TreeNode { val = v, left~, right~ };
+    node.left = l;
+    return node;
+}
+
+right_only(v as int, r as ~TreeNode) as ~TreeNode {
+    node as mut TreeNode = TreeNode { val = v, left~, right~ };
+    node.right = r;
+    return node;
+}
+
+mirror(a as Ref<~TreeNode>, b as Ref<~TreeNode>) as bool {
+    if !has(a) && !has(b) {
+        return true;
+    }
+    if !has(a) || !has(b) {
+        return false;
+    }
+    return a.then { |x|
+        b.then { |y|
+            xl as Ref<~TreeNode> = x.left.ref();
+            xr as Ref<~TreeNode> = x.right.ref();
+            yl as Ref<~TreeNode> = y.left.ref();
+            yr as Ref<~TreeNode> = y.right.ref();
+            x.val == y.val && mirror(xl, yr) && mirror(xr, yl)
+        }.or(false)
+    }.or(false);
+}
+
+symmetric(root as Ref<~TreeNode>) as bool {
+    return root.then { |n|
+        l as Ref<~TreeNode> = n.left.ref();
+        r as Ref<~TreeNode> = n.right.ref();
+        mirror(l, r)
+    }.or(true);
+}
+
+path(root as Ref<~TreeNode>, sum as int, target as int) as bool {
+    return root.then { |node|
+        s as int = sum + node.val;
+        l as Ref<~TreeNode> = node.left.ref();
+        r as Ref<~TreeNode> = node.right.ref();
+        leafy as bool = !has(l) && !has(r);
+        leafy && s == target || path(l, s, target) || path(r, s, target)
+    }.or(false);
+}
+
+main() {
+    one as ~TreeNode = join(
+        1,
+        join(2, leaf(3), leaf(4)),
+        join(2, leaf(4), leaf(3)),
+    );
+    first as Ref<~TreeNode> = one.ref();
+    print("101, пример 1: {symmetric(first)}");
+    two as ~TreeNode =
+        join(1, right_only(2, leaf(3)), right_only(2, leaf(3)));
+    second as Ref<~TreeNode> = two.ref();
+    print("101, пример 2: {symmetric(second)}");
+
+    big as ~TreeNode = join(
+        5,
+        left_only(4, join(11, leaf(7), leaf(2))),
+        join(8, leaf(13), right_only(4, leaf(1))),
+    );
+    whole as Ref<~TreeNode> = big.ref();
+    print("112, пример 1: {path(whole, 0, 22)}");
+    small as ~TreeNode = join(1, leaf(2), leaf(3));
+    part as Ref<~TreeNode> = small.ref();
+    print("112, пример 2: {path(part, 0, 5)}");
+    none_source as List<TreeNode> = [];
+    none as ~TreeNode = none_source.first();
+    nothing as Ref<~TreeNode> = none.ref();
+    print("112, пример 3: {path(nothing, 0, 0)}");
+}

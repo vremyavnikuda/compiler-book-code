@@ -1,0 +1,19 @@
+//@ печатает: 42
+//@ печатает: 20
+//@ печатает: 13
+inc(x as int) as int {
+    x + 1
+}
+
+apply(f as (int) as int, x as int) as int {
+    f(x)
+}
+
+main() {
+    f as (int) as int = inc;
+    print("{f(41)}");
+    twice as (int) as int = (x as int) as int { x * 2 };
+    print("{twice(10)}");
+    g as (int) as int (no_capture) = inc;
+    print("{apply(g, 12)}");
+}

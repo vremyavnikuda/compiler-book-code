@@ -1,0 +1,17 @@
+//@ печатает: слотов 4
+//@ печатает: вынесли [5, 0, 9]
+main() {
+    n as int = arena(bytes(64), "счёт") { |a|
+        buf as MutSpan<int> = a.alloc_zeroed(4);
+        buf.len
+    };
+    print("слотов {n}");
+
+    xs as List<int> = arena(bytes(64), "сбор") { |a|
+        b as MutSpan<int> = a.alloc_zeroed(3);
+        b.set(0, 5)~;
+        b.set(2, 9)~;
+        a.copy_out(b)
+    };
+    print("вынесли {xs}");
+}

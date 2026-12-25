@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdin: "A"
+//@ stdout: contains "byte: 65"
+main() {
+    result as ~u8 = std::io::byte();
+    result.then { |byte|
+        print("byte: {byte}");
+    }.or_else {
+        print("unexpected eof");
+    };
+}

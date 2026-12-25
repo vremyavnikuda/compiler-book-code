@@ -1,0 +1,31 @@
+//@ печатает: остаток 70
+spend(have as int, n as int) as ~int {
+    enough as int = have.when { |h| h >= n }.or_return();
+    return enough - n;
+}
+
+main() {
+    left as int = spend(100, 30).or(100);
+    print("остаток {left}");
+}
+
+test spend_keeps_the_rest {
+    left as int = spend(100, 30).or(0);
+    assert left == 70;
+}
+
+test spend_refuses_too_much {
+    got as int = spend(10, 30).or(-1);
+    assert got == -1;
+}
+
+scenario balance_never_negative {
+    have as mut int = 100;
+    invariant have >= 0;
+
+    have = spend(have, 30).or(have);
+    have = spend(have, 50).or(have);
+    have = spend(have, 90).or(have);
+
+    invariant have == 20;
+}

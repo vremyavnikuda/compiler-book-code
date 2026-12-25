@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "arena value: 7"
+main() {
+    value as int = arena(bytes(16), "temp") { |a|
+        7
+    };
+    print("arena value: {value}");
+}

@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "`Counter` is changed by its cell"
+cell Counter {
+    count as mut int = 0;
+    increment() mut { state.count = state.count + 1; }
+}
+main() {
+    c as Cell<Counter> = create Counter();
+    c.count = 5;
+    print("done");
+}

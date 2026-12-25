@@ -1,0 +1,20 @@
+//@ печатает: 5
+//@ печатает: -1 0 1
+add(a as int, b as int) as int {
+    a + b
+}
+
+sign(x as int) as int {
+    if x < 0 {
+        return -1;
+    }
+    if x == 0 {
+        return 0;
+    }
+    1
+}
+
+main() {
+    print("{add(2, 3)}");
+    print("{sign(-7)} {sign(0)} {sign(4)}");
+}

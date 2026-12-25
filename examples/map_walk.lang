@@ -1,0 +1,21 @@
+//@ печатает: port 9090
+//@ печатает: host 1
+//@ печатает: больше всех: port
+main() {
+    cfg as mut Map<string, int> = Map();
+    cfg.put("port", 9090);
+    cfg.put("host", 1);
+
+    biggest as mut string = "";
+    top as mut int = 0;
+    view as Ref<Map<string, int>> = cfg.ref();
+    for key in view {
+        value as int = view.get(key).or(0);
+        print("{key} {value}");
+        if value > top {
+            top = value;
+            biggest = key.copy();
+        }
+    }
+    print("больше всех: {biggest}");
+}

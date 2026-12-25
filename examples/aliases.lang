@@ -1,0 +1,7 @@
+//@ печатает: 3
+main() {
+    a as int = 1;
+    b as i64 = 2;
+    c as int = a + b;
+    print("{c}");
+}

@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "arena capacity"
+main() {
+    arena(bytes(16), "t") { |a|
+        buf as MutSpan<u8> = a.alloc_zeroed(5000);
+        print("{buf.len}");
+    };
+}

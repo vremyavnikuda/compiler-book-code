@@ -1,0 +1,1 @@
+public const SEED as int = 10;

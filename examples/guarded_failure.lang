@@ -1,0 +1,19 @@
+//@ печатает: 2
+//@ печатает: делить на ноль не стали
+divide(a as int, b as int) as ~int (requires(b != 0)) {
+    return a / b;
+}
+
+main() {
+    d as int = 5;
+    if d != 0 {
+        r as int = divide(10, d).or(0);
+        print("{r}");
+    }
+    z as int = 0;
+    if z != 0 {
+        print("{divide(10, z).or(-1)}");
+    } else {
+        print("делить на ноль не стали");
+    }
+}

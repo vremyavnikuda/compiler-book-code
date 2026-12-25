@@ -1,0 +1,13 @@
+//@ expect: check-fail
+//@ stderr: contains "value was moved; name still needed"
+entity Node {
+    next as mut ~Node;
+}
+
+main() {
+    a as mut Node = Node { next~ };
+    a.next = a;
+    b as mut Node = Node { next~ };
+    b.next = b;
+    print("{a == b}");
+}

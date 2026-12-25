@@ -1,0 +1,8 @@
+//@ авария: StackLimitExceeded
+main() {
+    print("{deeper(1)}");
+}
+
+deeper(n as int) as int {
+    return deeper(n + 1);
+}

@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "12"
+use left;
+use limits;
+
+main() {
+    print("{left::RESULT}");
+}

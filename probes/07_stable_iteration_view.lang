@@ -1,0 +1,14 @@
+//@ expect: run-fail
+//@ stderr: contains "CollectionModifiedDuringIteration"
+main() {
+    numbers as mut List<int> = [1, 2, 3];
+
+    for n in numbers {
+        if n == 2 {
+            numbers.push(4);
+        }
+        print("{n}");
+    }
+
+    print("final len = {numbers.len()}");
+}

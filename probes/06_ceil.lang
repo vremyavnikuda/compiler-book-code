@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "ceil = 4"
+use std::math;
+
+main() {
+    y as float = 3.7;
+    print("ceil = {math::ceil_f64(y)}");
+}

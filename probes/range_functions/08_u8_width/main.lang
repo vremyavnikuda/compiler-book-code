@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "R1001 ArithmeticOverflow"
+//@ stdout: contains "u8 width: 0"
+main() {
+    lo as u8 = 254;
+    hi as u8 = 255;
+    wrapped as mut u8 = 1;
+    for value in lo..hi {
+        wrapped = value.add(2).or_else { print("overflow: {~}"); 0 };
+    }
+    print("u8 width: {wrapped}");
+}

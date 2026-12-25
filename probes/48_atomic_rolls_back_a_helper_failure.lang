@@ -1,0 +1,36 @@
+//@ expect: run-pass
+//@ stdout: contains "после отказа: 2 [2]"
+enum Bad {
+    No,
+}
+
+check(v as int) as ~int {
+    return v.when { |x| x <= 5 };
+}
+
+cell Box {
+    tally as mut int;
+    items as mut List<int>;
+
+    make() as State {
+        State { tally = 0, items = [] }
+    }
+
+    atomic bump(v as int) as ~int mut {
+        state.items.push(v);
+        state.tally = state.tally + check(v).or_return();
+        return state.tally;
+    }
+
+    current() as string {
+        return "{state.tally} {state.items}";
+    }
+}
+
+main() {
+    b as Cell<Box> = create Box();
+    b.ask().bump(2).or(-1)~;
+    b.ask().bump(9).or(-1)~;
+    print("после отказа: {b.ask().current()}");
+    b.drain();
+}

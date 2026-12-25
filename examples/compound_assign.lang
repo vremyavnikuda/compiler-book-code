@@ -1,0 +1,15 @@
+//@ печатает: total: 60
+//@ печатает: bits: 6
+main() {
+    total as mut int = 0;
+    for value in 1..4 {
+        total += value;
+    }
+    total *= 10;
+    print("total: {total}");
+    bits as mut int = 12;
+    bits &= 10;
+    bits <<= 1;
+    bits -= 10;
+    print("bits: {bits}");
+}

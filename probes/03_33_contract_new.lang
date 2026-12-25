@@ -1,0 +1,10 @@
+//@ expect: check-fail
+run()
+    (pure)
+{
+    print("ok new-form contract");
+}
+
+main() {
+    run();
+}

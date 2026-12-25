@@ -1,0 +1,6 @@
+//@ отвергается: E8003
+use bank::ledger;
+
+main() {
+    print("{ledger::taxed(100)}");
+}

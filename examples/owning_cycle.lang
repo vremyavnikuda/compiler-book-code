@@ -1,0 +1,21 @@
+//@ отвергается: value was moved; name still needed
+entity Node {
+    next as mut ~Node;
+    tag as int;
+
+    make(tag as int) as State {
+        State { tag = tag, next~ }
+    }
+}
+
+main() {
+    rings as mut int = 0;
+    while rings < 100000 {
+        a as mut Node = Node(1);
+        b as mut Node = Node(2);
+        a.next = b;
+        b.next = a;
+        rings = rings + 1;
+    }
+    print("колец: {rings}");
+}

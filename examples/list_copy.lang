@@ -1,0 +1,7 @@
+//@ печатает: [1] [1, 2]
+main() {
+    first as List<int> = [1];
+    second as mut List<int> = first.copy();
+    second.push(2);
+    print("{first} {second}");
+}

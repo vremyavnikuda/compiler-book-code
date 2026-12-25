@@ -1,0 +1,62 @@
+//@ stdout: contains "1"
+//@ stdout: contains "2 2"
+//@ stdout: contains "4"
+apply<(E)>(x as int, cb as (int) as int (E)) as int (E) {
+    return cb(x);
+}
+
+keep<(E)>(
+    xs as List<int>, odd as (int) as int (E),
+) as List<int> (alloc, E) {
+    out as mut List<int> = [];
+    for item in xs {
+        if odd(item) == 1 {
+            out.push(item);
+        }
+    }
+    return out;
+}
+
+fold<(E)>(init as int, step as (int, int) as int (E)) as int (E) {
+    return step(init, init);
+}
+
+pick<(E)>(cb as (int) as int (E)) as ((int) as int (E)) {
+    return cb;
+}
+
+echo<(F)>(g as (int) as int (F)) as int (F) {
+    return g(1);
+}
+
+pass(x as int) as int (pure) {
+    return x;
+}
+
+twice(x as int) as int (pure) {
+    return x * 2;
+}
+
+add(a as int, b as int) as int (pure) {
+    return a + b;
+}
+
+odd(x as int) as int (pure) {
+    return x % 2;
+}
+
+empty() () {
+}
+
+main() {
+    print(apply(1, pass));
+    a as List<int> = keep([1, 2, 3], odd);
+    b as List<int> = keep([1, 2, 3], (v as int) as int (io, panic) {
+        print(v);
+        return v % 2;
+    });
+    print("{a.len()} {b.len()}");
+    print(fold(2, add));
+    print(echo(pick(twice)));
+    empty();
+}

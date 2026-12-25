@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "unnamed fields: name"
+entity User {
+    id as uint;
+    name as string;
+}
+main() {
+    u as User = User { id = 1 };
+    print("{u.id}");
+}

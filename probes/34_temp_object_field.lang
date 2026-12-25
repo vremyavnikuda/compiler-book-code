@@ -1,0 +1,20 @@
+//@ expect: run-pass
+//@ stdout: contains "7 имя 2 в"
+entity Inner {
+    n as int;
+    t as string;
+}
+
+entity Counter {
+    n as int;
+    s as string;
+    inner as Inner;
+
+    make(k as int) as State {
+        State { n = k, s = "имя", inner = Inner { n = 2, t = "в" } }
+    }
+}
+
+main() {
+    print("{Counter(7).n} {Counter(8).s} {Counter(9).inner.n} {Counter(1).inner.t}");
+}

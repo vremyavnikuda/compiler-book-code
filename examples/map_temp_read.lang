@@ -1,0 +1,14 @@
+//@ печатает: a1
+//@ печатает: a1
+//@ печатает: 2
+mkm() as Map<int, string> {
+    m as mut Map<int, string> = Map();
+    m.put(1, "a{1}");
+    return m;
+}
+
+main() {
+    print(mkm()[1]);
+    print("{mkm()[1]}");
+    print("{mkm()[1].len()}");
+}

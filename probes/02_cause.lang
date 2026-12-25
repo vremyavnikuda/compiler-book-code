@@ -1,0 +1,18 @@
+//@ expect: run-pass
+//@ stdout: contains "120 -1"
+//@ stdout: contains "R1002 DivisionByZero"
+//@ stdout: contains "ноль: 0"
+divide(a as int, b as int) as ~int {
+    return a.div(b);
+}
+
+main() {
+    big as i8 = 100;
+    over as i8 = big.add(20).or(0);
+    past as i8 = big.add(100).or(-1);
+    print("{over} {past}");
+
+    zero as int = 0;
+    q as int = divide(7, zero).or_else { print("{~}"); 0 };
+    print("ноль: {q}");
+}

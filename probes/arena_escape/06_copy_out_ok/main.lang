@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "ok 2"
+main() {
+    data as List<u8> = arena(bytes(16), "t") { |a|
+        buf as MutSpan<u8> = a.alloc_zeroed(2);
+        a.copy_out(buf)
+    };
+    print("ok {data.len()}");
+}

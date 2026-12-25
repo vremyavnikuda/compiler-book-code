@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "no_fold=true"
+main() {
+    a as string = "Lang";
+    b as string = "lang";
+    ne as bool = a != b;
+    print("no_fold={ne}");
+}

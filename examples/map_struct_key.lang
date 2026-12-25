@@ -1,0 +1,12 @@
+//@ печатает: 3
+struct Point {
+    x as int;
+    y as int;
+}
+
+main() {
+    key as Point = Point { x = 1, y = 2 };
+    values as mut Map<Point, int> = Map();
+    values[key.copy()] = 3;
+    print("{values[key]}");
+}

@@ -1,0 +1,11 @@
+//@ печатает: сохранили
+store(n as int) as ~int (requires(n != 0)) {
+    return n;
+}
+
+main() {
+    said as string = store(7)
+        .then { |v| "сохранили" }
+        .or_else { "не сохранили" };
+    print("{said}");
+}

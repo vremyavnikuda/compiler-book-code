@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "bytes: 2 1"
+main() {
+    payload as List<u8> = [1, 255];
+    first as ~u8 = payload.at(0);
+    first.then { |byte|
+        print("bytes: {payload.len()} {byte}");
+    };
+}

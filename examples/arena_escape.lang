@@ -1,0 +1,6 @@
+//@ отвергается: `Span<i64>` does not outlive the arena
+main() {
+    s as Span<int> = arena(bytes(64), "т") { |a|
+        a.alloc(1)
+    };
+}

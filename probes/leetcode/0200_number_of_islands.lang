@@ -1,0 +1,48 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 1"
+//@ stdout: contains "пример 2: 3"
+sink(grid as mut List<List<char>>, i as int, j as int) as List<List<char>> {
+    grid[i][j] = '0';
+    steps as List<int> = [-1, 0, 1, 0, -1];
+    for k in 0..4 {
+        x as int = i + steps[k];
+        y as int = j + steps[k + 1];
+        if x >= 0 && x < grid.len() && y >= 0 && y < grid[0].len() {
+            if grid[x][y] == '1' {
+                grid = sink(grid, x, y);
+            }
+        }
+    }
+    return grid;
+}
+
+islands(start as List<List<char>>) as int {
+    grid as mut List<List<char>> = start;
+    count as mut int = 0;
+    for i in 0..grid.len() {
+        for j in 0..grid[0].len() {
+            if grid[i][j] == '1' {
+                grid = sink(grid, i, j);
+                count = count + 1;
+            }
+        }
+    }
+    return count;
+}
+
+main() {
+    one as List<List<char>> = [
+        ['1', '1', '1', '1', '0'],
+        ['1', '1', '0', '1', '0'],
+        ['1', '1', '0', '0', '0'],
+        ['0', '0', '0', '0', '0'],
+    ];
+    print("пример 1: {islands(one)}");
+    two as List<List<char>> = [
+        ['1', '1', '0', '0', '0'],
+        ['1', '1', '0', '0', '0'],
+        ['0', '0', '1', '0', '0'],
+        ['0', '0', '0', '1', '1'],
+    ];
+    print("пример 2: {islands(two)}");
+}

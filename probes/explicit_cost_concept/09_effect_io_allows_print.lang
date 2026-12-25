@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "effect io"
+report() (io) {
+    print("effect io");
+}
+
+main() {
+    report();
+}

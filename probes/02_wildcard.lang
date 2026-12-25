@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "running"
+enum Phase { Running, Stopped }
+
+main() {
+    s as Phase = Phase::Running;
+    label as string = match s {
+        Phase::Running => "running",
+        _ => "other",
+    };
+    print(label);
+}

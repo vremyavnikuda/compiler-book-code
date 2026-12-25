@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "i8: -3"
+main() {
+    lo as i8 = -2;
+    hi as i8 = 1;
+    total as mut i8 = 0;
+    for value in lo..hi {
+        total = total + value;
+    }
+    print("i8: {total}");
+}

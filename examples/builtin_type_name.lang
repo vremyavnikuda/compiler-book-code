@@ -1,0 +1,7 @@
+//@ отвергается: `int` is a built-in type
+struct int {
+    v as i64;
+}
+
+main() {
+}

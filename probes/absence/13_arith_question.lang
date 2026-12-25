@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "120 -1 0"
+main() {
+    big as i8 = 100;
+    zero as int = 0;
+    n as int = 7;
+    print("{big.add(20).or(-1)} {big.add(100).or(-1)} {n.div(zero).or(0)}");
+}

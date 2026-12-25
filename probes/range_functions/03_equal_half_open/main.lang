@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "equal half-open: 0"
+main() {
+    count as mut int = 0;
+    for value in 5..5 {
+        count += value;
+    }
+    print("equal half-open: {count}");
+}

@@ -1,0 +1,11 @@
+//@ отвергается: `Point` has a field `x`
+struct Point {
+    x as int;
+
+    x() as int {
+        return state.x * 2;
+    }
+}
+
+main() {
+}

@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "wrapping_mul: 4 -128"
+use std::math;
+
+main() {
+    unsigned as u8 = 20;
+    signed as i8 = 64;
+    print("wrapping_mul: {math::wrapping_mul_u8(unsigned, 13)} {math::wrapping_mul_i8(signed, 2)}");
+}

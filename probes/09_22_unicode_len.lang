@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "len3/7"
+use std::text;
+
+main() {
+    input as string = "AЖ💡";
+    v as Ref<string> = input.ref();
+    cl as int = text::char_len(v);
+    bl as int = text::byte_len(v);
+    print("len{cl}/{bl}");
+}

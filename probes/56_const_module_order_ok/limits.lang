@@ -1,0 +1,6 @@
+private const BASE as int = 5;
+public const LIMIT as int = BASE + 2;
+
+public get_base() as int (pure) {
+    return BASE;
+}

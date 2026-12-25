@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "`atomic` is a language word and cannot be a name"
+atomic entity Foo {
+    n as int;
+}
+
+main() {
+    print("ok");
+}

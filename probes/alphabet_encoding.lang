@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "Привет"
+//@ stdout: contains "символов = 6"
+//@ stdout: contains "байтов = 12"
+use std::text;
+
+main() {
+    input as string = "Привет";
+    v as Ref<string> = input.ref();
+    print(input);
+    print("символов = {text::char_len(v)}");
+    print("байтов = {text::byte_len(v)}");
+}

@@ -1,0 +1,48 @@
+//@ expect: run-pass
+//@ stdout: contains "map=2 4 6\n"
+//@ stdout: contains "fold=6\n"
+//@ stdout: contains "filter=2 2 3\n"
+//@ stdout: contains "strings=2 bb ccc\n"
+//@ stdout: contains "fm=2 10 20\n"
+use std::list;
+use std::parse;
+
+double(x as int) as int (pure) {
+    return x * 2;
+}
+
+add(a as int, b as int) as int (pure) {
+    return a + b;
+}
+
+positive(n as int) as ~int (pure) {
+    return n.when { |v|
+        v > 0
+    };
+}
+
+keep_long(s as string) as ~string (pure) {
+    return s.when { |v|
+        v.len() > 1
+    };
+}
+
+parse_ten(s as string) as ~int (pure) {
+    view as Ref<string> = s.ref();
+    return parse::int(view, 10);
+}
+
+main() {
+    ys as List<int> = list::map([1, 2, 3], double);
+    print("map={ys[0]} {ys[1]} {ys[2]}");
+    print("fold={list::fold([1, 2, 3], 0, add)}");
+    ks as List<int> = list::filter([-1, 0, 2, 3], positive);
+    print("filter={ks.len()} {ks[0]} {ks[1]}");
+    ws as List<string> = list::filter(["a", "bb", "ccc"], keep_long);
+    print("strings={ws.len()} {ws[0]} {ws[1]}");
+    ns as List<int> = list::filter_map(
+        ["10", "bad", "20"],
+        parse_ten,
+    );
+    print("fm={ns.len()} {ns[0]} {ns[1]}");
+}

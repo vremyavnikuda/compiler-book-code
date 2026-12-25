@@ -1,0 +1,7 @@
+//@ expect: run-pass
+//@ stdout: contains "проверено компилятором: 42"
+
+main() {
+    value as int = 42;
+    print("проверено компилятором: {value}");
+}

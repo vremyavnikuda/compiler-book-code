@@ -1,0 +1,27 @@
+//@ expect: run-pass
+//@ stdout: contains "load_a"
+//@ stdout: not-contains "load_b"
+load_a() as ~int {
+    print("load_a");
+    found as List<int> = [];
+    return found.first();
+}
+
+load_b() as ~int {
+    print("load_b");
+    return 2;
+}
+
+call(a as int, b as int) as int {
+    return a + b;
+}
+
+attempt() as int {
+    result as ~int = load_a().then { |a| load_b().then { |b| call(a, b) } };
+    return result.or(0);
+}
+
+main() {
+    x as int = attempt();
+    print("handled = {x}");
+}

@@ -1,0 +1,4 @@
+//@ отвергается: unknown type `i7`
+main() {
+    a as i7 = 1;
+}

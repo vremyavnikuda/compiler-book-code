@@ -1,0 +1,114 @@
+public struct Handle<T> {
+    private pool_id as u64;
+    private bits as u64;
+
+    public duplicate() as Handle<T> (pure) {
+        return Handle {
+            pool_id = state.pool_id,
+            bits = state.bits,
+        };
+    }
+}
+
+private struct Slot<T> {
+    generation as mut u64;
+    value as mut ~T;
+}
+
+public entity Pool<T> {
+    private id as u64;
+    private slots as mut List<Slot<T>>;
+    private free as mut List<int>;
+    private count as mut int;
+
+    public make() as State (alloc, nondet) {
+        State {
+            id = pool_next_id(),
+            slots = [],
+            free = [],
+            count = 0,
+        }
+    }
+
+    public insert(value as T) as ~Handle<T> mut {
+        at as int = match state.free.pop() {
+            reused as int => reused,
+            ~ => state.slots.len(),
+        };
+        at.when { |n| n < 4294967296 }.or_return()~;
+        if at == state.slots.len() {
+            state.slots.push(
+                Slot { generation = 1, value = value },
+            );
+        } else {
+            state.slots[at].value = value;
+        }
+        gen as u64 = state.slots[at].generation;
+        index as u64 = at.to_u64().or_return();
+        state.count += 1;
+        made as Handle<T> = Handle {
+            pool_id = state.id,
+            bits = (index << 32) | gen,
+        };
+        return made;
+    }
+
+    public has(h as Handle<T>) as bool (pure) {
+        if h.pool_id != state.id {
+            return false;
+        }
+        at as int = (h.bits >> 32).to_i64().or(-1);
+        gen as u64 = h.bits & 4294967295;
+        if at < 0 || at >= state.slots.len() || gen == 0 {
+            return false;
+        }
+        if state.slots[at].generation != gen {
+            return false;
+        }
+        return true;
+    }
+
+    public remove(h as Handle<T>) as ~bool mut {
+        at as int = (h.bits >> 32).to_i64().or_return();
+        gen as u64 = h.bits & 4294967295;
+        if !state.has(h) {
+            stale_handle().or_return()~;
+        }
+        state.slots[at].value~;
+        state.count -= 1;
+        if gen < 4294967295 {
+            state.slots[at].generation = gen + 1;
+            state.free.push(at);
+        } else {
+            state.slots[at].generation = 0;
+        }
+        return true;
+    }
+
+    public with_mut(
+        h as Handle<T>, edit as (MutRef<T>) as (),
+    ) as ~bool mut {
+        at as int = (h.bits >> 32).to_i64().or_return();
+        if !state.has(h) {
+            stale_handle().or_return()~;
+        }
+        place as MutRef<~T> = state.slots[at].value.mut_ref();
+        return place.then { |node| edit(node); true };
+    }
+
+    public len() as int (pure) {
+        return state.count;
+    }
+}
+
+public inspect<T, R, (E)>(
+    pool as Ref<Pool<T>>, h as Handle<T>,
+    visit as (Ref<T>) as R (E),
+) as ~R (panic, E) {
+    at as int = (h.bits >> 32).to_i64().or_return();
+    if !pool.has(h) {
+        stale_handle().or_return()~;
+    }
+    place as Ref<~T> = pool.slots[at].value.ref();
+    return place.then { |node| visit(node) };
+}

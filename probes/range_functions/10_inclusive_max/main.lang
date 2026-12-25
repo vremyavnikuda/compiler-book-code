@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "inclusive max: 255"
+main() {
+    top as u8 = 255;
+    for value in top.. {
+        print("inclusive max: {value}");
+    }
+}

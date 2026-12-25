@@ -1,0 +1,13 @@
+//@ expect: check-fail
+//@ stderr: contains "E6001"
+accept(d as int) as ~int (requires(3 / d > 0)) {
+    return d;
+}
+
+call(d as int) as int (io) {
+    return accept(d).or(-1);
+}
+
+main() {
+    print(call(1));
+}

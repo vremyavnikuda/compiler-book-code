@@ -1,0 +1,8 @@
+//@ expect: check-fail
+report() (alloc) {
+    print("bad");
+}
+
+main() {
+    report();
+}

@@ -1,0 +1,8 @@
+//@ печатает: 3.5
+sum() as float (io, panic) {
+    return 1.5 + 2.0;
+}
+
+main() {
+    print("{sum()}");
+}

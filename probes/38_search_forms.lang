@@ -1,0 +1,48 @@
+//@ expect: run-pass
+//@ stdout: contains "1 true 30"
+//@ stdout: contains "Shape::Circle { r = 14 } 4 true"
+struct Person {
+    name as string;
+    age as int;
+    active as bool;
+}
+
+enum Shape {
+    Dot,
+    Circle(r as int),
+}
+
+is_even(n as int) as bool {
+    return n % 2 == 0;
+}
+
+has_big(r as Ref<List<int>>) as bool {
+    return r.any(10..);
+}
+
+main() {
+    people as List<Person> = [
+        Person { name = "Bo", age = 16, active = true },
+        Person { name = "Boris", age = 30, active = true },
+    ];
+    view as Ref<List<Person>> = people.ref();
+    adults as int = view.count(Person { age = 18.., .. });
+    has_boris as bool = people.any[Person { active = true, name, .. }](
+        name.len() > 3
+    );
+    found as ~Person = people.find(
+        Person { age = 18.., active = true, .. }
+    );
+    fallback as Person = Person { name = "", age = 0, active = false };
+    shapes as List<Shape> = [
+        Shape::Dot,
+        Shape::Circle { r = 14 },
+    ];
+    wide as ~Shape = shapes.find[Shape::Circle(r)](r > 10);
+    nums as List<int> = [1, 4, 9];
+    rows as List<List<int>> = [[1, 2], [3, 12]];
+    ev as int = nums.find(is_even).or(-1);
+    hb as bool = rows.any(has_big);
+    print("{adults} {has_boris} {found.or(fallback).age}");
+    print("{wide.or(Shape::Dot)} {ev} {hb}");
+}

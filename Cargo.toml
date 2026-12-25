@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/lang-diagnostics",
+    "crates/lang-trap",
+    "crates/lang-lexer",
+    "crates/lang-tree",
+    "crates/lang-parser",
+    "crates/lang-check",
+    "crates/lang-lint",
+    "crates/lang-interp",
+    "crates/lang-graph",
+    "crates/lang-codegen",
+    "crates/lang-runtime",
+    "crates/lang",
+]
+
+[workspace.package]
+version = "0.0.51"
+edition = "2024"
+
+[workspace.dependencies]
+lang-diagnostics = { path = "crates/lang-diagnostics" }
+lang-trap = { path = "crates/lang-trap" }
+lang-lexer = { path = "crates/lang-lexer" }
+lang-tree = { path = "crates/lang-tree" }
+lang-parser = { path = "crates/lang-parser" }
+lang-check = { path = "crates/lang-check" }
+lang-lint = { path = "crates/lang-lint" }
+lang-interp = { path = "crates/lang-interp" }
+lang-graph = { path = "crates/lang-graph" }
+lang-codegen = { path = "crates/lang-codegen" }
+lang-runtime = { path = "crates/lang-runtime" }

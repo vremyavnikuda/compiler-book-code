@@ -1,0 +1,6 @@
+//@ печатает: 0.30
+main() {
+    a as decimal = 0.10d;
+    b as decimal = 0.20d;
+    print("{a + b}");
+}

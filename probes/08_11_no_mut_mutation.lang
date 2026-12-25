@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "`state` cannot be written: the method is not marked `mut`"
+entity User {
+    name as mut string;
+    make(name as string) as State { State { name = name } }
+    rename(name as string) { state.name = name; }
+}
+main() {
+    u as mut User = User("a");
+    u.rename("b");
+    print(u.name);
+}

@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "5"
+identity<T>(x as T) as T (pure) {
+    return x;
+}
+
+const FIVE as int = identity::<int>(5);
+
+main() {
+    print("{FIVE}");
+}

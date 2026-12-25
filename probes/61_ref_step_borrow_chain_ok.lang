@@ -1,0 +1,23 @@
+//@ expect: run-pass
+//@ stdout: contains "5"
+//@ stdout: contains "-1"
+//@ stdout: contains "f"
+use std::text;
+
+main() {
+    xs as List<string> = text::split("alpha,b", ",");
+    v as Ref<List<string>> = xs.ref();
+    print(v.at(0).then { |r| r.copy() }.then { |s| s.len() }.or(-1));
+    ys as List<string> = text::split("alpha,b", ",");
+    w as Ref<List<string>> = ys.ref();
+    print(w.at(5).then { |r| r.copy() }.then { |s| s.len() }.or(-1));
+    zs as List<string> = text::split("alpha,b", ",");
+    u as Ref<List<string>> = zs.ref();
+    print(u.at(0).then { |r| r }.then { |s| s.len() }.or(-1));
+    es as mut List<string> = text::split("a,b", ",");
+    for _i in 0..2 {
+        es = text::split("e,f", ",");
+        q as Ref<List<string>> = es.ref();
+        print(q.at(1).then { |r| r.copy() }.or("none"));
+    }
+}

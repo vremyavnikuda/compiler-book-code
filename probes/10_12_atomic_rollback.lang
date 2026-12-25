@@ -1,0 +1,22 @@
+//@ expect: run-pass
+//@ stdout: contains "balance after failed atomic = 0"
+cell Account {
+    balance as mut int = 0;
+
+    atomic bump_then_fail(amount as int) as ~int mut {
+        state.balance = state.balance + amount;
+        found as List<int> = [];
+        return found.first();
+    }
+
+    current() as int {
+        return state.balance;
+    }
+}
+
+main() {
+    a as Cell<Account> = create Account();
+    a.ask().bump_then_fail(50).or(0)~;
+    v as int = a.ask().current();
+    print("balance after failed atomic = {v}");
+}

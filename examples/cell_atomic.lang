@@ -1,0 +1,54 @@
+//@ печатает: записано 30
+//@ печатает: после удачной: 70, записей 1
+//@ печатает: после пустоты: 70, записей 1
+cell Audit {
+    lines as mut int;
+
+    make() as State {
+        State { lines = 0 }
+    }
+
+    record(n as int) mut {
+        state.lines = state.lines + 1;
+        print("записано {n}");
+    }
+
+    count() as int {
+        return state.lines;
+    }
+}
+
+cell Account {
+    money as mut int;
+    log as mut List<int>;
+    book as Addr<Audit>;
+
+    make(start as int, a as Addr<Audit>) as State {
+        State { money = start, log = [], book = a }
+    }
+
+    atomic take(n as int) as ~int mut {
+        state.log.push(n);
+        emit state.book.record(n);
+        state.money.when { |m| m >= n }.or_return()~;
+        state.money = state.money - n;
+        return state.money;
+    }
+
+    money_left() as int {
+        return state.money;
+    }
+}
+
+main() {
+    book as Cell<Audit> = create Audit();
+    acc as Cell<Account> = create Account(100, &book);
+
+    acc.ask().take(30).or(0)~;
+    after as int = acc.ask().money_left();
+    print("после удачной: {after}, записей {book.ask().count()}");
+
+    acc.ask().take(500).or(0)~;
+    rest as int = acc.ask().money_left();
+    print("после пустоты: {rest}, записей {book.ask().count()}");
+}

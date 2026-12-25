@@ -1,0 +1,9 @@
+//@ stdout: contains "7"
+first() as int {
+    arena(bytes(8), "x") { |a| return 7; };
+    return 9;
+}
+
+main() {
+    print("{first()}");
+}

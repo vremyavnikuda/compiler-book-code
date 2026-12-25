@@ -1,0 +1,3 @@
+public checkout() as int {
+    return 1;
+}

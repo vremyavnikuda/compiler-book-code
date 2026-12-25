@@ -1,0 +1,18 @@
+//@ expect: run-pass
+add(a as int, b as int) as int {
+    return a + b;
+}
+
+square(x as int) as int (pure) {
+    return x * x;
+}
+
+report(value as int) {
+    print("value = {value}");
+}
+
+main() {
+    x as int = add(20, 22);
+    report(x);
+    print("square(9) = {square(9)}");
+}

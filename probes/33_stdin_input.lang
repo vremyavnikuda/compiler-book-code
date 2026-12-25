@@ -1,0 +1,17 @@
+//@ expect: run-pass
+//@ stdin: "Alice\n"
+//@ stdout: contains "Привет, Alice!"
+main() {
+    print("Как тебя зовут?");
+    match std::io::line(bytes(64)) {
+        n as string => {
+            print("Привет, {n}!");
+        },
+        bad as ~string => {
+            print("Строка негодна.");
+        },
+        ~ => {
+            print("Нет ввода.");
+        }
+    };
+}

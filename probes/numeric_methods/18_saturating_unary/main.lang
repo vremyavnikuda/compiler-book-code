@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "saturating_abs: 127 42"
+//@ stdout: contains "saturating_neg: 127 0"
+use std::math;
+
+main() {
+    minimum as i8 = -128;
+    negative as i8 = -42;
+    one as u8 = 1;
+    print("saturating_abs: {math::saturating_abs_i8(minimum)} {math::saturating_abs_i8(negative)}");
+    print("saturating_neg: {math::saturating_neg_i8(minimum)} {math::saturating_neg_u8(one)}");
+}

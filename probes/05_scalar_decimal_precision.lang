@@ -1,0 +1,10 @@
+//@ expect: run-pass
+main() {
+    a as decimal = 0.10d;
+    b as decimal = 0.20d;
+    c as decimal = 0.30d;
+    print("sum_eq={a + b == c}");
+
+    big as decimal = 123456789012345678.99d;
+    print("big={big}");
+}

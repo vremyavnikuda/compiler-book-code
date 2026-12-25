@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "wrapping_add: 0 -128"
+use std::math;
+
+main() {
+    unsigned as u8 = 255;
+    signed as i8 = 127;
+    print("wrapping_add: {math::wrapping_add_u8(unsigned, 1)} {math::wrapping_add_i8(signed, 1)}");
+}

@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "E4004"
+pair<A, B>(a as A, b as B) as A {
+    return a;
+}
+
+main() {
+    n as int = pair::<int>(1, "two");
+    print("{n}");
+}

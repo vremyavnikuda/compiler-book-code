@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "c = -41"
+use std::math;
+
+main() {
+    a as int = -42;
+    b as int = math::min_i64(a, 0);
+    c as int = b + 1;
+    print("c = {c}");
+}

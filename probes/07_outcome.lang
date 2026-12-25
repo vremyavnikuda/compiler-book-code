@@ -1,0 +1,20 @@
+//@ expect: run-pass
+//@ stdout: contains "ok path: 5"
+//@ stdout: contains "failed path: -1"
+divide(a as int, b as int) as ~int {
+    b.when { |d| d != 0 }.or_return()~;
+    return a / b;
+}
+
+main() {
+    divide(10, 2).then { |v|
+        print("ok path: {v}");
+    }.or_else {
+        print("failed path");
+    };
+    divide(1, 0).then { |v|
+        print("unexpected: {v}");
+    }.or_else {
+        print("failed path: -1");
+    };
+}

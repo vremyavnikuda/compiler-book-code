@@ -1,0 +1,17 @@
+//@ expect: run-pass
+side(label as string, value as bool) as bool {
+    print(label);
+    return value;
+}
+
+main() {
+    if false && side("rhs evaluated (AndAnd)", true) {
+        print("true branch");
+    } else {
+        print("false branch");
+    }
+
+    if true || side("rhs evaluated (OrOr)", true) {
+        print("or true branch");
+    }
+}

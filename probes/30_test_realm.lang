@@ -1,0 +1,37 @@
+//@ expect: test-pass
+enum Status {
+    Pending,
+    Done,
+}
+
+entity Item {
+    id as uint;
+    status as mut Status;
+
+    make(id as uint) as State {
+        State { id = id, status = Status::Pending }
+    }
+
+    finish() mut {
+        state.status = Status::Done;
+    }
+}
+
+test item_finishes {
+    item as mut Item = Item(1);
+    item.finish();
+    assert item.status == Status::Done;
+}
+
+test arithmetic_is_strict {
+    assert 2 + 2 == 4;
+    assert 7 / 3 == 2;
+}
+
+scenario counter_flow {
+    c as mut int = 0;
+    invariant c >= 0;
+    c = c + 1;
+    c = c + 1;
+    invariant c == 2;
+}

@@ -1,0 +1,22 @@
+//@ expect: run-pass
+//@ stdout: contains "counter = 7"
+cell Counter {
+    count as mut int = 0;
+
+    increment(amount as int) mut {
+        state.count = state.count + amount;
+    }
+
+    current() as int {
+        return state.count;
+    }
+}
+
+main() {
+    c as Cell<Counter> = create Counter();
+
+    c.post().increment(5);
+    c.post().increment(2);
+
+    print("counter = {c.ask().current()}");
+}

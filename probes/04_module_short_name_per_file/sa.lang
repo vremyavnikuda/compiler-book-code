@@ -1,0 +1,5 @@
+use shop::cart;
+
+public from_shop() as int {
+    return cart::total();
+}

@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E5028"
+main() {
+    m as mut Map<string, string> = Map();
+    m.put("a", "x");
+    got as ~string = m.get("a");
+    print(got.or("-"));
+}

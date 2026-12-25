@@ -1,0 +1,2308 @@
+public byte_len(text as Ref<string>) as int (pure) {
+    return utf8_byte_len(text);
+}
+
+public byte_at(text as Ref<string>, at as int) as ~u8 (pure) {
+    return utf8_byte_at(text, at);
+}
+
+public char_at(text as Ref<string>, at as int) as ~char (pure) {
+    return utf8_char_at(text, at);
+}
+
+public char_len(text as Ref<string>) as int (pure) {
+    return text.len();
+}
+
+public from_bytes(data as List<u8>) as ~string (alloc) {
+    return utf8_from_bytes(data);
+}
+
+private octet(text as Ref<string>, at as int) as u8 (pure) {
+    return utf8_byte_at(text, at).or(0);
+}
+
+private append_bytes(
+    out as MutRef<List<u8>>, text as Ref<string>,
+    start as int, end as int,
+) (alloc, panic) {
+    for at in start..end {
+        out.push(octet(text, at));
+    }
+}
+
+private copy_bytes(
+    text as Ref<string>, start as int, end as int,
+) as List<u8> (alloc, panic) {
+    data as mut List<u8> = [];
+    out as MutRef<List<u8>> = data.mut_ref();
+    append_bytes(out, text, start, end);
+    return data;
+}
+
+public to_bytes(text as Ref<string>) as List<u8> (alloc, panic) {
+    return copy_bytes(text, 0, byte_len(text));
+}
+
+private is_continuation(value as u8) as bool (pure) {
+    return value >= 128 && value < 192;
+}
+
+private is_boundary(
+    text as Ref<string>, at as int, size as int,
+) as bool (pure) {
+    return at == size || !is_continuation(octet(text, at));
+}
+
+public slice(
+    text as Ref<string>, start as int, end as int,
+) as ~string (alloc, panic) {
+    size as int = byte_len(text);
+    start.when { |at| at >= 0 && at <= end }.or_return()~;
+    end.when { |at| at <= size }.or_return()~;
+    bounds as bool = is_boundary(text, start, size)
+        && is_boundary(text, end, size);
+    bounds.when { |valid| valid }.or_return()~;
+    return from_bytes(copy_bytes(text, start, end));
+}
+
+private matches_at(
+    text as Ref<string>, needle as Ref<string>, at as int, size as int,
+) as bool (pure) {
+    for i in 0..size {
+        if octet(text, at + i) != octet(needle, i) {
+            return false;
+        }
+    }
+    return true;
+}
+
+public starts_with(
+    text as Ref<string>, prefix as Ref<string>,
+) as bool (pure) {
+    size as int = byte_len(prefix);
+    return size <= byte_len(text) && matches_at(text, prefix, 0, size);
+}
+
+public ends_with(
+    text as Ref<string>, suffix as Ref<string>,
+) as bool (pure) {
+    size as int = byte_len(suffix);
+    start as int = byte_len(text) - size;
+    return start >= 0 && matches_at(text, suffix, start, size);
+}
+
+private locate(
+    text as Ref<string>, needle as Ref<string>, from as int,
+    last as int, size as int,
+) as int (pure) {
+    if size == 0 {
+        return from;
+    }
+    for at in from..(last + 1) {
+        if matches_at(text, needle, at, size) {
+            return at;
+        }
+    }
+    return -1;
+}
+
+public find(
+    text as Ref<string>, needle as Ref<string>,
+) as ~int (pure) {
+    size as int = byte_len(needle);
+    at as int = locate(text, needle, 0, byte_len(text) - size, size);
+    return at.when { |i| i >= 0 };
+}
+
+public contains(
+    text as Ref<string>, needle as Ref<string>,
+) as bool (pure) {
+    return find(text, needle).or(-1) >= 0;
+}
+
+public strip_prefix(
+    text as Ref<string>, prefix as Ref<string>,
+) as ~string (alloc, panic) {
+    has_prefix as bool = starts_with(text, prefix);
+    has_prefix.when { |found| found }.or_return()~;
+    return slice(text, byte_len(prefix), byte_len(text));
+}
+
+public strip_suffix(
+    text as Ref<string>, suffix as Ref<string>,
+) as ~string (alloc, panic) {
+    has_suffix as bool = ends_with(text, suffix);
+    has_suffix.when { |found| found }.or_return()~;
+    return slice(text, 0, byte_len(text) - byte_len(suffix));
+}
+
+private utf8_width(lead as u8) as int (pure) {
+    if lead < 128 {
+        return 1;
+    }
+    if lead < 224 {
+        return 2;
+    }
+    if lead < 240 {
+        return 3;
+    }
+    return 4;
+}
+
+private lead_payload(lead as u8, width as int) as u32 (pure) {
+    value as u32 = lead.to_u32();
+    if width == 1 {
+        return value;
+    }
+    shift as u32 = width.to_u32().or(0);
+    return value % (128 >> shift);
+}
+
+private scalar(
+    text as Ref<string>, at as int, width as int,
+) as u32 (pure) {
+    value as mut u32 = lead_payload(octet(text, at), width);
+    for i in 1..width {
+        next as u32 = octet(text, at + i).to_u32();
+        value = value * 64 + next - 128;
+    }
+    return value;
+}
+
+private is_space(value as u32) as bool (pure) {
+    return (value >= 9 && value <= 13) || value == 32 || value == 133
+        || value == 160 || value == 5760
+        || (value >= 8192 && value <= 8202)
+        || value == 8232 || value == 8233 || value == 8239
+        || value == 8287 || value == 12288;
+}
+
+private trim_left(text as Ref<string>) as int (pure) {
+    size as int = byte_len(text);
+    at as mut int = 0;
+    while at < size {
+        width as int = utf8_width(octet(text, at));
+        if !is_space(scalar(text, at, width)) {
+            break;
+        }
+        at += width;
+    }
+    return at;
+}
+
+private trim_right(text as Ref<string>, start as int) as int (pure) {
+    end as mut int = byte_len(text);
+    while start < end {
+        at as mut int = end - 1;
+        while is_continuation(octet(text, at)) {
+            at -= 1;
+        }
+        if !is_space(scalar(text, at, end - at)) {
+            break;
+        }
+        end = at;
+    }
+    return end;
+}
+
+private copy_string(
+    text as Ref<string>, start as int, end as int,
+) as string (alloc, panic) {
+    return from_bytes(copy_bytes(text, start, end))
+        .or_stop("границы UTF-8");
+}
+
+public trim(text as Ref<string>) as string (alloc, panic) {
+    start as int = trim_left(text);
+    return copy_string(text, start, trim_right(text, start));
+}
+
+public trim_start(text as Ref<string>) as string (alloc, panic) {
+    return copy_string(text, trim_left(text), byte_len(text));
+}
+
+public trim_end(text as Ref<string>) as string (alloc, panic) {
+    return copy_string(text, 0, trim_right(text, 0));
+}
+
+public split(
+    text as Ref<string>, separator as Ref<string>,
+) as List<string> (alloc, panic) {
+    size as int = byte_len(text);
+    width as int = byte_len(separator);
+    parts as mut List<string> = [];
+    start as mut int = 0;
+    if width == 0 {
+        while start < size {
+            end as int = start + utf8_width(octet(text, start));
+            parts.push(copy_string(text, start, end));
+            start = end;
+        }
+        return parts;
+    }
+    last as int = size - width;
+    at as mut int = locate(text, separator, start, last, width);
+    while at >= 0 {
+        parts.push(copy_string(text, start, at));
+        start = at + width;
+        at = locate(text, separator, start, last, width);
+    }
+    parts.push(copy_string(text, start, size));
+    return parts;
+}
+
+public replace(
+    text as Ref<string>, needle as Ref<string>,
+    replacement as Ref<string>,
+) as string (alloc, panic) {
+    size as int = byte_len(text);
+    width as int = byte_len(needle);
+    added as int = byte_len(replacement);
+    if width == 0 && added == 0 {
+        return copy_string(text, 0, size);
+    }
+
+    last as int = size - width;
+    hits as mut int = 0;
+    if width == 0 {
+        hits = char_len(text) + 1;
+    } else {
+        at as mut int = locate(text, needle, 0, last, width);
+        while at >= 0 {
+            hits += 1;
+            at = locate(text, needle, at + width, last, width);
+        }
+    }
+    result_size as int = size - hits * width + hits * added;
+    if result_size == 0 {
+        return "";
+    }
+
+    data as mut List<u8> = [];
+    out as MutRef<List<u8>> = data.mut_ref();
+    start as mut int = 0;
+    if width == 0 {
+        append_bytes(out, replacement, 0, added);
+        while start < size {
+            end as int = start + utf8_width(octet(text, start));
+            append_bytes(out, text, start, end);
+            append_bytes(out, replacement, 0, added);
+            start = end;
+        }
+    } else {
+        at as mut int = locate(text, needle, start, last, width);
+        while at >= 0 {
+            append_bytes(out, text, start, at);
+            append_bytes(out, replacement, 0, added);
+            start = at + width;
+            at = locate(text, needle, start, last, width);
+        }
+        append_bytes(out, text, start, size);
+    }
+    return from_bytes(data).or_stop("замена UTF-8");
+}
+
+public repeat(
+    text as Ref<string>, count as int,
+) as ~string (alloc, panic) {
+    count.when { |n| n >= 0 }.or_return()~;
+    size as int = byte_len(text);
+    result_size as int = size * count;
+    if result_size == 0 {
+        return "";
+    }
+    data as mut List<u8> = [];
+    out as MutRef<List<u8>> = data.mut_ref();
+    for _i in 0..count {
+        append_bytes(out, text, 0, size);
+    }
+    return from_bytes(data);
+}
+
+public concat(
+    left as Ref<string>, right as Ref<string>,
+) as string (alloc, panic) {
+    left_size as int = byte_len(left);
+    size as int = left_size + byte_len(right);
+    if size == 0 {
+        return "";
+    }
+    data as mut List<u8> = [];
+    out as MutRef<List<u8>> = data.mut_ref();
+    append_bytes(out, left, 0, left_size);
+    append_bytes(out, right, 0, size - left_size);
+    return from_bytes(data).or_stop("конкатенация UTF-8");
+}
+
+public join(
+    items as Ref<List<string>>, separator as Ref<string>,
+) as string (alloc, panic) {
+    count as int = items.len();
+    if count == 0 {
+        return "";
+    }
+    width as int = byte_len(separator);
+    size as mut int = (count - 1) * width;
+    for i in 0..count {
+        size += items.at(i).then { |item| byte_len(item) }.or(0);
+    }
+    if size == 0 {
+        return "";
+    }
+    data as mut List<u8> = [];
+    out as MutRef<List<u8>> = data.mut_ref();
+    for i in 0..count {
+        if i > 0 {
+            append_bytes(out, separator, 0, width);
+        }
+        items.at(i).then { |item|
+            append_bytes(out, item, 0, byte_len(item));
+        };
+    }
+    return from_bytes(data).or_stop("соединение строк UTF-8");
+}
+
+private ascii_case(
+    text as Ref<string>, low as u8, high as u8, up as bool,
+) as string (alloc, panic) {
+    data as mut List<u8> = [];
+    size as int = byte_len(text);
+    for i in 0..size {
+        value as mut u8 = octet(text, i);
+        if value >= low && value <= high {
+            if up {
+                value -= 32;
+            } else {
+                value += 32;
+            }
+        }
+        data.push(value);
+    }
+    return from_bytes(data).or_stop("регистр ASCII");
+}
+
+public ascii_lower(text as Ref<string>) as string (alloc, panic) {
+    return ascii_case(text, 65, 90, false);
+}
+
+public ascii_upper(text as Ref<string>) as string (alloc, panic) {
+    return ascii_case(text, 97, 122, true);
+}
+
+public enum Encoding {
+    Utf8,
+    Utf16Le,
+    Utf16Be,
+    Utf32Le,
+    Utf32Be,
+}
+
+private unit_width(encoding as Encoding) as int (pure) {
+    return match encoding {
+        Encoding::Utf8 => 1,
+        Encoding::Utf16Le => 2,
+        Encoding::Utf16Be => 2,
+        Encoding::Utf32Le => 4,
+        Encoding::Utf32Be => 4,
+    };
+}
+
+private big_endian(encoding as Encoding) as bool (pure) {
+    return encoding == Encoding::Utf16Be
+        || encoding == Encoding::Utf32Be;
+}
+
+private unit_shift(i as int, width as int, big as bool) as u32 (pure) {
+    index as int = match big {
+        true => width - i - 1,
+        false => i,
+    };
+    return index.to_u32().or(0) * 8;
+}
+
+private put_byte(
+    out as MutRef<List<u8>>, value as u32,
+) (alloc, panic) {
+    out.push(value.to_u8().or(0));
+}
+
+private put_unit(
+    out as MutRef<List<u8>>, value as u32, width as int, big as bool,
+) (alloc, panic) {
+    for i in 0..width {
+        shift as u32 = unit_shift(i, width, big);
+        put_byte(out, (value >> shift) % 256);
+    }
+}
+
+public encode(
+    text as Ref<string>, encoding as Encoding,
+) as List<u8> (alloc, panic) {
+    width as int = unit_width(encoding);
+    if width == 1 {
+        return to_bytes(text);
+    }
+    big as bool = big_endian(encoding);
+    data as mut List<u8> = [];
+    out as MutRef<List<u8>> = data.mut_ref();
+    size as int = byte_len(text);
+    at as mut int = 0;
+    while at < size {
+        step as int = utf8_width(octet(text, at));
+        value as u32 = scalar(text, at, step);
+        if width == 2 && value >= 65536 {
+            pair as u32 = value - 65536;
+            put_unit(out, 55296 + pair / 1024, width, big);
+            put_unit(out, 56320 + pair % 1024, width, big);
+        } else {
+            put_unit(out, value, width, big);
+        }
+        at += step;
+    }
+    return data;
+}
+
+private put_utf8(
+    out as MutRef<List<u8>>, value as u32,
+) (alloc, panic) {
+    if value < 128 {
+        put_byte(out, value);
+        return;
+    }
+    if value < 2048 {
+        put_byte(out, 192 + value / 64);
+    } else if value < 65536 {
+        put_byte(out, 224 + value / 4096);
+        put_byte(out, 128 + value / 64 % 64);
+    } else {
+        put_byte(out, 240 + value / 262144);
+        put_byte(out, 128 + value / 4096 % 64);
+        put_byte(out, 128 + value / 64 % 64);
+    }
+    put_byte(out, 128 + value % 64);
+}
+
+private read_unit(
+    data as Ref<List<u8>>, at as int, width as int, big as bool,
+) as u32 (pure) {
+    value as mut u32 = 0;
+    for i in 0..width {
+        byte_value as u32 = data.at(at + i).or(0).to_u32();
+        value += byte_value << unit_shift(i, width, big);
+    }
+    return value;
+}
+
+private const INVALID_SCALAR as u32 = 1114112;
+
+private struct Decoded {
+    value as u32;
+    consumed as int;
+}
+
+private invalid(consumed as int) as Decoded (pure) {
+    return Decoded { value = INVALID_SCALAR, consumed = consumed };
+}
+
+private read_utf8(
+    data as Ref<List<u8>>, at as int, remaining as int,
+) as Decoded (pure) {
+    lead as u8 = data.at(at).or(0);
+    if (lead >= 128 && lead < 194) || lead > 244 {
+        return invalid(1);
+    }
+    width as int = utf8_width(lead);
+    value as mut u32 = lead_payload(lead, width);
+    for i in 1..width {
+        if i >= remaining {
+            return invalid(i);
+        }
+        next as u8 = data.at(at + i).or(0);
+        if !is_continuation(next) {
+            return invalid(i);
+        }
+        if i == 1 {
+            if (lead == 224 && next < 160)
+                || (lead == 237 && next >= 160)
+                || (lead == 240 && next < 144)
+                || (lead == 244 && next >= 144) {
+                return invalid(1);
+            }
+        }
+        value = value * 64 + next.to_u32() - 128;
+    }
+    return Decoded { value = value, consumed = width };
+}
+
+private read_wide(
+    data as Ref<List<u8>>, at as int, remaining as int,
+    width as int, big as bool,
+) as Decoded (pure) {
+    if remaining < width {
+        return invalid(remaining);
+    }
+    first as u32 = read_unit(data, at, width, big);
+    if first < 55296 || (first >= 57344 && first < INVALID_SCALAR) {
+        return Decoded { value = first, consumed = width };
+    }
+    if width == 2 && first < 56320 && remaining >= 4 {
+        next as u32 = read_unit(data, at + width, width, big);
+        if next >= 56320 && next < 57344 {
+            high as u32 = (first - 55296) * 1024;
+            value as u32 = 65536 + high + (next - 56320);
+            return Decoded { value = value, consumed = 4 };
+        }
+    }
+    return invalid(width);
+}
+
+private decode_units(
+    data as Ref<List<u8>>, width as int, big as bool, lossy as bool,
+) as ~string (alloc, panic) {
+    bytes as mut List<u8> = [];
+    out as MutRef<List<u8>> = bytes.mut_ref();
+    size as int = data.len();
+    at as mut int = 0;
+    while at < size {
+        remaining as int = size - at;
+        step as Decoded = match width == 1 {
+            true => read_utf8(data, at, remaining),
+            false => read_wide(data, at, remaining, width, big),
+        };
+        if lossy && step.value == INVALID_SCALAR {
+            put_utf8(out, 65533);
+        } else {
+            value as u32 = step.value;
+            value.when { |v| v < INVALID_SCALAR }.or_return()~;
+            put_utf8(out, value);
+        }
+        at += step.consumed;
+    }
+    return from_bytes(bytes);
+}
+
+public decode(
+    data as List<u8>, encoding as Encoding,
+) as ~string (alloc, panic) {
+    width as int = unit_width(encoding);
+    if width == 1 {
+        return from_bytes(data);
+    }
+    input as Ref<List<u8>> = data.ref();
+    return decode_units(input, width, big_endian(encoding), false);
+}
+
+public decode_lossy(
+    data as List<u8>, encoding as Encoding,
+) as string (alloc, panic) {
+    input as Ref<List<u8>> = data.ref();
+    width as int = unit_width(encoding);
+    return decode_units(input, width, big_endian(encoding), true)
+        .or_stop("выход декодера UTF-8");
+}
+
+private fold_hex(at as int, digits as int) as u32 (pure) {
+    table as string = FOLD_TABLE;
+    view as Ref<string> = table.ref();
+    value as mut u32 = 0;
+    for i in 0..digits {
+        byte_value as u32 = octet(view, at + i).to_u32();
+        if byte_value <= 57 {
+            value = value * 16 + byte_value - 48;
+        } else {
+            value = value * 16 + byte_value - 55;
+        }
+    }
+    return value;
+}
+
+private fold_record(value as u32) as int (pure) {
+    low as mut int = 0;
+    high as mut int = FOLD_COUNT;
+    while low < high {
+        mid as int = (low + high) / 2;
+        record as int = mid * 25;
+        key as u32 = fold_hex(record, 6);
+        if value == key {
+            return record;
+        }
+        if value < key {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return -1;
+}
+
+private fold_end(record as int) as int (pure) {
+    count as int = fold_hex(record + 6, 1).to_i64();
+    return record + 7 + count * 6;
+}
+
+public case_fold(text as Ref<string>) as string (alloc, panic) {
+    data as mut List<u8> = [];
+    out as MutRef<List<u8>> = data.mut_ref();
+    size as int = byte_len(text);
+    at as mut int = 0;
+    while at < size {
+        width as int = utf8_width(octet(text, at));
+        value as u32 = scalar(text, at, width);
+        record as int = fold_record(value);
+        if record < 0 {
+            put_utf8(out, value);
+        } else {
+            end as int = fold_end(record);
+            next as mut int = record + 7;
+            while next < end {
+                put_utf8(out, fold_hex(next, 6));
+                next += 6;
+            }
+        }
+        at += width;
+    }
+    return from_bytes(data).or_stop("свёртка регистра UTF-8");
+}
+
+public equals_ignore_case(
+    left as Ref<string>, right as Ref<string>,
+) as bool (pure) {
+    left_size as int = byte_len(left);
+    right_size as int = byte_len(right);
+    left_at as mut int = 0;
+    right_at as mut int = 0;
+    left_next as mut int = 0;
+    left_end as mut int = 0;
+    right_next as mut int = 0;
+    right_end as mut int = 0;
+    while left_at < left_size || left_next < left_end {
+        if right_at == right_size && right_next == right_end {
+            return false;
+        }
+        left_value as mut u32 = 0;
+        if left_next == left_end {
+            width as int = utf8_width(octet(left, left_at));
+            left_value = scalar(left, left_at, width);
+            left_at += width;
+            record as int = fold_record(left_value);
+            if record >= 0 {
+                left_next = record + 7;
+                left_end = fold_end(record);
+            }
+        }
+        if left_next < left_end {
+            left_value = fold_hex(left_next, 6);
+            left_next += 6;
+        }
+
+        right_value as mut u32 = 0;
+        if right_next == right_end {
+            width as int = utf8_width(octet(right, right_at));
+            right_value = scalar(right, right_at, width);
+            right_at += width;
+            record as int = fold_record(right_value);
+            if record >= 0 {
+                right_next = record + 7;
+                right_end = fold_end(record);
+            }
+        }
+        if right_next < right_end {
+            right_value = fold_hex(right_next, 6);
+            right_next += 6;
+        }
+        if left_value != right_value {
+            return false;
+        }
+    }
+    return right_at == right_size && right_next == right_end;
+}
+
+private const FOLD_COUNT as int = 1585;
+private const FOLD_TABLE as string = "\
+    0000411000061000000000000\
+    0000421000062000000000000\
+    0000431000063000000000000\
+    0000441000064000000000000\
+    0000451000065000000000000\
+    0000461000066000000000000\
+    0000471000067000000000000\
+    0000481000068000000000000\
+    0000491000069000000000000\
+    00004A100006A000000000000\
+    00004B100006B000000000000\
+    00004C100006C000000000000\
+    00004D100006D000000000000\
+    00004E100006E000000000000\
+    00004F100006F000000000000\
+    0000501000070000000000000\
+    0000511000071000000000000\
+    0000521000072000000000000\
+    0000531000073000000000000\
+    0000541000074000000000000\
+    0000551000075000000000000\
+    0000561000076000000000000\
+    0000571000077000000000000\
+    0000581000078000000000000\
+    0000591000079000000000000\
+    00005A100007A000000000000\
+    0000B510003BC000000000000\
+    0000C010000E0000000000000\
+    0000C110000E1000000000000\
+    0000C210000E2000000000000\
+    0000C310000E3000000000000\
+    0000C410000E4000000000000\
+    0000C510000E5000000000000\
+    0000C610000E6000000000000\
+    0000C710000E7000000000000\
+    0000C810000E8000000000000\
+    0000C910000E9000000000000\
+    0000CA10000EA000000000000\
+    0000CB10000EB000000000000\
+    0000CC10000EC000000000000\
+    0000CD10000ED000000000000\
+    0000CE10000EE000000000000\
+    0000CF10000EF000000000000\
+    0000D010000F0000000000000\
+    0000D110000F1000000000000\
+    0000D210000F2000000000000\
+    0000D310000F3000000000000\
+    0000D410000F4000000000000\
+    0000D510000F5000000000000\
+    0000D610000F6000000000000\
+    0000D810000F8000000000000\
+    0000D910000F9000000000000\
+    0000DA10000FA000000000000\
+    0000DB10000FB000000000000\
+    0000DC10000FC000000000000\
+    0000DD10000FD000000000000\
+    0000DE10000FE000000000000\
+    0000DF2000073000073000000\
+    0001001000101000000000000\
+    0001021000103000000000000\
+    0001041000105000000000000\
+    0001061000107000000000000\
+    0001081000109000000000000\
+    00010A100010B000000000000\
+    00010C100010D000000000000\
+    00010E100010F000000000000\
+    0001101000111000000000000\
+    0001121000113000000000000\
+    0001141000115000000000000\
+    0001161000117000000000000\
+    0001181000119000000000000\
+    00011A100011B000000000000\
+    00011C100011D000000000000\
+    00011E100011F000000000000\
+    0001201000121000000000000\
+    0001221000123000000000000\
+    0001241000125000000000000\
+    0001261000127000000000000\
+    0001281000129000000000000\
+    00012A100012B000000000000\
+    00012C100012D000000000000\
+    00012E100012F000000000000\
+    0001302000069000307000000\
+    0001321000133000000000000\
+    0001341000135000000000000\
+    0001361000137000000000000\
+    000139100013A000000000000\
+    00013B100013C000000000000\
+    00013D100013E000000000000\
+    00013F1000140000000000000\
+    0001411000142000000000000\
+    0001431000144000000000000\
+    0001451000146000000000000\
+    0001471000148000000000000\
+    00014920002BC00006E000000\
+    00014A100014B000000000000\
+    00014C100014D000000000000\
+    00014E100014F000000000000\
+    0001501000151000000000000\
+    0001521000153000000000000\
+    0001541000155000000000000\
+    0001561000157000000000000\
+    0001581000159000000000000\
+    00015A100015B000000000000\
+    00015C100015D000000000000\
+    00015E100015F000000000000\
+    0001601000161000000000000\
+    0001621000163000000000000\
+    0001641000165000000000000\
+    0001661000167000000000000\
+    0001681000169000000000000\
+    00016A100016B000000000000\
+    00016C100016D000000000000\
+    00016E100016F000000000000\
+    0001701000171000000000000\
+    0001721000173000000000000\
+    0001741000175000000000000\
+    0001761000177000000000000\
+    00017810000FF000000000000\
+    000179100017A000000000000\
+    00017B100017C000000000000\
+    00017D100017E000000000000\
+    00017F1000073000000000000\
+    0001811000253000000000000\
+    0001821000183000000000000\
+    0001841000185000000000000\
+    0001861000254000000000000\
+    0001871000188000000000000\
+    0001891000256000000000000\
+    00018A1000257000000000000\
+    00018B100018C000000000000\
+    00018E10001DD000000000000\
+    00018F1000259000000000000\
+    000190100025B000000000000\
+    0001911000192000000000000\
+    0001931000260000000000000\
+    0001941000263000000000000\
+    0001961000269000000000000\
+    0001971000268000000000000\
+    0001981000199000000000000\
+    00019C100026F000000000000\
+    00019D1000272000000000000\
+    00019F1000275000000000000\
+    0001A010001A1000000000000\
+    0001A210001A3000000000000\
+    0001A410001A5000000000000\
+    0001A61000280000000000000\
+    0001A710001A8000000000000\
+    0001A91000283000000000000\
+    0001AC10001AD000000000000\
+    0001AE1000288000000000000\
+    0001AF10001B0000000000000\
+    0001B1100028A000000000000\
+    0001B2100028B000000000000\
+    0001B310001B4000000000000\
+    0001B510001B6000000000000\
+    0001B71000292000000000000\
+    0001B810001B9000000000000\
+    0001BC10001BD000000000000\
+    0001C410001C6000000000000\
+    0001C510001C6000000000000\
+    0001C710001C9000000000000\
+    0001C810001C9000000000000\
+    0001CA10001CC000000000000\
+    0001CB10001CC000000000000\
+    0001CD10001CE000000000000\
+    0001CF10001D0000000000000\
+    0001D110001D2000000000000\
+    0001D310001D4000000000000\
+    0001D510001D6000000000000\
+    0001D710001D8000000000000\
+    0001D910001DA000000000000\
+    0001DB10001DC000000000000\
+    0001DE10001DF000000000000\
+    0001E010001E1000000000000\
+    0001E210001E3000000000000\
+    0001E410001E5000000000000\
+    0001E610001E7000000000000\
+    0001E810001E9000000000000\
+    0001EA10001EB000000000000\
+    0001EC10001ED000000000000\
+    0001EE10001EF000000000000\
+    0001F0200006A00030C000000\
+    0001F110001F3000000000000\
+    0001F210001F3000000000000\
+    0001F410001F5000000000000\
+    0001F61000195000000000000\
+    0001F710001BF000000000000\
+    0001F810001F9000000000000\
+    0001FA10001FB000000000000\
+    0001FC10001FD000000000000\
+    0001FE10001FF000000000000\
+    0002001000201000000000000\
+    0002021000203000000000000\
+    0002041000205000000000000\
+    0002061000207000000000000\
+    0002081000209000000000000\
+    00020A100020B000000000000\
+    00020C100020D000000000000\
+    00020E100020F000000000000\
+    0002101000211000000000000\
+    0002121000213000000000000\
+    0002141000215000000000000\
+    0002161000217000000000000\
+    0002181000219000000000000\
+    00021A100021B000000000000\
+    00021C100021D000000000000\
+    00021E100021F000000000000\
+    000220100019E000000000000\
+    0002221000223000000000000\
+    0002241000225000000000000\
+    0002261000227000000000000\
+    0002281000229000000000000\
+    00022A100022B000000000000\
+    00022C100022D000000000000\
+    00022E100022F000000000000\
+    0002301000231000000000000\
+    0002321000233000000000000\
+    00023A1002C65000000000000\
+    00023B100023C000000000000\
+    00023D100019A000000000000\
+    00023E1002C66000000000000\
+    0002411000242000000000000\
+    0002431000180000000000000\
+    0002441000289000000000000\
+    000245100028C000000000000\
+    0002461000247000000000000\
+    0002481000249000000000000\
+    00024A100024B000000000000\
+    00024C100024D000000000000\
+    00024E100024F000000000000\
+    00034510003B9000000000000\
+    0003701000371000000000000\
+    0003721000373000000000000\
+    0003761000377000000000000\
+    00037F10003F3000000000000\
+    00038610003AC000000000000\
+    00038810003AD000000000000\
+    00038910003AE000000000000\
+    00038A10003AF000000000000\
+    00038C10003CC000000000000\
+    00038E10003CD000000000000\
+    00038F10003CE000000000000\
+    00039030003B9000308000301\
+    00039110003B1000000000000\
+    00039210003B2000000000000\
+    00039310003B3000000000000\
+    00039410003B4000000000000\
+    00039510003B5000000000000\
+    00039610003B6000000000000\
+    00039710003B7000000000000\
+    00039810003B8000000000000\
+    00039910003B9000000000000\
+    00039A10003BA000000000000\
+    00039B10003BB000000000000\
+    00039C10003BC000000000000\
+    00039D10003BD000000000000\
+    00039E10003BE000000000000\
+    00039F10003BF000000000000\
+    0003A010003C0000000000000\
+    0003A110003C1000000000000\
+    0003A310003C3000000000000\
+    0003A410003C4000000000000\
+    0003A510003C5000000000000\
+    0003A610003C6000000000000\
+    0003A710003C7000000000000\
+    0003A810003C8000000000000\
+    0003A910003C9000000000000\
+    0003AA10003CA000000000000\
+    0003AB10003CB000000000000\
+    0003B030003C5000308000301\
+    0003C210003C3000000000000\
+    0003CF10003D7000000000000\
+    0003D010003B2000000000000\
+    0003D110003B8000000000000\
+    0003D510003C6000000000000\
+    0003D610003C0000000000000\
+    0003D810003D9000000000000\
+    0003DA10003DB000000000000\
+    0003DC10003DD000000000000\
+    0003DE10003DF000000000000\
+    0003E010003E1000000000000\
+    0003E210003E3000000000000\
+    0003E410003E5000000000000\
+    0003E610003E7000000000000\
+    0003E810003E9000000000000\
+    0003EA10003EB000000000000\
+    0003EC10003ED000000000000\
+    0003EE10003EF000000000000\
+    0003F010003BA000000000000\
+    0003F110003C1000000000000\
+    0003F410003B8000000000000\
+    0003F510003B5000000000000\
+    0003F710003F8000000000000\
+    0003F910003F2000000000000\
+    0003FA10003FB000000000000\
+    0003FD100037B000000000000\
+    0003FE100037C000000000000\
+    0003FF100037D000000000000\
+    0004001000450000000000000\
+    0004011000451000000000000\
+    0004021000452000000000000\
+    0004031000453000000000000\
+    0004041000454000000000000\
+    0004051000455000000000000\
+    0004061000456000000000000\
+    0004071000457000000000000\
+    0004081000458000000000000\
+    0004091000459000000000000\
+    00040A100045A000000000000\
+    00040B100045B000000000000\
+    00040C100045C000000000000\
+    00040D100045D000000000000\
+    00040E100045E000000000000\
+    00040F100045F000000000000\
+    0004101000430000000000000\
+    0004111000431000000000000\
+    0004121000432000000000000\
+    0004131000433000000000000\
+    0004141000434000000000000\
+    0004151000435000000000000\
+    0004161000436000000000000\
+    0004171000437000000000000\
+    0004181000438000000000000\
+    0004191000439000000000000\
+    00041A100043A000000000000\
+    00041B100043B000000000000\
+    00041C100043C000000000000\
+    00041D100043D000000000000\
+    00041E100043E000000000000\
+    00041F100043F000000000000\
+    0004201000440000000000000\
+    0004211000441000000000000\
+    0004221000442000000000000\
+    0004231000443000000000000\
+    0004241000444000000000000\
+    0004251000445000000000000\
+    0004261000446000000000000\
+    0004271000447000000000000\
+    0004281000448000000000000\
+    0004291000449000000000000\
+    00042A100044A000000000000\
+    00042B100044B000000000000\
+    00042C100044C000000000000\
+    00042D100044D000000000000\
+    00042E100044E000000000000\
+    00042F100044F000000000000\
+    0004601000461000000000000\
+    0004621000463000000000000\
+    0004641000465000000000000\
+    0004661000467000000000000\
+    0004681000469000000000000\
+    00046A100046B000000000000\
+    00046C100046D000000000000\
+    00046E100046F000000000000\
+    0004701000471000000000000\
+    0004721000473000000000000\
+    0004741000475000000000000\
+    0004761000477000000000000\
+    0004781000479000000000000\
+    00047A100047B000000000000\
+    00047C100047D000000000000\
+    00047E100047F000000000000\
+    0004801000481000000000000\
+    00048A100048B000000000000\
+    00048C100048D000000000000\
+    00048E100048F000000000000\
+    0004901000491000000000000\
+    0004921000493000000000000\
+    0004941000495000000000000\
+    0004961000497000000000000\
+    0004981000499000000000000\
+    00049A100049B000000000000\
+    00049C100049D000000000000\
+    00049E100049F000000000000\
+    0004A010004A1000000000000\
+    0004A210004A3000000000000\
+    0004A410004A5000000000000\
+    0004A610004A7000000000000\
+    0004A810004A9000000000000\
+    0004AA10004AB000000000000\
+    0004AC10004AD000000000000\
+    0004AE10004AF000000000000\
+    0004B010004B1000000000000\
+    0004B210004B3000000000000\
+    0004B410004B5000000000000\
+    0004B610004B7000000000000\
+    0004B810004B9000000000000\
+    0004BA10004BB000000000000\
+    0004BC10004BD000000000000\
+    0004BE10004BF000000000000\
+    0004C010004CF000000000000\
+    0004C110004C2000000000000\
+    0004C310004C4000000000000\
+    0004C510004C6000000000000\
+    0004C710004C8000000000000\
+    0004C910004CA000000000000\
+    0004CB10004CC000000000000\
+    0004CD10004CE000000000000\
+    0004D010004D1000000000000\
+    0004D210004D3000000000000\
+    0004D410004D5000000000000\
+    0004D610004D7000000000000\
+    0004D810004D9000000000000\
+    0004DA10004DB000000000000\
+    0004DC10004DD000000000000\
+    0004DE10004DF000000000000\
+    0004E010004E1000000000000\
+    0004E210004E3000000000000\
+    0004E410004E5000000000000\
+    0004E610004E7000000000000\
+    0004E810004E9000000000000\
+    0004EA10004EB000000000000\
+    0004EC10004ED000000000000\
+    0004EE10004EF000000000000\
+    0004F010004F1000000000000\
+    0004F210004F3000000000000\
+    0004F410004F5000000000000\
+    0004F610004F7000000000000\
+    0004F810004F9000000000000\
+    0004FA10004FB000000000000\
+    0004FC10004FD000000000000\
+    0004FE10004FF000000000000\
+    0005001000501000000000000\
+    0005021000503000000000000\
+    0005041000505000000000000\
+    0005061000507000000000000\
+    0005081000509000000000000\
+    00050A100050B000000000000\
+    00050C100050D000000000000\
+    00050E100050F000000000000\
+    0005101000511000000000000\
+    0005121000513000000000000\
+    0005141000515000000000000\
+    0005161000517000000000000\
+    0005181000519000000000000\
+    00051A100051B000000000000\
+    00051C100051D000000000000\
+    00051E100051F000000000000\
+    0005201000521000000000000\
+    0005221000523000000000000\
+    0005241000525000000000000\
+    0005261000527000000000000\
+    0005281000529000000000000\
+    00052A100052B000000000000\
+    00052C100052D000000000000\
+    00052E100052F000000000000\
+    0005311000561000000000000\
+    0005321000562000000000000\
+    0005331000563000000000000\
+    0005341000564000000000000\
+    0005351000565000000000000\
+    0005361000566000000000000\
+    0005371000567000000000000\
+    0005381000568000000000000\
+    0005391000569000000000000\
+    00053A100056A000000000000\
+    00053B100056B000000000000\
+    00053C100056C000000000000\
+    00053D100056D000000000000\
+    00053E100056E000000000000\
+    00053F100056F000000000000\
+    0005401000570000000000000\
+    0005411000571000000000000\
+    0005421000572000000000000\
+    0005431000573000000000000\
+    0005441000574000000000000\
+    0005451000575000000000000\
+    0005461000576000000000000\
+    0005471000577000000000000\
+    0005481000578000000000000\
+    0005491000579000000000000\
+    00054A100057A000000000000\
+    00054B100057B000000000000\
+    00054C100057C000000000000\
+    00054D100057D000000000000\
+    00054E100057E000000000000\
+    00054F100057F000000000000\
+    0005501000580000000000000\
+    0005511000581000000000000\
+    0005521000582000000000000\
+    0005531000583000000000000\
+    0005541000584000000000000\
+    0005551000585000000000000\
+    0005561000586000000000000\
+    0005872000565000582000000\
+    0010A01002D00000000000000\
+    0010A11002D01000000000000\
+    0010A21002D02000000000000\
+    0010A31002D03000000000000\
+    0010A41002D04000000000000\
+    0010A51002D05000000000000\
+    0010A61002D06000000000000\
+    0010A71002D07000000000000\
+    0010A81002D08000000000000\
+    0010A91002D09000000000000\
+    0010AA1002D0A000000000000\
+    0010AB1002D0B000000000000\
+    0010AC1002D0C000000000000\
+    0010AD1002D0D000000000000\
+    0010AE1002D0E000000000000\
+    0010AF1002D0F000000000000\
+    0010B01002D10000000000000\
+    0010B11002D11000000000000\
+    0010B21002D12000000000000\
+    0010B31002D13000000000000\
+    0010B41002D14000000000000\
+    0010B51002D15000000000000\
+    0010B61002D16000000000000\
+    0010B71002D17000000000000\
+    0010B81002D18000000000000\
+    0010B91002D19000000000000\
+    0010BA1002D1A000000000000\
+    0010BB1002D1B000000000000\
+    0010BC1002D1C000000000000\
+    0010BD1002D1D000000000000\
+    0010BE1002D1E000000000000\
+    0010BF1002D1F000000000000\
+    0010C01002D20000000000000\
+    0010C11002D21000000000000\
+    0010C21002D22000000000000\
+    0010C31002D23000000000000\
+    0010C41002D24000000000000\
+    0010C51002D25000000000000\
+    0010C71002D27000000000000\
+    0010CD1002D2D000000000000\
+    0013F810013F0000000000000\
+    0013F910013F1000000000000\
+    0013FA10013F2000000000000\
+    0013FB10013F3000000000000\
+    0013FC10013F4000000000000\
+    0013FD10013F5000000000000\
+    001C801000432000000000000\
+    001C811000434000000000000\
+    001C82100043E000000000000\
+    001C831000441000000000000\
+    001C841000442000000000000\
+    001C851000442000000000000\
+    001C86100044A000000000000\
+    001C871000463000000000000\
+    001C88100A64B000000000000\
+    001C891001C8A000000000000\
+    001C9010010D0000000000000\
+    001C9110010D1000000000000\
+    001C9210010D2000000000000\
+    001C9310010D3000000000000\
+    001C9410010D4000000000000\
+    001C9510010D5000000000000\
+    001C9610010D6000000000000\
+    001C9710010D7000000000000\
+    001C9810010D8000000000000\
+    001C9910010D9000000000000\
+    001C9A10010DA000000000000\
+    001C9B10010DB000000000000\
+    001C9C10010DC000000000000\
+    001C9D10010DD000000000000\
+    001C9E10010DE000000000000\
+    001C9F10010DF000000000000\
+    001CA010010E0000000000000\
+    001CA110010E1000000000000\
+    001CA210010E2000000000000\
+    001CA310010E3000000000000\
+    001CA410010E4000000000000\
+    001CA510010E5000000000000\
+    001CA610010E6000000000000\
+    001CA710010E7000000000000\
+    001CA810010E8000000000000\
+    001CA910010E9000000000000\
+    001CAA10010EA000000000000\
+    001CAB10010EB000000000000\
+    001CAC10010EC000000000000\
+    001CAD10010ED000000000000\
+    001CAE10010EE000000000000\
+    001CAF10010EF000000000000\
+    001CB010010F0000000000000\
+    001CB110010F1000000000000\
+    001CB210010F2000000000000\
+    001CB310010F3000000000000\
+    001CB410010F4000000000000\
+    001CB510010F5000000000000\
+    001CB610010F6000000000000\
+    001CB710010F7000000000000\
+    001CB810010F8000000000000\
+    001CB910010F9000000000000\
+    001CBA10010FA000000000000\
+    001CBD10010FD000000000000\
+    001CBE10010FE000000000000\
+    001CBF10010FF000000000000\
+    001E001001E01000000000000\
+    001E021001E03000000000000\
+    001E041001E05000000000000\
+    001E061001E07000000000000\
+    001E081001E09000000000000\
+    001E0A1001E0B000000000000\
+    001E0C1001E0D000000000000\
+    001E0E1001E0F000000000000\
+    001E101001E11000000000000\
+    001E121001E13000000000000\
+    001E141001E15000000000000\
+    001E161001E17000000000000\
+    001E181001E19000000000000\
+    001E1A1001E1B000000000000\
+    001E1C1001E1D000000000000\
+    001E1E1001E1F000000000000\
+    001E201001E21000000000000\
+    001E221001E23000000000000\
+    001E241001E25000000000000\
+    001E261001E27000000000000\
+    001E281001E29000000000000\
+    001E2A1001E2B000000000000\
+    001E2C1001E2D000000000000\
+    001E2E1001E2F000000000000\
+    001E301001E31000000000000\
+    001E321001E33000000000000\
+    001E341001E35000000000000\
+    001E361001E37000000000000\
+    001E381001E39000000000000\
+    001E3A1001E3B000000000000\
+    001E3C1001E3D000000000000\
+    001E3E1001E3F000000000000\
+    001E401001E41000000000000\
+    001E421001E43000000000000\
+    001E441001E45000000000000\
+    001E461001E47000000000000\
+    001E481001E49000000000000\
+    001E4A1001E4B000000000000\
+    001E4C1001E4D000000000000\
+    001E4E1001E4F000000000000\
+    001E501001E51000000000000\
+    001E521001E53000000000000\
+    001E541001E55000000000000\
+    001E561001E57000000000000\
+    001E581001E59000000000000\
+    001E5A1001E5B000000000000\
+    001E5C1001E5D000000000000\
+    001E5E1001E5F000000000000\
+    001E601001E61000000000000\
+    001E621001E63000000000000\
+    001E641001E65000000000000\
+    001E661001E67000000000000\
+    001E681001E69000000000000\
+    001E6A1001E6B000000000000\
+    001E6C1001E6D000000000000\
+    001E6E1001E6F000000000000\
+    001E701001E71000000000000\
+    001E721001E73000000000000\
+    001E741001E75000000000000\
+    001E761001E77000000000000\
+    001E781001E79000000000000\
+    001E7A1001E7B000000000000\
+    001E7C1001E7D000000000000\
+    001E7E1001E7F000000000000\
+    001E801001E81000000000000\
+    001E821001E83000000000000\
+    001E841001E85000000000000\
+    001E861001E87000000000000\
+    001E881001E89000000000000\
+    001E8A1001E8B000000000000\
+    001E8C1001E8D000000000000\
+    001E8E1001E8F000000000000\
+    001E901001E91000000000000\
+    001E921001E93000000000000\
+    001E941001E95000000000000\
+    001E962000068000331000000\
+    001E972000074000308000000\
+    001E98200007700030A000000\
+    001E99200007900030A000000\
+    001E9A20000610002BE000000\
+    001E9B1001E61000000000000\
+    001E9E2000073000073000000\
+    001EA01001EA1000000000000\
+    001EA21001EA3000000000000\
+    001EA41001EA5000000000000\
+    001EA61001EA7000000000000\
+    001EA81001EA9000000000000\
+    001EAA1001EAB000000000000\
+    001EAC1001EAD000000000000\
+    001EAE1001EAF000000000000\
+    001EB01001EB1000000000000\
+    001EB21001EB3000000000000\
+    001EB41001EB5000000000000\
+    001EB61001EB7000000000000\
+    001EB81001EB9000000000000\
+    001EBA1001EBB000000000000\
+    001EBC1001EBD000000000000\
+    001EBE1001EBF000000000000\
+    001EC01001EC1000000000000\
+    001EC21001EC3000000000000\
+    001EC41001EC5000000000000\
+    001EC61001EC7000000000000\
+    001EC81001EC9000000000000\
+    001ECA1001ECB000000000000\
+    001ECC1001ECD000000000000\
+    001ECE1001ECF000000000000\
+    001ED01001ED1000000000000\
+    001ED21001ED3000000000000\
+    001ED41001ED5000000000000\
+    001ED61001ED7000000000000\
+    001ED81001ED9000000000000\
+    001EDA1001EDB000000000000\
+    001EDC1001EDD000000000000\
+    001EDE1001EDF000000000000\
+    001EE01001EE1000000000000\
+    001EE21001EE3000000000000\
+    001EE41001EE5000000000000\
+    001EE61001EE7000000000000\
+    001EE81001EE9000000000000\
+    001EEA1001EEB000000000000\
+    001EEC1001EED000000000000\
+    001EEE1001EEF000000000000\
+    001EF01001EF1000000000000\
+    001EF21001EF3000000000000\
+    001EF41001EF5000000000000\
+    001EF61001EF7000000000000\
+    001EF81001EF9000000000000\
+    001EFA1001EFB000000000000\
+    001EFC1001EFD000000000000\
+    001EFE1001EFF000000000000\
+    001F081001F00000000000000\
+    001F091001F01000000000000\
+    001F0A1001F02000000000000\
+    001F0B1001F03000000000000\
+    001F0C1001F04000000000000\
+    001F0D1001F05000000000000\
+    001F0E1001F06000000000000\
+    001F0F1001F07000000000000\
+    001F181001F10000000000000\
+    001F191001F11000000000000\
+    001F1A1001F12000000000000\
+    001F1B1001F13000000000000\
+    001F1C1001F14000000000000\
+    001F1D1001F15000000000000\
+    001F281001F20000000000000\
+    001F291001F21000000000000\
+    001F2A1001F22000000000000\
+    001F2B1001F23000000000000\
+    001F2C1001F24000000000000\
+    001F2D1001F25000000000000\
+    001F2E1001F26000000000000\
+    001F2F1001F27000000000000\
+    001F381001F30000000000000\
+    001F391001F31000000000000\
+    001F3A1001F32000000000000\
+    001F3B1001F33000000000000\
+    001F3C1001F34000000000000\
+    001F3D1001F35000000000000\
+    001F3E1001F36000000000000\
+    001F3F1001F37000000000000\
+    001F481001F40000000000000\
+    001F491001F41000000000000\
+    001F4A1001F42000000000000\
+    001F4B1001F43000000000000\
+    001F4C1001F44000000000000\
+    001F4D1001F45000000000000\
+    001F5020003C5000313000000\
+    001F5230003C5000313000300\
+    001F5430003C5000313000301\
+    001F5630003C5000313000342\
+    001F591001F51000000000000\
+    001F5B1001F53000000000000\
+    001F5D1001F55000000000000\
+    001F5F1001F57000000000000\
+    001F681001F60000000000000\
+    001F691001F61000000000000\
+    001F6A1001F62000000000000\
+    001F6B1001F63000000000000\
+    001F6C1001F64000000000000\
+    001F6D1001F65000000000000\
+    001F6E1001F66000000000000\
+    001F6F1001F67000000000000\
+    001F802001F000003B9000000\
+    001F812001F010003B9000000\
+    001F822001F020003B9000000\
+    001F832001F030003B9000000\
+    001F842001F040003B9000000\
+    001F852001F050003B9000000\
+    001F862001F060003B9000000\
+    001F872001F070003B9000000\
+    001F882001F000003B9000000\
+    001F892001F010003B9000000\
+    001F8A2001F020003B9000000\
+    001F8B2001F030003B9000000\
+    001F8C2001F040003B9000000\
+    001F8D2001F050003B9000000\
+    001F8E2001F060003B9000000\
+    001F8F2001F070003B9000000\
+    001F902001F200003B9000000\
+    001F912001F210003B9000000\
+    001F922001F220003B9000000\
+    001F932001F230003B9000000\
+    001F942001F240003B9000000\
+    001F952001F250003B9000000\
+    001F962001F260003B9000000\
+    001F972001F270003B9000000\
+    001F982001F200003B9000000\
+    001F992001F210003B9000000\
+    001F9A2001F220003B9000000\
+    001F9B2001F230003B9000000\
+    001F9C2001F240003B9000000\
+    001F9D2001F250003B9000000\
+    001F9E2001F260003B9000000\
+    001F9F2001F270003B9000000\
+    001FA02001F600003B9000000\
+    001FA12001F610003B9000000\
+    001FA22001F620003B9000000\
+    001FA32001F630003B9000000\
+    001FA42001F640003B9000000\
+    001FA52001F650003B9000000\
+    001FA62001F660003B9000000\
+    001FA72001F670003B9000000\
+    001FA82001F600003B9000000\
+    001FA92001F610003B9000000\
+    001FAA2001F620003B9000000\
+    001FAB2001F630003B9000000\
+    001FAC2001F640003B9000000\
+    001FAD2001F650003B9000000\
+    001FAE2001F660003B9000000\
+    001FAF2001F670003B9000000\
+    001FB22001F700003B9000000\
+    001FB320003B10003B9000000\
+    001FB420003AC0003B9000000\
+    001FB620003B1000342000000\
+    001FB730003B10003420003B9\
+    001FB81001FB0000000000000\
+    001FB91001FB1000000000000\
+    001FBA1001F70000000000000\
+    001FBB1001F71000000000000\
+    001FBC20003B10003B9000000\
+    001FBE10003B9000000000000\
+    001FC22001F740003B9000000\
+    001FC320003B70003B9000000\
+    001FC420003AE0003B9000000\
+    001FC620003B7000342000000\
+    001FC730003B70003420003B9\
+    001FC81001F72000000000000\
+    001FC91001F73000000000000\
+    001FCA1001F74000000000000\
+    001FCB1001F75000000000000\
+    001FCC20003B70003B9000000\
+    001FD230003B9000308000300\
+    001FD330003B9000308000301\
+    001FD620003B9000342000000\
+    001FD730003B9000308000342\
+    001FD81001FD0000000000000\
+    001FD91001FD1000000000000\
+    001FDA1001F76000000000000\
+    001FDB1001F77000000000000\
+    001FE230003C5000308000300\
+    001FE330003C5000308000301\
+    001FE420003C1000313000000\
+    001FE620003C5000342000000\
+    001FE730003C5000308000342\
+    001FE81001FE0000000000000\
+    001FE91001FE1000000000000\
+    001FEA1001F7A000000000000\
+    001FEB1001F7B000000000000\
+    001FEC1001FE5000000000000\
+    001FF22001F7C0003B9000000\
+    001FF320003C90003B9000000\
+    001FF420003CE0003B9000000\
+    001FF620003C9000342000000\
+    001FF730003C90003420003B9\
+    001FF81001F78000000000000\
+    001FF91001F79000000000000\
+    001FFA1001F7C000000000000\
+    001FFB1001F7D000000000000\
+    001FFC20003C90003B9000000\
+    00212610003C9000000000000\
+    00212A100006B000000000000\
+    00212B10000E5000000000000\
+    002132100214E000000000000\
+    0021601002170000000000000\
+    0021611002171000000000000\
+    0021621002172000000000000\
+    0021631002173000000000000\
+    0021641002174000000000000\
+    0021651002175000000000000\
+    0021661002176000000000000\
+    0021671002177000000000000\
+    0021681002178000000000000\
+    0021691002179000000000000\
+    00216A100217A000000000000\
+    00216B100217B000000000000\
+    00216C100217C000000000000\
+    00216D100217D000000000000\
+    00216E100217E000000000000\
+    00216F100217F000000000000\
+    0021831002184000000000000\
+    0024B610024D0000000000000\
+    0024B710024D1000000000000\
+    0024B810024D2000000000000\
+    0024B910024D3000000000000\
+    0024BA10024D4000000000000\
+    0024BB10024D5000000000000\
+    0024BC10024D6000000000000\
+    0024BD10024D7000000000000\
+    0024BE10024D8000000000000\
+    0024BF10024D9000000000000\
+    0024C010024DA000000000000\
+    0024C110024DB000000000000\
+    0024C210024DC000000000000\
+    0024C310024DD000000000000\
+    0024C410024DE000000000000\
+    0024C510024DF000000000000\
+    0024C610024E0000000000000\
+    0024C710024E1000000000000\
+    0024C810024E2000000000000\
+    0024C910024E3000000000000\
+    0024CA10024E4000000000000\
+    0024CB10024E5000000000000\
+    0024CC10024E6000000000000\
+    0024CD10024E7000000000000\
+    0024CE10024E8000000000000\
+    0024CF10024E9000000000000\
+    002C001002C30000000000000\
+    002C011002C31000000000000\
+    002C021002C32000000000000\
+    002C031002C33000000000000\
+    002C041002C34000000000000\
+    002C051002C35000000000000\
+    002C061002C36000000000000\
+    002C071002C37000000000000\
+    002C081002C38000000000000\
+    002C091002C39000000000000\
+    002C0A1002C3A000000000000\
+    002C0B1002C3B000000000000\
+    002C0C1002C3C000000000000\
+    002C0D1002C3D000000000000\
+    002C0E1002C3E000000000000\
+    002C0F1002C3F000000000000\
+    002C101002C40000000000000\
+    002C111002C41000000000000\
+    002C121002C42000000000000\
+    002C131002C43000000000000\
+    002C141002C44000000000000\
+    002C151002C45000000000000\
+    002C161002C46000000000000\
+    002C171002C47000000000000\
+    002C181002C48000000000000\
+    002C191002C49000000000000\
+    002C1A1002C4A000000000000\
+    002C1B1002C4B000000000000\
+    002C1C1002C4C000000000000\
+    002C1D1002C4D000000000000\
+    002C1E1002C4E000000000000\
+    002C1F1002C4F000000000000\
+    002C201002C50000000000000\
+    002C211002C51000000000000\
+    002C221002C52000000000000\
+    002C231002C53000000000000\
+    002C241002C54000000000000\
+    002C251002C55000000000000\
+    002C261002C56000000000000\
+    002C271002C57000000000000\
+    002C281002C58000000000000\
+    002C291002C59000000000000\
+    002C2A1002C5A000000000000\
+    002C2B1002C5B000000000000\
+    002C2C1002C5C000000000000\
+    002C2D1002C5D000000000000\
+    002C2E1002C5E000000000000\
+    002C2F1002C5F000000000000\
+    002C601002C61000000000000\
+    002C62100026B000000000000\
+    002C631001D7D000000000000\
+    002C64100027D000000000000\
+    002C671002C68000000000000\
+    002C691002C6A000000000000\
+    002C6B1002C6C000000000000\
+    002C6D1000251000000000000\
+    002C6E1000271000000000000\
+    002C6F1000250000000000000\
+    002C701000252000000000000\
+    002C721002C73000000000000\
+    002C751002C76000000000000\
+    002C7E100023F000000000000\
+    002C7F1000240000000000000\
+    002C801002C81000000000000\
+    002C821002C83000000000000\
+    002C841002C85000000000000\
+    002C861002C87000000000000\
+    002C881002C89000000000000\
+    002C8A1002C8B000000000000\
+    002C8C1002C8D000000000000\
+    002C8E1002C8F000000000000\
+    002C901002C91000000000000\
+    002C921002C93000000000000\
+    002C941002C95000000000000\
+    002C961002C97000000000000\
+    002C981002C99000000000000\
+    002C9A1002C9B000000000000\
+    002C9C1002C9D000000000000\
+    002C9E1002C9F000000000000\
+    002CA01002CA1000000000000\
+    002CA21002CA3000000000000\
+    002CA41002CA5000000000000\
+    002CA61002CA7000000000000\
+    002CA81002CA9000000000000\
+    002CAA1002CAB000000000000\
+    002CAC1002CAD000000000000\
+    002CAE1002CAF000000000000\
+    002CB01002CB1000000000000\
+    002CB21002CB3000000000000\
+    002CB41002CB5000000000000\
+    002CB61002CB7000000000000\
+    002CB81002CB9000000000000\
+    002CBA1002CBB000000000000\
+    002CBC1002CBD000000000000\
+    002CBE1002CBF000000000000\
+    002CC01002CC1000000000000\
+    002CC21002CC3000000000000\
+    002CC41002CC5000000000000\
+    002CC61002CC7000000000000\
+    002CC81002CC9000000000000\
+    002CCA1002CCB000000000000\
+    002CCC1002CCD000000000000\
+    002CCE1002CCF000000000000\
+    002CD01002CD1000000000000\
+    002CD21002CD3000000000000\
+    002CD41002CD5000000000000\
+    002CD61002CD7000000000000\
+    002CD81002CD9000000000000\
+    002CDA1002CDB000000000000\
+    002CDC1002CDD000000000000\
+    002CDE1002CDF000000000000\
+    002CE01002CE1000000000000\
+    002CE21002CE3000000000000\
+    002CEB1002CEC000000000000\
+    002CED1002CEE000000000000\
+    002CF21002CF3000000000000\
+    00A640100A641000000000000\
+    00A642100A643000000000000\
+    00A644100A645000000000000\
+    00A646100A647000000000000\
+    00A648100A649000000000000\
+    00A64A100A64B000000000000\
+    00A64C100A64D000000000000\
+    00A64E100A64F000000000000\
+    00A650100A651000000000000\
+    00A652100A653000000000000\
+    00A654100A655000000000000\
+    00A656100A657000000000000\
+    00A658100A659000000000000\
+    00A65A100A65B000000000000\
+    00A65C100A65D000000000000\
+    00A65E100A65F000000000000\
+    00A660100A661000000000000\
+    00A662100A663000000000000\
+    00A664100A665000000000000\
+    00A666100A667000000000000\
+    00A668100A669000000000000\
+    00A66A100A66B000000000000\
+    00A66C100A66D000000000000\
+    00A680100A681000000000000\
+    00A682100A683000000000000\
+    00A684100A685000000000000\
+    00A686100A687000000000000\
+    00A688100A689000000000000\
+    00A68A100A68B000000000000\
+    00A68C100A68D000000000000\
+    00A68E100A68F000000000000\
+    00A690100A691000000000000\
+    00A692100A693000000000000\
+    00A694100A695000000000000\
+    00A696100A697000000000000\
+    00A698100A699000000000000\
+    00A69A100A69B000000000000\
+    00A722100A723000000000000\
+    00A724100A725000000000000\
+    00A726100A727000000000000\
+    00A728100A729000000000000\
+    00A72A100A72B000000000000\
+    00A72C100A72D000000000000\
+    00A72E100A72F000000000000\
+    00A732100A733000000000000\
+    00A734100A735000000000000\
+    00A736100A737000000000000\
+    00A738100A739000000000000\
+    00A73A100A73B000000000000\
+    00A73C100A73D000000000000\
+    00A73E100A73F000000000000\
+    00A740100A741000000000000\
+    00A742100A743000000000000\
+    00A744100A745000000000000\
+    00A746100A747000000000000\
+    00A748100A749000000000000\
+    00A74A100A74B000000000000\
+    00A74C100A74D000000000000\
+    00A74E100A74F000000000000\
+    00A750100A751000000000000\
+    00A752100A753000000000000\
+    00A754100A755000000000000\
+    00A756100A757000000000000\
+    00A758100A759000000000000\
+    00A75A100A75B000000000000\
+    00A75C100A75D000000000000\
+    00A75E100A75F000000000000\
+    00A760100A761000000000000\
+    00A762100A763000000000000\
+    00A764100A765000000000000\
+    00A766100A767000000000000\
+    00A768100A769000000000000\
+    00A76A100A76B000000000000\
+    00A76C100A76D000000000000\
+    00A76E100A76F000000000000\
+    00A779100A77A000000000000\
+    00A77B100A77C000000000000\
+    00A77D1001D79000000000000\
+    00A77E100A77F000000000000\
+    00A780100A781000000000000\
+    00A782100A783000000000000\
+    00A784100A785000000000000\
+    00A786100A787000000000000\
+    00A78B100A78C000000000000\
+    00A78D1000265000000000000\
+    00A790100A791000000000000\
+    00A792100A793000000000000\
+    00A796100A797000000000000\
+    00A798100A799000000000000\
+    00A79A100A79B000000000000\
+    00A79C100A79D000000000000\
+    00A79E100A79F000000000000\
+    00A7A0100A7A1000000000000\
+    00A7A2100A7A3000000000000\
+    00A7A4100A7A5000000000000\
+    00A7A6100A7A7000000000000\
+    00A7A8100A7A9000000000000\
+    00A7AA1000266000000000000\
+    00A7AB100025C000000000000\
+    00A7AC1000261000000000000\
+    00A7AD100026C000000000000\
+    00A7AE100026A000000000000\
+    00A7B0100029E000000000000\
+    00A7B11000287000000000000\
+    00A7B2100029D000000000000\
+    00A7B3100AB53000000000000\
+    00A7B4100A7B5000000000000\
+    00A7B6100A7B7000000000000\
+    00A7B8100A7B9000000000000\
+    00A7BA100A7BB000000000000\
+    00A7BC100A7BD000000000000\
+    00A7BE100A7BF000000000000\
+    00A7C0100A7C1000000000000\
+    00A7C2100A7C3000000000000\
+    00A7C4100A794000000000000\
+    00A7C51000282000000000000\
+    00A7C61001D8E000000000000\
+    00A7C7100A7C8000000000000\
+    00A7C9100A7CA000000000000\
+    00A7CB1000264000000000000\
+    00A7CC100A7CD000000000000\
+    00A7CE100A7CF000000000000\
+    00A7D0100A7D1000000000000\
+    00A7D2100A7D3000000000000\
+    00A7D4100A7D5000000000000\
+    00A7D6100A7D7000000000000\
+    00A7D8100A7D9000000000000\
+    00A7DA100A7DB000000000000\
+    00A7DC100019B000000000000\
+    00A7F5100A7F6000000000000\
+    00AB7010013A0000000000000\
+    00AB7110013A1000000000000\
+    00AB7210013A2000000000000\
+    00AB7310013A3000000000000\
+    00AB7410013A4000000000000\
+    00AB7510013A5000000000000\
+    00AB7610013A6000000000000\
+    00AB7710013A7000000000000\
+    00AB7810013A8000000000000\
+    00AB7910013A9000000000000\
+    00AB7A10013AA000000000000\
+    00AB7B10013AB000000000000\
+    00AB7C10013AC000000000000\
+    00AB7D10013AD000000000000\
+    00AB7E10013AE000000000000\
+    00AB7F10013AF000000000000\
+    00AB8010013B0000000000000\
+    00AB8110013B1000000000000\
+    00AB8210013B2000000000000\
+    00AB8310013B3000000000000\
+    00AB8410013B4000000000000\
+    00AB8510013B5000000000000\
+    00AB8610013B6000000000000\
+    00AB8710013B7000000000000\
+    00AB8810013B8000000000000\
+    00AB8910013B9000000000000\
+    00AB8A10013BA000000000000\
+    00AB8B10013BB000000000000\
+    00AB8C10013BC000000000000\
+    00AB8D10013BD000000000000\
+    00AB8E10013BE000000000000\
+    00AB8F10013BF000000000000\
+    00AB9010013C0000000000000\
+    00AB9110013C1000000000000\
+    00AB9210013C2000000000000\
+    00AB9310013C3000000000000\
+    00AB9410013C4000000000000\
+    00AB9510013C5000000000000\
+    00AB9610013C6000000000000\
+    00AB9710013C7000000000000\
+    00AB9810013C8000000000000\
+    00AB9910013C9000000000000\
+    00AB9A10013CA000000000000\
+    00AB9B10013CB000000000000\
+    00AB9C10013CC000000000000\
+    00AB9D10013CD000000000000\
+    00AB9E10013CE000000000000\
+    00AB9F10013CF000000000000\
+    00ABA010013D0000000000000\
+    00ABA110013D1000000000000\
+    00ABA210013D2000000000000\
+    00ABA310013D3000000000000\
+    00ABA410013D4000000000000\
+    00ABA510013D5000000000000\
+    00ABA610013D6000000000000\
+    00ABA710013D7000000000000\
+    00ABA810013D8000000000000\
+    00ABA910013D9000000000000\
+    00ABAA10013DA000000000000\
+    00ABAB10013DB000000000000\
+    00ABAC10013DC000000000000\
+    00ABAD10013DD000000000000\
+    00ABAE10013DE000000000000\
+    00ABAF10013DF000000000000\
+    00ABB010013E0000000000000\
+    00ABB110013E1000000000000\
+    00ABB210013E2000000000000\
+    00ABB310013E3000000000000\
+    00ABB410013E4000000000000\
+    00ABB510013E5000000000000\
+    00ABB610013E6000000000000\
+    00ABB710013E7000000000000\
+    00ABB810013E8000000000000\
+    00ABB910013E9000000000000\
+    00ABBA10013EA000000000000\
+    00ABBB10013EB000000000000\
+    00ABBC10013EC000000000000\
+    00ABBD10013ED000000000000\
+    00ABBE10013EE000000000000\
+    00ABBF10013EF000000000000\
+    00FB002000066000066000000\
+    00FB012000066000069000000\
+    00FB02200006600006C000000\
+    00FB033000066000066000069\
+    00FB04300006600006600006C\
+    00FB052000073000074000000\
+    00FB062000073000074000000\
+    00FB132000574000576000000\
+    00FB142000574000565000000\
+    00FB15200057400056B000000\
+    00FB16200057E000576000000\
+    00FB17200057400056D000000\
+    00FF21100FF41000000000000\
+    00FF22100FF42000000000000\
+    00FF23100FF43000000000000\
+    00FF24100FF44000000000000\
+    00FF25100FF45000000000000\
+    00FF26100FF46000000000000\
+    00FF27100FF47000000000000\
+    00FF28100FF48000000000000\
+    00FF29100FF49000000000000\
+    00FF2A100FF4A000000000000\
+    00FF2B100FF4B000000000000\
+    00FF2C100FF4C000000000000\
+    00FF2D100FF4D000000000000\
+    00FF2E100FF4E000000000000\
+    00FF2F100FF4F000000000000\
+    00FF30100FF50000000000000\
+    00FF31100FF51000000000000\
+    00FF32100FF52000000000000\
+    00FF33100FF53000000000000\
+    00FF34100FF54000000000000\
+    00FF35100FF55000000000000\
+    00FF36100FF56000000000000\
+    00FF37100FF57000000000000\
+    00FF38100FF58000000000000\
+    00FF39100FF59000000000000\
+    00FF3A100FF5A000000000000\
+    0104001010428000000000000\
+    0104011010429000000000000\
+    010402101042A000000000000\
+    010403101042B000000000000\
+    010404101042C000000000000\
+    010405101042D000000000000\
+    010406101042E000000000000\
+    010407101042F000000000000\
+    0104081010430000000000000\
+    0104091010431000000000000\
+    01040A1010432000000000000\
+    01040B1010433000000000000\
+    01040C1010434000000000000\
+    01040D1010435000000000000\
+    01040E1010436000000000000\
+    01040F1010437000000000000\
+    0104101010438000000000000\
+    0104111010439000000000000\
+    010412101043A000000000000\
+    010413101043B000000000000\
+    010414101043C000000000000\
+    010415101043D000000000000\
+    010416101043E000000000000\
+    010417101043F000000000000\
+    0104181010440000000000000\
+    0104191010441000000000000\
+    01041A1010442000000000000\
+    01041B1010443000000000000\
+    01041C1010444000000000000\
+    01041D1010445000000000000\
+    01041E1010446000000000000\
+    01041F1010447000000000000\
+    0104201010448000000000000\
+    0104211010449000000000000\
+    010422101044A000000000000\
+    010423101044B000000000000\
+    010424101044C000000000000\
+    010425101044D000000000000\
+    010426101044E000000000000\
+    010427101044F000000000000\
+    0104B010104D8000000000000\
+    0104B110104D9000000000000\
+    0104B210104DA000000000000\
+    0104B310104DB000000000000\
+    0104B410104DC000000000000\
+    0104B510104DD000000000000\
+    0104B610104DE000000000000\
+    0104B710104DF000000000000\
+    0104B810104E0000000000000\
+    0104B910104E1000000000000\
+    0104BA10104E2000000000000\
+    0104BB10104E3000000000000\
+    0104BC10104E4000000000000\
+    0104BD10104E5000000000000\
+    0104BE10104E6000000000000\
+    0104BF10104E7000000000000\
+    0104C010104E8000000000000\
+    0104C110104E9000000000000\
+    0104C210104EA000000000000\
+    0104C310104EB000000000000\
+    0104C410104EC000000000000\
+    0104C510104ED000000000000\
+    0104C610104EE000000000000\
+    0104C710104EF000000000000\
+    0104C810104F0000000000000\
+    0104C910104F1000000000000\
+    0104CA10104F2000000000000\
+    0104CB10104F3000000000000\
+    0104CC10104F4000000000000\
+    0104CD10104F5000000000000\
+    0104CE10104F6000000000000\
+    0104CF10104F7000000000000\
+    0104D010104F8000000000000\
+    0104D110104F9000000000000\
+    0104D210104FA000000000000\
+    0104D310104FB000000000000\
+    0105701010597000000000000\
+    0105711010598000000000000\
+    0105721010599000000000000\
+    010573101059A000000000000\
+    010574101059B000000000000\
+    010575101059C000000000000\
+    010576101059D000000000000\
+    010577101059E000000000000\
+    010578101059F000000000000\
+    01057910105A0000000000000\
+    01057A10105A1000000000000\
+    01057C10105A3000000000000\
+    01057D10105A4000000000000\
+    01057E10105A5000000000000\
+    01057F10105A6000000000000\
+    01058010105A7000000000000\
+    01058110105A8000000000000\
+    01058210105A9000000000000\
+    01058310105AA000000000000\
+    01058410105AB000000000000\
+    01058510105AC000000000000\
+    01058610105AD000000000000\
+    01058710105AE000000000000\
+    01058810105AF000000000000\
+    01058910105B0000000000000\
+    01058A10105B1000000000000\
+    01058C10105B3000000000000\
+    01058D10105B4000000000000\
+    01058E10105B5000000000000\
+    01058F10105B6000000000000\
+    01059010105B7000000000000\
+    01059110105B8000000000000\
+    01059210105B9000000000000\
+    01059410105BB000000000000\
+    01059510105BC000000000000\
+    010C801010CC0000000000000\
+    010C811010CC1000000000000\
+    010C821010CC2000000000000\
+    010C831010CC3000000000000\
+    010C841010CC4000000000000\
+    010C851010CC5000000000000\
+    010C861010CC6000000000000\
+    010C871010CC7000000000000\
+    010C881010CC8000000000000\
+    010C891010CC9000000000000\
+    010C8A1010CCA000000000000\
+    010C8B1010CCB000000000000\
+    010C8C1010CCC000000000000\
+    010C8D1010CCD000000000000\
+    010C8E1010CCE000000000000\
+    010C8F1010CCF000000000000\
+    010C901010CD0000000000000\
+    010C911010CD1000000000000\
+    010C921010CD2000000000000\
+    010C931010CD3000000000000\
+    010C941010CD4000000000000\
+    010C951010CD5000000000000\
+    010C961010CD6000000000000\
+    010C971010CD7000000000000\
+    010C981010CD8000000000000\
+    010C991010CD9000000000000\
+    010C9A1010CDA000000000000\
+    010C9B1010CDB000000000000\
+    010C9C1010CDC000000000000\
+    010C9D1010CDD000000000000\
+    010C9E1010CDE000000000000\
+    010C9F1010CDF000000000000\
+    010CA01010CE0000000000000\
+    010CA11010CE1000000000000\
+    010CA21010CE2000000000000\
+    010CA31010CE3000000000000\
+    010CA41010CE4000000000000\
+    010CA51010CE5000000000000\
+    010CA61010CE6000000000000\
+    010CA71010CE7000000000000\
+    010CA81010CE8000000000000\
+    010CA91010CE9000000000000\
+    010CAA1010CEA000000000000\
+    010CAB1010CEB000000000000\
+    010CAC1010CEC000000000000\
+    010CAD1010CED000000000000\
+    010CAE1010CEE000000000000\
+    010CAF1010CEF000000000000\
+    010CB01010CF0000000000000\
+    010CB11010CF1000000000000\
+    010CB21010CF2000000000000\
+    010D501010D70000000000000\
+    010D511010D71000000000000\
+    010D521010D72000000000000\
+    010D531010D73000000000000\
+    010D541010D74000000000000\
+    010D551010D75000000000000\
+    010D561010D76000000000000\
+    010D571010D77000000000000\
+    010D581010D78000000000000\
+    010D591010D79000000000000\
+    010D5A1010D7A000000000000\
+    010D5B1010D7B000000000000\
+    010D5C1010D7C000000000000\
+    010D5D1010D7D000000000000\
+    010D5E1010D7E000000000000\
+    010D5F1010D7F000000000000\
+    010D601010D80000000000000\
+    010D611010D81000000000000\
+    010D621010D82000000000000\
+    010D631010D83000000000000\
+    010D641010D84000000000000\
+    010D651010D85000000000000\
+    0118A010118C0000000000000\
+    0118A110118C1000000000000\
+    0118A210118C2000000000000\
+    0118A310118C3000000000000\
+    0118A410118C4000000000000\
+    0118A510118C5000000000000\
+    0118A610118C6000000000000\
+    0118A710118C7000000000000\
+    0118A810118C8000000000000\
+    0118A910118C9000000000000\
+    0118AA10118CA000000000000\
+    0118AB10118CB000000000000\
+    0118AC10118CC000000000000\
+    0118AD10118CD000000000000\
+    0118AE10118CE000000000000\
+    0118AF10118CF000000000000\
+    0118B010118D0000000000000\
+    0118B110118D1000000000000\
+    0118B210118D2000000000000\
+    0118B310118D3000000000000\
+    0118B410118D4000000000000\
+    0118B510118D5000000000000\
+    0118B610118D6000000000000\
+    0118B710118D7000000000000\
+    0118B810118D8000000000000\
+    0118B910118D9000000000000\
+    0118BA10118DA000000000000\
+    0118BB10118DB000000000000\
+    0118BC10118DC000000000000\
+    0118BD10118DD000000000000\
+    0118BE10118DE000000000000\
+    0118BF10118DF000000000000\
+    016E401016E60000000000000\
+    016E411016E61000000000000\
+    016E421016E62000000000000\
+    016E431016E63000000000000\
+    016E441016E64000000000000\
+    016E451016E65000000000000\
+    016E461016E66000000000000\
+    016E471016E67000000000000\
+    016E481016E68000000000000\
+    016E491016E69000000000000\
+    016E4A1016E6A000000000000\
+    016E4B1016E6B000000000000\
+    016E4C1016E6C000000000000\
+    016E4D1016E6D000000000000\
+    016E4E1016E6E000000000000\
+    016E4F1016E6F000000000000\
+    016E501016E70000000000000\
+    016E511016E71000000000000\
+    016E521016E72000000000000\
+    016E531016E73000000000000\
+    016E541016E74000000000000\
+    016E551016E75000000000000\
+    016E561016E76000000000000\
+    016E571016E77000000000000\
+    016E581016E78000000000000\
+    016E591016E79000000000000\
+    016E5A1016E7A000000000000\
+    016E5B1016E7B000000000000\
+    016E5C1016E7C000000000000\
+    016E5D1016E7D000000000000\
+    016E5E1016E7E000000000000\
+    016E5F1016E7F000000000000\
+    016EA01016EBB000000000000\
+    016EA11016EBC000000000000\
+    016EA21016EBD000000000000\
+    016EA31016EBE000000000000\
+    016EA41016EBF000000000000\
+    016EA51016EC0000000000000\
+    016EA61016EC1000000000000\
+    016EA71016EC2000000000000\
+    016EA81016EC3000000000000\
+    016EA91016EC4000000000000\
+    016EAA1016EC5000000000000\
+    016EAB1016EC6000000000000\
+    016EAC1016EC7000000000000\
+    016EAD1016EC8000000000000\
+    016EAE1016EC9000000000000\
+    016EAF1016ECA000000000000\
+    016EB01016ECB000000000000\
+    016EB11016ECC000000000000\
+    016EB21016ECD000000000000\
+    016EB31016ECE000000000000\
+    016EB41016ECF000000000000\
+    016EB51016ED0000000000000\
+    016EB61016ED1000000000000\
+    016EB71016ED2000000000000\
+    016EB81016ED3000000000000\
+    01E900101E922000000000000\
+    01E901101E923000000000000\
+    01E902101E924000000000000\
+    01E903101E925000000000000\
+    01E904101E926000000000000\
+    01E905101E927000000000000\
+    01E906101E928000000000000\
+    01E907101E929000000000000\
+    01E908101E92A000000000000\
+    01E909101E92B000000000000\
+    01E90A101E92C000000000000\
+    01E90B101E92D000000000000\
+    01E90C101E92E000000000000\
+    01E90D101E92F000000000000\
+    01E90E101E930000000000000\
+    01E90F101E931000000000000\
+    01E910101E932000000000000\
+    01E911101E933000000000000\
+    01E912101E934000000000000\
+    01E913101E935000000000000\
+    01E914101E936000000000000\
+    01E915101E937000000000000\
+    01E916101E938000000000000\
+    01E917101E939000000000000\
+    01E918101E93A000000000000\
+    01E919101E93B000000000000\
+    01E91A101E93C000000000000\
+    01E91B101E93D000000000000\
+    01E91C101E93E000000000000\
+    01E91D101E93F000000000000\
+    01E91E101E940000000000000\
+    01E91F101E941000000000000\
+    01E920101E942000000000000\
+    01E921101E943000000000000\
+";

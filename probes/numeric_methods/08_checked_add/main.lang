@@ -1,0 +1,17 @@
+//@ expect: run-pass
+//@ stdout: contains "checked_add present: 255"
+//@ stdout: contains "checked_add overflow: empty"
+main() {
+    value as u8 = 250;
+    present_sum as ~u8 = value.add(5);
+    present_sum.then { |sum|
+        print("checked_add present: {sum}");
+    };
+
+    overflow as ~u8 = value.add(6);
+    overflow.then { |sum|
+        print("unexpected: {sum}");
+    }.or_else {
+        print("checked_add overflow: empty");
+    };
+}

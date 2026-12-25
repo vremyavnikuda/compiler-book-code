@@ -1,0 +1,18 @@
+//@ expect: run-pass
+//@ stdin: "AЖ"
+//@ stdout: contains "to end: 3 65 208 150"
+main() {
+    result as ~List<u8> = std::io::bytes_to_end(bytes(3));
+    result.then { |data|
+        first as ~u8 = data.at(0);
+        second as ~u8 = data.at(1);
+        third as ~u8 = data.at(2);
+        first.then { |a|
+            second.then { |b|
+                third.then { |c|
+                    print("to end: {data.len()} {a} {b} {c}");
+                };
+            };
+        };
+    };
+}

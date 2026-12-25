@@ -1,0 +1,17 @@
+//@ expect: check-fail
+//@ stderr: contains "contract `pure`"
+//@ stderr: contains "|"
+noisy(x as int) as int { print("side effect"); return x; }
+quiet(x as int) as int (pure, stateless, idempotent, parallel) { return x; }
+
+untyped(f as (int) as int, x as int) as int (pure, stateless, idempotent, parallel) {
+    return f(x);
+}
+
+typed(f as (int) as int (pure, stateless, idempotent, parallel), x as int) as int (pure, stateless, idempotent, parallel) {
+    return f(x);
+}
+
+main() {
+    print("{typed(quiet, 1)} {untyped(noisy, 2)}");
+}

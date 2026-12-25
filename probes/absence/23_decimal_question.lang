@@ -1,0 +1,14 @@
+//@ expect: run-pass
+//@ stdout: contains "2.75 5.00 -2.50"
+//@ stdout: contains "-1.00"
+main() {
+    d as decimal = 2.50d;
+    z as decimal = 0d;
+    a as decimal = d.add(0.25d).or(-1d);
+    m as decimal = d.mul(2d).or(-1d);
+    n as decimal = d.neg().or(-1d);
+    print("{a} {m} {n}");
+    print(d.div(z).or(-1d));
+    big as decimal = 99999999999999999999999999999999999999d;
+    print(big.mul(10d).or(-1d));
+}

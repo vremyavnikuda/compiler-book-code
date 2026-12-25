@@ -1,0 +1,11 @@
+//@ expect: run-fail
+//@ exit-code: 101
+//@ stdout: contains "до аварии"
+//@ stderr: contains "runtime trap[R1002]: DivisionByZero"
+//@ stderr: not-contains "I1004"
+main() {
+    xs as List<int> = [1, 2, 3];
+    zero as int = 0;
+    print("до аварии");
+    print("{xs.len() / zero}");
+}

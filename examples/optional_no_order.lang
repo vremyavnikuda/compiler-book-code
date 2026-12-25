@@ -1,0 +1,10 @@
+//@ отвергается: `<` does not order `~i64`
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    a as ~int = 1;
+    b as ~int = half(14);
+    print("{a < b}");
+}

@@ -1,0 +1,106 @@
+public slice_u8(
+    source as Ref<List<u8>>, from as int, to as int,
+) as ~List<u8> (
+    alloc,
+    requires(0 <= from && from <= to && to <= source.len())
+) {
+    out as mut List<u8> = [];
+    for at in from..to {
+        out.push(source.at(at).or(0));
+    }
+    return out;
+}
+
+public concat_u8(
+    left as Ref<List<u8>>, right as Ref<List<u8>>,
+) as List<u8> (alloc) {
+    out as mut List<u8> = [];
+    for at in 0..left.len() {
+        out.push(left.at(at).or(0));
+    }
+    for at in 0..right.len() {
+        out.push(right.at(at).or(0));
+    }
+    return out;
+}
+
+public reverse_u8(
+    source as Ref<List<u8>>,
+) as List<u8> (alloc, panic) {
+    out as mut List<u8> = [];
+    size as int = source.len();
+    for at in 0..size {
+        out.push(source.at(size - 1 - at).or(0));
+    }
+    return out;
+}
+
+public map<T, U, (E)>(
+    source as List<T>, f as (T) as U (E),
+) as List<U> (alloc, E) {
+    out as mut List<U> = [];
+    for item in source {
+        out.push(f(item));
+    }
+    return out;
+}
+
+public fold<T, R, (E)>(
+    source as List<T>, init as R, step as (R, T) as R (E),
+) as R (E) {
+    acc as mut R = init;
+    for item in source {
+        acc = step(acc, item);
+    }
+    return acc;
+}
+
+public filter_map<T, U, (E)>(
+    source as List<T>, f as (T) as ~U (E),
+) as List<U> (alloc, E) {
+    out as mut List<U> = [];
+    for item in source {
+        match f(item) {
+            kept as U => {
+                out.push(kept);
+            },
+            ~ => {
+            }
+        };
+    }
+    return out;
+}
+
+public filter<T, (E)>(
+    source as List<T>, keep as (T) as ~T (E),
+) as List<T> (alloc, E) {
+    return filter_map(source, keep);
+}
+
+public compare_u8(
+    left as Ref<List<u8>>, right as Ref<List<u8>>,
+) as int (pure) {
+    n as int = left.len();
+    m as int = right.len();
+    limit as int = match n < m {
+        true => n,
+        false => m,
+    };
+    for at in 0..limit {
+        a as u8 = left.at(at).or(0);
+        b as u8 = right.at(at).or(0);
+        if a < b {
+            return -1;
+        }
+        if a > b {
+            return 1;
+        }
+    }
+    if n < m {
+        return -1;
+    }
+    if n > m {
+        return 1;
+    }
+    return 0;
+}

@@ -1,0 +1,15 @@
+//@ expect: run-pass
+main() {
+    x as int = 10;
+    print("outer x = {x}");
+
+    if x == 10 {
+        shadow x as int = 20;
+        print("inner x = {x}");
+    }
+
+    print("back x = {x}");
+
+    y as int = 1;
+    print("y = {y}");
+}

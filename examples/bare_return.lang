@@ -1,0 +1,11 @@
+//@ отвергается: the function must return `~i64`
+half(n as int) as ~int {
+    if n % 2 != 0 {
+        return;
+    }
+    return n / 2;
+}
+
+main() {
+    print("{half(4).or(0)}");
+}

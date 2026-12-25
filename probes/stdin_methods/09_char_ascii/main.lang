@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdin: "A"
+//@ stdout: contains "char: A"
+main() {
+    result as ~(~char) = std::io::char();
+    result.then { |value|
+        value.then { |character|
+            print("char: {character}");
+        };
+    }.or_else {
+        print("unexpected eof");
+    };
+}

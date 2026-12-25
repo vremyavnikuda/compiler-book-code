@@ -1,0 +1,45 @@
+//@ expect: run-pass
+//@ stdout: contains "12 1 5"
+entity Box {
+    n as mut int = 0;
+    bump() mut {
+        state.n = state.n + 1;
+    }
+}
+
+shadow_ok(out as MutRef<Box>) as int (pure) {
+    base as int = out.n;
+    shadow out as mut int = base + 10;
+    out = out + 2;
+    return out;
+}
+
+owned_method_ok(b as mut Box) as int (pure) {
+    b.bump();
+    return b.n;
+}
+
+struct CellVal {
+    n as mut int;
+}
+
+bump_cell(c as MutRef<CellVal>) {
+    c.n = c.n + 1;
+}
+
+local_mutref_ok() as int (pure) {
+    c as mut CellVal = CellVal { n = 4 };
+    rc as MutRef<CellVal> = c.mut_ref();
+    bump_cell(rc);
+    return c.n;
+}
+
+main() {
+    b1 as mut Box = Box { n = 0 };
+    rb1 as MutRef<Box> = b1.mut_ref();
+    a as int = shadow_ok(rb1);
+    b2 as Box = Box { n = 0 };
+    c as int = owned_method_ok(b2);
+    d as int = local_mutref_ok();
+    print("{a} {c} {d}");
+}

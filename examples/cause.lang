@@ -1,0 +1,22 @@
+//@ печатает: почему: R1012 Rejected: не прошло: v > 10 — examples/cause.lang:10
+//@ печатает: почему: R1020 ContractUnmet: requires(n % 2 == 0) у half — examples/cause.lang:17
+//@ печатает: 0 0
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    found as int = 7;
+    big as ~int = found.when { |v| v > 10 };
+    a as int = big.or_else {
+        print("почему: {~}");
+        0
+    };
+
+    odd as int = 7;
+    b as int = half(odd).or_else {
+        print("почему: {~}");
+        0
+    };
+    print("{a} {b}");
+}

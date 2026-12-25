@@ -1,0 +1,17 @@
+//@ expect: run-pass
+//@ stdout: contains "checked_sub present: -128"
+//@ stdout: contains "checked_sub overflow: empty"
+main() {
+    value as i8 = -120;
+    present_diff as ~i8 = value.sub(8);
+    present_diff.then { |diff|
+        print("checked_sub present: {diff}");
+    };
+
+    overflow as ~i8 = value.sub(9);
+    overflow.then { |diff|
+        print("unexpected: {diff}");
+    }.or_else {
+        print("checked_sub overflow: empty");
+    };
+}

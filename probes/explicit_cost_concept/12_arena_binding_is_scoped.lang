@@ -1,0 +1,7 @@
+//@ expect: check-fail
+main() {
+    result as int = arena(bytes(16), "temp") { |temp|
+        1
+    };
+    print("{result} {temp}");
+}

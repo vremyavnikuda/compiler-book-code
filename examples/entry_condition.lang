@@ -1,0 +1,17 @@
+//@ печатает: 4
+//@ печатает: 3
+//@ печатает: -1
+//@ печатает: R1020 ContractUnmet: requires(n % 2 == 0) у half — examples/entry_condition.lang:16
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    print("{half(8).or(-1)}");
+    sizes as List<int> = [6, 7];
+    for n in sizes {
+        print("{half(n).or(-1)}");
+    }
+    count as int = 3;
+    half(count).or_else { print("{~}"); 0 }~;
+}

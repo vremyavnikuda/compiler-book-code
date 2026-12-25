@@ -1,0 +1,6 @@
+//@ отвергается: operands of different types: `~i64` and `i64`
+main() {
+    maybe as ~int = 1;
+    maybe.then { |v| print("{v + 1}"); };
+    print("{maybe + 1}");
+}

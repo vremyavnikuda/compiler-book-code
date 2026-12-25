@@ -1,0 +1,20 @@
+public struct Entry {
+    public sum as mut int;
+    public count as mut int;
+}
+
+public open() as Entry {
+    return Entry { sum = 0, count = 0 };
+}
+
+public add(e as Entry, n as int) as Entry {
+    return Entry { sum = e.sum + taxed(n), count = e.count + 1 };
+}
+
+public total(e as Entry) as string {
+    return "{e.count} записей на {e.sum}";
+}
+
+private taxed(n as int) as int {
+    return n - n / 100;
+}

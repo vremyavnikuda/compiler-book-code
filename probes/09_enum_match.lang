@@ -1,0 +1,25 @@
+//@ expect: run-pass
+enum TrafficLight {
+    Red,
+    Yellow,
+    Green,
+}
+
+describe(light as TrafficLight) as string (pure) {
+    return match light {
+        TrafficLight::Red => "стой",
+        TrafficLight::Yellow => "жди",
+        TrafficLight::Green => "иди",
+    };
+}
+
+main() {
+    current as TrafficLight = TrafficLight::Green;
+    print(describe(current));
+
+    next as int = match current {
+        TrafficLight::Red => 1,
+        _ => 0,
+    };
+    print("next code = {next}");
+}

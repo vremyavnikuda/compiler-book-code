@@ -1,0 +1,45 @@
+//@ expect: run-pass
+//@ stdout: contains "value 101"
+//@ stdout: contains "value 201"
+//@ stdout: contains "len 2"
+use std::pool;
+
+struct Node {
+    value as mut int;
+    next as mut ~pool::Handle<Node>;
+}
+
+bump(n as MutRef<Node>) {
+    n.value = n.value + 1;
+}
+
+main() {
+    p as mut pool::Pool<Node> = pool::Pool();
+    a as pool::Handle<Node> = p.insert(
+        Node { value = 100, next~ },
+    ).or_stop("a");
+    b as pool::Handle<Node> = p.insert(
+        Node { value = 200, next = a.duplicate() },
+    ).or_stop("b");
+    b2 as pool::Handle<Node> = b.duplicate();
+    p.with_mut(a.duplicate(), capture(b2) (n as MutRef<Node>) {
+        n.next = b2.duplicate();
+    }).or_stop("link");
+    p.with_mut(a.duplicate(), bump).or_stop("bump a");
+    p.with_mut(b.duplicate(), bump).or_stop("bump b");
+    view as Ref<pool::Pool<Node>> = p.ref();
+    h as mut pool::Handle<Node> = a.duplicate();
+    for _step in 0..4 {
+        nxt as pool::Handle<Node> = pool::inspect(
+            view, h.duplicate(),
+            (n as Ref<Node>) as pool::Handle<Node> {
+                print("value {n.value}");
+                link as Ref<~pool::Handle<Node>> = n.next.ref();
+                return link.then { |q| q.duplicate() }
+                    .or_stop("next");
+            },
+        ).or_stop("look");
+        h = nxt;
+    }
+    print("len {p.len()}");
+}

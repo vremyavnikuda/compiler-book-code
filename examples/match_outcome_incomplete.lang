@@ -1,0 +1,10 @@
+//@ отвергается: the match is incomplete: not covered Refused
+enum DbError { Timeout, Refused }
+
+main() {
+    e as DbError = DbError::Timeout;
+    x as int = match e {
+        DbError::Timeout => 0,
+    };
+    print("{x}");
+}

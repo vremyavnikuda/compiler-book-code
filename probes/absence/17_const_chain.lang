@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "`.then` is not computed before run"
+const A as ~int = 5;
+const B as ~int = A.then { |v| v + 1 };
+
+main() {
+    print("{B.or(-1)}");
+}

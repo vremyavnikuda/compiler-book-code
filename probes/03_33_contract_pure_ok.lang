@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "5"
+use std::math;
+
+add(a as int, b as int) as int (pure, no_alloc) {
+    return math::wrapping_add_i64(a, b);
+}
+
+main() {
+    x as int = add(2, 3);
+    print("{x}");
+}

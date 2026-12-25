@@ -1,0 +1,22 @@
+//@ expect: run-pass
+struct Point {
+    x as float;
+    y as float;
+}
+
+struct Money {
+    amount as decimal;
+
+    doubled() as decimal {
+        return state.amount * 2.0d;
+    }
+}
+
+main() {
+    p as Point = Point { x = 1.5, y = -2.0 };
+    q as Point = p.copy();
+    print("p = ({p.x}, {p.y}), q = ({q.x}, {q.y})");
+
+    m as Money = Money { amount = 100.00d };
+    print("doubled = {m.doubled()}");
+}

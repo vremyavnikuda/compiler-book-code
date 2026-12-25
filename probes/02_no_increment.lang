@@ -1,0 +1,6 @@
+//@ expect: check-fail
+main() {
+    i as mut int = 0;
+    i++;
+    print("{i}");
+}

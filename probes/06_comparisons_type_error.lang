@@ -1,0 +1,8 @@
+//@ expect: check-fail
+main() {
+    a as i32 = 10;
+    b as i64 = 20;
+    if a < b {
+        print("should not compile");
+    }
+}

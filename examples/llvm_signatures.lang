@@ -1,0 +1,12 @@
+//@ печатает: 20 true
+narrow(n as i32) as i32 {
+    return n + n;
+}
+
+fits(n as i64) as bool {
+    return n > 0;
+}
+
+main() {
+    print("{narrow(10)} {fits(1)}");
+}

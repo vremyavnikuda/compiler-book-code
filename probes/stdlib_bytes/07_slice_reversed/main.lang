@@ -1,0 +1,14 @@
+//@ expect: run-pass
+//@ stdout: contains "reversed: empty"
+use std::list;
+
+main() {
+    data as List<u8> = [10, 20];
+    v as Ref<List<u8>> = data.ref();
+    part as ~List<u8> = list::slice_u8(v, 2, 1);
+    part.then { |bytes|
+        print("unexpected: {bytes.len()}");
+    }.or_else {
+        print("reversed: empty");
+    };
+}

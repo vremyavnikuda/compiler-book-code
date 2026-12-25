@@ -1,0 +1,13 @@
+//@ отвергается: `try` was removed
+enum E { A }
+
+choose(n as int) as int {
+    if n == 0 {
+        return 1;
+    }
+    return 2;
+}
+
+main() {
+    try { choose(0) }.or_value(0)~;
+}

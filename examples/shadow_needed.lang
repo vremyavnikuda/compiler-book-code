@@ -1,0 +1,5 @@
+//@ отвергается: name `a` is already taken in this scope
+main() {
+    a as int = 1;
+    a as int = 2;
+}

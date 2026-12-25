@@ -1,0 +1,31 @@
+//@ expect: run-pass
+//@ stdout: contains "имя: alice"
+//@ stdout: contains "контейнер пуст"
+entity User {
+    name as string;
+
+    make(name as string) as State {
+        State { name = name }
+    }
+}
+
+has<T>(x as ~T) as bool {
+    return x.then { |_v| true }.or(false);
+}
+
+find_user(id as int) as ~User (requires(id == 1)) {
+    return User("alice");
+}
+
+main() {
+    user as mut ~User = find_user(1);
+
+    user.then { |found|
+        user~;
+        print("имя: {found.name}");
+    };
+
+    if !has(user) {
+        print("контейнер пуст");
+    }
+}

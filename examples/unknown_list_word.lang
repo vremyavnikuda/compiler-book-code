@@ -1,0 +1,6 @@
+//@ отвергается: the word `fast` is not allowed in the list
+f() (fast) {
+}
+
+main() {
+}

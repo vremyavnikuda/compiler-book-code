@@ -1,0 +1,4 @@
+public count(given as List<int>) as int {
+    mine as List<int> = [0, 0, 0];
+    return given.len() + mine.len() - 3;
+}

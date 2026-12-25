@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "expected field name, found string"
+
+test control_no_escape_5 { stdin { "hello"; } line as ~string = input(64); line.then { |v| assert v.char_len() == 5; }; }
+
+test plain_escape_len_3 { s as string = "hi\n"; assert s.char_len() == 3; }
+
+test len_is_0 { stdin { "hello\n"; } line as ~string = input(64); line.then { |v| assert v.char_len() == 0; }; }
+test len_is_4 { stdin { "hello\n"; } line as ~string = input(64); line.then { |v| assert v.char_len() == 4; }; }
+test len_is_5 { stdin { "hello\n"; } line as ~string = input(64); line.then { |v| assert v.char_len() == 5; }; }
+test len_is_6 { stdin { "hello\n"; } line as ~string = input(64); line.then { |v| assert v.char_len() == 6; }; }
+test len_is_7 { stdin { "hello\n"; } line as ~string = input(64); line.then { |v| assert v.char_len() == 7; }; }

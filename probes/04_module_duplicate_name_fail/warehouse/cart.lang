@@ -1,0 +1,3 @@
+public load() as int {
+    return 2;
+}

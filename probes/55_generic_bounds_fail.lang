@@ -1,0 +1,18 @@
+//@ expect: check-fail
+//@ stderr: contains "E4019"
+//@ stderr: contains "<T: ordered>"
+struct Point {
+    x as int;
+}
+
+min<T: ordered>(a as T, b as T) as T (pure) {
+    if a < b {
+        return a;
+    }
+    return b;
+}
+
+main() {
+    p as Point = Point { x = 1 };
+    print("{min(p, p).x}");
+}

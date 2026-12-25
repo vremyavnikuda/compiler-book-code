@@ -1,0 +1,32 @@
+//@ expect: run-pass
+cell TaskStore {
+    tasks as mut Map<uint, string> = Map();
+
+    add(id as uint, title as string) mut {
+        state.tasks.put(id, title);
+    }
+
+    lookup(id as uint) as ~string {
+        v as Ref<Map<uint, string>> = state.tasks.ref();
+        return v.get(id).then { |s| s.copy() };
+    }
+
+    count() as int {
+        return state.tasks.len();
+    }
+}
+
+main() {
+    store as Cell<TaskStore> = create TaskStore();
+
+    store.post().add(1, "buy milk");
+    store.post().add(2, "walk");
+
+    total as int = store.ask().count();
+    print("tasks: {total}");
+
+    title as ~string = store.ask().lookup(2);
+    title.then { |t|
+        print("task 2: {t}");
+    };
+}

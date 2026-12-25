@@ -1,0 +1,39 @@
+//@ expect: run-pass
+//@ stdout: contains "18"
+struct Box {
+    n as mut int;
+}
+
+swap_ok(a as MutRef<Box>, b as MutRef<Box>, flag as bool) {
+    if flag {
+        a.n = 9;
+    } else {
+        swap_ok(b, a, true);
+    }
+}
+
+even(a as MutRef<Box>, depth as int) {
+    if depth <= 0 {
+        a.n = 9;
+    } else {
+        odd(a, depth - 1);
+    }
+}
+
+odd(a as MutRef<Box>, depth as int) {
+    even(a, depth - 1);
+}
+
+main_ok() as int (pure) {
+    p as mut Box = Box { n = 0 };
+    q as mut Box = Box { n = 0 };
+    pv as MutRef<Box> = p.mut_ref();
+    qv as MutRef<Box> = q.mut_ref();
+    swap_ok(pv, qv, false);
+    even(pv, 4);
+    return p.n + q.n;
+}
+
+main() {
+    print("{main_ok()}");
+}

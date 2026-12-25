@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "R1005 KeyNotFound: p.get(\"соль\") — "
+//@ stdout: contains "10_cause_through_a_view.lang:10"
+main() {
+    prices as mut Map<string, int> = Map();
+    prices.put("чай", 3);
+    p as Ref<Map<string, int>> = prices.ref();
+    a as int = p.get("соль").or_else {
+        print("{~}");
+        0
+    };
+    print("{a}");
+}

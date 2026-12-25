@@ -1,0 +1,10 @@
+use shop::prices;
+
+public total(price as int, count as int) as int {
+    return price * count;
+}
+
+public to_pay(price as int, count as int) as int {
+    sum as int = total(price, count);
+    return sum - prices::discount(sum);
+}

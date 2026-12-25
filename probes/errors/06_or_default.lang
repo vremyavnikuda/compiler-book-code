@@ -1,0 +1,14 @@
+//@ expect: run-pass
+//@ stdout: contains "good=7 bad=42"
+enum DbError { Timeout }
+
+connect(good as bool) as ~int {
+    good.when { |g| g }.or_return()~;
+    return 7;
+}
+
+main() {
+    good as int = connect(true).or(42);
+    bad as int = connect(false).or(42);
+    print("good={good} bad={bad}");
+}

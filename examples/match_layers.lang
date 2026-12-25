@@ -1,0 +1,18 @@
+//@ печатает: есть 7
+//@ печатает: нет: R1020 ContractUnmet: requires(n % 2 == 0) у half — examples/match_layers.lang:17
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+shown(x as ~int) as string {
+    return match x {
+        n as int => "есть {n}",
+        ~ => "нет: {~}",
+    };
+}
+
+main() {
+    print(shown(half(14)));
+    odd as int = 7;
+    print(shown(half(odd)));
+}

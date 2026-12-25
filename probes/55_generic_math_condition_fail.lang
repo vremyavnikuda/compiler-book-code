@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E6018"
+use std::math;
+
+main() {
+    n as ~int = math::clamp(0, 10, -10);
+    print("{n.or(1)}");
+}

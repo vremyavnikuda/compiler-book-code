@@ -1,0 +1,4 @@
+//@ отвергается: `fail` was removed
+main() {
+    fail "no";
+}

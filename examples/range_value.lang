@@ -1,0 +1,11 @@
+//@ печатает: 1..8
+//@ печатает: сумма 28
+main() {
+    week as Range<int> = 1..8;
+    print("{week}");
+    sum as mut int = 0;
+    for d in week {
+        sum = sum + d;
+    }
+    print("сумма {sum}");
+}

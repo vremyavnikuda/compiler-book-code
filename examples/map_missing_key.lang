@@ -1,0 +1,17 @@
+//@ печатает: по умолчанию 0
+//@ печатает: ключ на месте
+//@ авария: KeyNotFound
+main() {
+    cfg as mut Map<string, int> = Map();
+    cfg.put("port", 8080);
+
+    none as int = cfg.get("host").or(0);
+    print("по умолчанию {none}");
+
+    if "port" within cfg {
+        print("ключ на месте");
+    }
+
+    gone as int = cfg["host"];
+    print("{gone}");
+}

@@ -1,0 +1,12 @@
+//@ expect: test-pass
+//@ stdout: contains "kept: ok"
+scenario kept {
+    n as mut int = 1;
+    invariant n == 1;
+    if n == 1 {
+        shadow n as int = 99;
+        assert n == 99;
+    }
+    shadow n as int = 2;
+    assert n == 2;
+}

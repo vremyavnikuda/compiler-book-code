@@ -1,0 +1,21 @@
+//@ expect: run-pass
+//@ stdout: contains "value"
+//@ stdout: contains "port = 8080"
+//@ stdout: contains "timeout: none"
+main() {
+    opt as ~string = "value";
+    opt.then { |v|
+        print("{v}");
+    };
+
+    config as mut Map<string, int> = Map();
+    config.put("port", 8080);
+    config.get("port").then { |port|
+        print("port = {port}");
+    };
+    config.get("timeout").then { |timeout|
+        print("timeout = {timeout}");
+    }.or_else {
+        print("timeout: none");
+    };
+}

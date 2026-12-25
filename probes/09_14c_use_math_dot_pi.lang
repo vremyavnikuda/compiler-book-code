@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "math/pi.lang was not found"
+use math::pi;
+
+main() {
+    print("pi = {pi}");
+}

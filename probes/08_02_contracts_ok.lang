@@ -1,0 +1,26 @@
+//@ expect: run-pass
+//@ stdout: contains "4 6 8"
+strict(x as int) as int
+    (pure, no_alloc, stateless, idempotent,
+     thread_safe, parallel, reentrant)
+{
+    return x + 1;
+}
+
+loud(v as int) as int (stateless) {
+    print("stateless log");
+    return v * 2;
+}
+
+safe(v as int) as int (thread_safe, reentrant) {
+    print("thread_safe log");
+    return v * 2;
+}
+
+chained(v as int) as int (stateless, idempotent, parallel, reentrant) {
+    return strict(v);
+}
+
+main() {
+    print("{loud(2)} {safe(3)} {chained(7)}");
+}

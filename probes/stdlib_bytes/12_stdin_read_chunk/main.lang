@@ -1,0 +1,15 @@
+//@ expect: run-pass
+//@ stdin: "ABC"
+//@ stdout: contains "chunk: 2 65 66"
+main() {
+    result as ~List<u8> = std::io::chunk(bytes(2));
+    result.then { |data|
+        first as ~u8 = data.at(0);
+        second as ~u8 = data.at(1);
+        first.then { |a|
+            second.then { |b|
+                print("chunk: {data.len()} {a} {b}");
+            };
+        };
+    };
+}

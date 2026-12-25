@@ -1,0 +1,13 @@
+//@ expect: check-fail
+//@ stderr: contains "value was moved; name still needed"
+entity N {
+    children as mut List<N>;
+    n as mut int;
+}
+
+main() {
+    a as mut N = N { children = [], n = 0 };
+    a.children.push(a);
+    a.children[0].n = 7;
+    print("{a.n}");
+}

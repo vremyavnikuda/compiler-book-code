@@ -1,0 +1,16 @@
+//@ печатает: запасное
+//@ печатает: 7
+//@ печатает: запасное
+//@ печатает: 0
+fallback() as int {
+    print("запасное");
+    return 0;
+}
+
+main() {
+    found as ~int = 7;
+    print(found.or(fallback()));
+
+    none as ~int = found.when { |v| v > 10 };
+    print(none.or(fallback()));
+}

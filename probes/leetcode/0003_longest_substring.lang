@@ -1,0 +1,28 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 3"
+//@ stdout: contains "пример 2: 1"
+//@ stdout: contains "пример 3: 3"
+longest(s as List<char>) as int {
+    count as mut Map<char, int> = Map();
+    best as mut int = 0;
+    left as mut int = 0;
+    for right in 0..s.len() {
+        c as char = s[right];
+        count[c] = count.get(c).or(0) + 1;
+        while count[c] > 1 {
+            gone as char = s[left];
+            count[gone] = count[gone] - 1;
+            left = left + 1;
+        }
+        if right - left + 1 > best {
+            best = right - left + 1;
+        }
+    }
+    return best;
+}
+
+main() {
+    print("пример 1: {longest(['a', 'b', 'c', 'a', 'b', 'c', 'b', 'b'])}");
+    print("пример 2: {longest(['b', 'b', 'b', 'b', 'b'])}");
+    print("пример 3: {longest(['p', 'w', 'w', 'k', 'e', 'w'])}");
+}

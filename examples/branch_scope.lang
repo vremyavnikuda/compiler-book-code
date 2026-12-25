@@ -1,0 +1,9 @@
+//@ отвергается: name `inside` is not declared
+main() {
+    ready as bool = true;
+    if ready {
+        inside as int = 1;
+        print("{inside}");
+    }
+    print("{inside}");
+}

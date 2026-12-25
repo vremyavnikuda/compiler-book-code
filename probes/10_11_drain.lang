@@ -1,0 +1,20 @@
+//@ expect: run-fail
+//@ stderr: contains "CellStopped"
+cell Worker {
+    count as mut int = 0;
+
+    bump() mut {
+        state.count = state.count + 1;
+    }
+
+    current() as int {
+        return state.count;
+    }
+}
+
+main() {
+    w as Cell<Worker> = create Worker();
+    w.post().bump();
+    w.drain();
+    w.post().bump();
+}

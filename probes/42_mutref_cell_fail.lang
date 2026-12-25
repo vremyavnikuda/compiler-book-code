@@ -1,0 +1,46 @@
+//@ expect: check-fail
+struct Box {
+    n as mut int;
+}
+
+helper(b as MutRef<Box>) {
+    b.n = b.n + 1;
+}
+
+cell Counter {
+    n as mut int = 0;
+    xs as mut List<int> = [];
+    box_f as mut Box = Box { n = 0 };
+
+    inc_pure() mut (pure) {
+        state.n += 1;
+    }
+
+    inc_idem() mut (idempotent) {
+        state.n += 1;
+    }
+
+    inc_par() mut (parallel) {
+        state.n += 1;
+    }
+
+    set_pure() mut (pure) {
+        state.n = 9;
+    }
+
+    push_idem() mut (alloc, idempotent) {
+        state.xs.push(1);
+    }
+
+    via_helper() mut (pure) {
+        r as MutRef<Box> = state.box_f.mut_ref();
+        helper(r);
+    }
+
+    atomic tx_pure() mut (pure) {
+        state.n = 9;
+    }
+}
+
+main() {
+}

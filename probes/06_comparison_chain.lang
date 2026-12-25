@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "in range"
+main() {
+    index as int = 3;
+    count as int = 10;
+    if 0 <= index < count {
+        print("in range");
+    } else {
+        print("out of range");
+    }
+}

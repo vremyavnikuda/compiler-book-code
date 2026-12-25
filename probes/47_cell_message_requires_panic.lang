@@ -1,0 +1,16 @@
+//@ expect: check-fail
+//@ stderr: contains "E6001"
+cell Counter {
+    val() as int {
+        return 1;
+    }
+}
+
+go(c as Addr<Counter>) as int (conc, wait, alloc) {
+    return c.ask().val();
+}
+
+main() {
+    c as Cell<Counter> = create Counter();
+    print(go(&c));
+}

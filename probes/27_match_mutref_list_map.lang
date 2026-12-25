@@ -1,0 +1,148 @@
+//@ expect: run-pass
+//@ stdout: contains "bag=45 7ij 2 1\n"
+//@ stdout: contains "lens=2 2 1\n"
+//@ stdout: contains "obj=8 1\n"
+//@ stdout: contains "ref=27\n"
+use std::pool;
+
+struct Item {
+    v as string;
+}
+
+entity Node {
+    value as mut int;
+}
+
+struct Bag {
+    n as mut int;
+    s as mut string;
+    xs as mut List<int>;
+    ys as mut List<string>;
+    items as mut List<Item>;
+    m as mut Map<string, int>;
+    t as mut Map<string, string>;
+    ol as mut ~List<int>;
+    om as mut ~Map<string, string>;
+    os as mut ~string;
+    node as mut Node;
+    pl as mut pool::Pool<int>;
+}
+
+main() {
+    p0 as pool::Pool<int> = pool::Pool();
+    m0 as mut Map<string, int> = Map();
+    m0.put("q", 4);
+    t0 as mut Map<string, string> = Map();
+    t0.put("{1}k", "{2}v");
+    m1 as mut Map<string, string> = Map();
+    m1.put("a", "b");
+    bag as mut Bag = Bag {
+        n = 7,
+        s = "{3}ab",
+        xs = [1, 2],
+        ys = ["{4}cd"],
+        items = [
+            Item {
+                v = "{5}ef",
+            },
+        ],
+        m = m0,
+        t = t0,
+        ol = [3, 4],
+        om = m1,
+        os = "{6}gh",
+        node = Node {
+            value = 1,
+        },
+        pl = p0,
+    };
+    r as MutRef<Bag> = bag.mut_ref();
+    key as string = "{1}k";
+    u as int = match r {
+        Bag {
+            n,
+            s,
+            xs,
+            ys,
+            items,
+            m,
+            t,
+            ol,
+            om,
+            os,
+            node,
+            pl,
+        } => {
+            s = "{7}ij";
+            xs.push(3);
+            xs[0] = 9;
+            p as int = xs.pop().or(0);
+            ys.push("{8}kl");
+            p2 as ~string = ys.pop();
+            iv as int = items[0].v.len();
+            items.push(
+                Item {
+                    v = "{9}mn",
+                },
+            );
+            m.put("q", 44);
+            m.put("r", 5);
+            t.put("{1}k", "{2}w");
+            olv as int = ol.then { |l|
+                l.len()
+            }.or(0);
+            omv as int = om.then { |mp|
+                mp.len()
+            }.or(0);
+            os = "{10}op";
+            osv as int = os.then { |x|
+                x.len()
+            }.or(0);
+            p2v as int = p2.then { |x|
+                x.len()
+            }.or(0);
+            node.value = 8;
+            pl.insert(9).or_stop("i");
+            view as Ref<string> = t.get(key).or("-");
+            n + s.len() + xs.len() + ys.len() + items.len()
+                + m.len() + t.len() + olv + omv + osv + p2v + iv
+                + node.value + pl.len() + view.len() + p
+        },
+        _ => 0,
+    };
+    print("bag={u} {bag.s} {bag.xs.len()} {bag.ys.len()}");
+    print("lens={bag.items.len()} {bag.m.len()} {bag.t.len()}");
+    print("obj={bag.node.value} {bag.pl.len()}");
+    tv as Ref<Bag> = bag.ref();
+    rv as int = match tv {
+        Bag {
+            s,
+            xs,
+            ys,
+            items,
+            m,
+            t,
+            ol,
+            om,
+            os,
+            node,
+            pl,
+            ..
+        } => {
+            rv_ol as int = ol.then { |x|
+                x.len()
+            }.or(0);
+            rv_om as int = om.then { |x|
+                x.len()
+            }.or(0);
+            rv_os as int = os.then { |x|
+                x.len()
+            }.or(0);
+            xs.len() + ys.len() + items.len() + m.len() + t.len()
+                + s.len() + rv_ol + rv_om + rv_os
+                + node.value + pl.len()
+        },
+        _ => 0,
+    };
+    print("ref={rv}");
+}

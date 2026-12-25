@@ -1,0 +1,7 @@
+[env.LLVM_SYS_211_PREFIX]
+value = "C:/llvm21/llvm-21.1.1-windows-amd64-msvc17-msvcrt"
+force = false
+
+[env.LLVM_SYS_211_STRICT_VERSIONING]
+value = "1"
+force = false

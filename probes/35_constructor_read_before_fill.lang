@@ -1,0 +1,14 @@
+//@ expect: check-fail
+entity Counter {
+    n as int;
+
+    make() as State {
+        print("{state.n}");
+        State { n = 1 }
+    }
+}
+
+main() {
+    c as Counter = Counter();
+    print("{c.n}");
+}

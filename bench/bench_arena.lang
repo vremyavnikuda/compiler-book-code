@@ -1,0 +1,11 @@
+main() {
+    arena(bytes(33554432), "мерка") { |a|
+        total as mut int = 0;
+        for i in 1..2000000 {
+            slot as Span<int> = a.alloc(i);
+            kept as ~int = slot.get(0);
+            total = total + kept.or(0);
+        }
+        print("{total}");
+    };
+}

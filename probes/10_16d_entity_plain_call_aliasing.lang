@@ -1,0 +1,20 @@
+//@ expect: run-pass
+//@ stdout: contains "box.value after plain call = 2"
+entity Box {
+    value as mut int;
+
+    make(value as int) as State {
+        State { value = value }
+    }
+}
+
+bump(b as MutRef<Box>) {
+    b.value = b.value + 1;
+}
+
+main() {
+    box as mut Box = Box(1);
+    edit as MutRef<Box> = box.mut_ref();
+    bump(edit);
+    print("box.value after plain call = {box.value}");
+}

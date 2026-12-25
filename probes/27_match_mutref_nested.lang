@@ -1,0 +1,130 @@
+//@ expect: run-pass
+//@ stdout: contains "out=14 1 4ghi 2\n"
+//@ stdout: contains "map=1\n"
+//@ stdout: contains "depth=5 2long\n"
+//@ stdout: contains "wrap=7 3\n"
+//@ stdout: contains "tail=3 7\n"
+struct Inner {
+    n as mut int;
+    s as mut string;
+    opt as mut ~string;
+    xs as mut List<string>;
+    m as mut Map<string, string>;
+}
+
+struct Outer {
+    inner as Inner;
+}
+
+struct Leaf {
+    text as string;
+}
+
+struct Mid {
+    leaf as Leaf;
+}
+
+struct Top {
+    mid as Mid;
+}
+
+enum Wrap {
+    Node(inner as Inner),
+    Empty,
+}
+
+main() {
+    o as mut Outer = Outer {
+        inner = Inner {
+            n = 1,
+            s = "{1}ab",
+            opt = "{2}cd",
+            xs = ["{3}ef"],
+            m = Map(),
+        },
+    };
+    r as MutRef<Outer> = o.mut_ref();
+    got as int = match r {
+        Outer { inner = Inner { n, s, opt, xs, m } } => {
+            s = "{4}ghi";
+            opt = "{5}ijkl";
+            xs.push("{6}kl");
+            m.put("{7}k", "{8}v");
+            key as string = "{7}k";
+            view as Ref<string> = m.get(key).or("-");
+            olen as int = opt.then { |t|
+                t.len()
+            }.or(0);
+            n + s.len() + olen + xs.len() + view.len()
+        },
+        _ => 0,
+    };
+    print("out={got} {o.inner.n} {o.inner.s} {o.inner.xs.len()}");
+    print("map={o.inner.m.len()}");
+    t as mut Top = Top {
+        mid = Mid {
+            leaf = Leaf {
+                text = "{1}xy",
+            },
+        },
+    };
+    tr as MutRef<Top> = t.mut_ref();
+    depth as int = match tr {
+        Top { mid = Mid { leaf = Leaf { text } } } => {
+            text = "{2}long";
+            text.len()
+        },
+        _ => 0,
+    };
+    print("depth={depth} {t.mid.leaf.text}");
+    w as mut Wrap = Wrap::Node {
+        inner = Inner {
+            n = 1,
+            s = "{1}ab",
+            opt = "{2}cd",
+            xs = ["{3}ef"],
+            m = Map(),
+        },
+    };
+    wr as MutRef<Wrap> = w.mut_ref();
+    vn as int = match wr {
+        Wrap::Node(Inner { s, xs, m, .. }) => {
+            s = "{4}ghi";
+            xs.push("{5}ij");
+            m.put("{6}k", "{7}v");
+            s.len() + xs.len() + m.len()
+        },
+        _ => 0,
+    };
+    wv as Ref<Wrap> = w.ref();
+    sum as int = match wv {
+        Wrap::Node(Inner { xs, m, .. }) => xs.len() + m.len(),
+        _ => 0,
+    };
+    print("wrap={vn} {sum}");
+    rv as Ref<Outer> = o.ref();
+    seen as int = match rv {
+        Outer { inner = Inner { xs, m, .. } } => xs.len() + m.len(),
+        _ => 0,
+    };
+    o2 as mut Outer = Outer {
+        inner = Inner {
+            n = 1,
+            s = "{1}ab",
+            opt = "{2}cd",
+            xs = ["{3}ef"],
+            m = Map(),
+        },
+    };
+    r2 as MutRef<Outer> = o2.mut_ref();
+    dead as int = match r2 {
+        Outer { inner = Inner { s, xs, m, .. } } => {
+            s = "{4}ghi";
+            xs.push("{5}ij");
+            m.put("{6}k", "{7}v");
+            s.len() + xs.len() + m.len()
+        },
+        _ => 0,
+    };
+    print("tail={seen} {dead}");
+}

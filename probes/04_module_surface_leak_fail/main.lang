@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E8003"
+use a;
+
+main() {
+    x as int = a::hidden();
+    print("x={x}");
+}

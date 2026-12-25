@@ -1,0 +1,18 @@
+//@ expect: check-fail
+//@ stderr: contains "unnamed fields: from"
+struct Point {
+    x as mut int;
+}
+
+entity Line {
+    from as Point;
+
+    make() as State {
+        State { }
+    }
+}
+
+main() {
+    l as Line = Line();
+    print("{l.from.x}");
+}

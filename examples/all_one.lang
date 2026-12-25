@@ -1,0 +1,103 @@
+//@ печатает: пусто: [] []
+//@ печатает: t1: hello hello
+//@ печатает: t1: hello leet
+//@ печатает: t2: c a
+//@ печатает: t2 после удаления b: a
+//@ печатает: t3: leet
+//@ печатает: повторное удаление: [] []
+//@ печатает: восстановление: a a
+
+entity AllOne {
+    counts as mut Map<string, int>;
+
+    make() as State {
+        State { counts = Map() }
+    }
+
+    inc(key as string) mut {
+        count as int = state.counts.get(key).or(0);
+        state.counts.put(key, count + 1);
+    }
+
+    dec(key as string) mut {
+        count as int = state.counts.get(key).or(0);
+        if count > 0 {
+            state.counts.put(key, count - 1);
+        }
+    }
+
+    get_max_key() as string {
+        best as mut int = 0;
+        answer as mut string = "";
+        view as Ref<Map<string, int>> = state.counts.ref();
+        for key in view {
+            count as int = view.get(key).or(0);
+            if count > best {
+                best = count;
+                answer = key.copy();
+            }
+        }
+        return answer;
+    }
+
+    get_min_key() as string {
+        best as mut int = 0;
+        answer as mut string = "";
+        view as Ref<Map<string, int>> = state.counts.ref();
+        for key in view {
+            count as int = view.get(key).or(0);
+            if count > 0 {
+                if best == 0 || count < best {
+                    best = count;
+                    answer = key.copy();
+                }
+            }
+        }
+        return answer;
+    }
+}
+
+main() {
+    first as mut AllOne = AllOne();
+    print("пусто: [{first.get_max_key()}] [{first.get_min_key()}]");
+    first.inc("hello");
+    first.inc("hello");
+    print("t1: {first.get_max_key()} {first.get_min_key()}");
+    first.inc("leet");
+    print("t1: {first.get_max_key()} {first.get_min_key()}");
+
+    second as mut AllOne = AllOne();
+    second.inc("a");
+    second.inc("b");
+    second.inc("b");
+    second.inc("c");
+    second.inc("c");
+    second.inc("c");
+    print("t2: {second.get_max_key()} {second.get_min_key()}");
+    second.dec("b");
+    second.dec("b");
+    print("t2 после удаления b: {second.get_min_key()}");
+
+    third as mut AllOne = AllOne();
+    third.inc("hello");
+    third.inc("goodbye");
+    third.inc("hello");
+    third.inc("hello");
+    third.inc("leet");
+    third.inc("code");
+    third.inc("leet");
+    third.dec("hello");
+    third.inc("leet");
+    third.inc("code");
+    third.inc("code");
+    print("t3: {third.get_max_key()}");
+
+    empty_again as mut AllOne = AllOne();
+    empty_again.inc("a");
+    empty_again.dec("a");
+    empty_again.dec("a");
+    empty_again.dec("unknown");
+    print("повторное удаление: [{empty_again.get_max_key()}] [{empty_again.get_min_key()}]");
+    empty_again.inc("a");
+    print("восстановление: {empty_again.get_max_key()} {empty_again.get_min_key()}");
+}

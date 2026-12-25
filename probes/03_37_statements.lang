@@ -1,0 +1,12 @@
+//@ expect: run-pass
+main() {
+    x as mut int = 10;
+    x += 5;
+    shadow x as int = 42;
+    call_expr_stmt();
+    print("{x}");
+}
+
+call_expr_stmt() {
+    print("expr-stmt call");
+}

@@ -1,0 +1,8 @@
+//@ expect: run-fail
+//@ stdin: "ABC"
+//@ stderr: contains "ExpectationFailed"
+main() {
+    result as ~List<u8> = std::io::bytes_to_end(bytes(2));
+    data as List<u8> = result.or_stop("limit exceeded");
+    print("to end: {data.len()}");
+}

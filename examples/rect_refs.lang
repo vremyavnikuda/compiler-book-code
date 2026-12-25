@@ -1,0 +1,32 @@
+//@ печатает: площадь 12
+//@ печатает: ширина 6
+//@ печатает: в архив: 6 x 3
+struct Rect {
+    width as mut int;
+    height as mut int;
+}
+
+area(rect as Ref<Rect>) as int {
+    return rect.width * rect.height;
+}
+
+stretch(rect as MutRef<Rect>, by as int) {
+    rect.width = rect.width + by;
+}
+
+archive(rect as Rect) {
+    print("в архив: {rect.width} x {rect.height}");
+}
+
+main() {
+    frame as mut Rect = Rect { width = 4, height = 3 };
+
+    view as Ref<Rect> = frame.ref();
+    print("площадь {area(view)}");
+
+    edit as MutRef<Rect> = frame.mut_ref();
+    stretch(edit, 2);
+    print("ширина {frame.width}");
+
+    archive(frame);
+}

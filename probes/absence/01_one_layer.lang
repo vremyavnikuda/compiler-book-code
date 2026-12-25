@@ -1,0 +1,14 @@
+//@ expect: run-pass
+//@ stdout: contains "5 7 -1"
+main() {
+    a as ~int = 5;
+    b as ~int = 7;
+    c as ~(~int) = b;
+    nothing as List<int> = [];
+    e as ~int = nothing.first();
+    d as ~(~int) = e;
+    an as int = a.or(-1);
+    cn as int = c.then { |v| v.or(-1) }.or(-2);
+    dn as int = d.then { |v| v.or(-1) }.or(-2);
+    print("{an} {cn} {dn}");
+}

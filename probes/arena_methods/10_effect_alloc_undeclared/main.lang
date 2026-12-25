@@ -1,0 +1,12 @@
+//@ expect: check-fail
+copy_bytes() (io, panic) {
+    data as List<u8> = arena(bytes(16), "t") { |a|
+        buf as MutSpan<u8> = a.alloc_zeroed(4);
+        a.copy_out(buf)
+    };
+    data~;
+}
+
+main() {
+    copy_bytes();
+}

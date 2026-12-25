@@ -1,0 +1,6 @@
+//@ печатает: 14
+main() {
+    a as int = 2;
+    b as int = 3;
+    print("{a + b * 4}");
+}

@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "empty"
+main() {
+    a as u8 = 250;
+    sum as ~u8 = a.add(10);
+    sum.then { |v|
+        print("{v}");
+    }.or_else {
+        print("empty");
+    };
+}

@@ -1,0 +1,42 @@
+//@ печатает: 4
+//@ печатает: 5
+//@ печатает: true Shape::Box { frame = Rect { width = 6, height = 3 } }
+struct Rect {
+    width as mut int;
+    height as mut int;
+}
+
+enum Shape {
+    Box(frame as Rect),
+    Dot,
+}
+
+stretch(rect as MutRef<Rect>, by as int) as bool {
+    rect.width = rect.width + by;
+    return true;
+}
+
+main() {
+    found as mut ~Rect = Rect { width = 4, height = 3 };
+
+    view as Ref<~Rect> = found.ref();
+    view.then { |r|
+        print("{r.width}");
+    };
+
+    edit as MutRef<~Rect> = found.mut_ref();
+    edit.then { |r|
+        r.width = r.width + 1;
+    };
+    spare as Rect = Rect { width = 0, height = 0 };
+    print("{found.or(spare).width}");
+
+    box as Rect = Rect { width = 4, height = 3 };
+    shape as mut Shape = Shape::Box { frame = box };
+    change as MutRef<Shape> = shape.mut_ref();
+    grown as bool = match change {
+        Shape::Box(frame) => stretch(frame, 2),
+        Shape::Dot => false,
+    };
+    print("{grown} {shape}");
+}

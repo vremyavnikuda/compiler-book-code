@@ -1,0 +1,20 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 2"
+//@ stdout: contains "пример 2: 3"
+//@ stdout: contains "сорок пять: 1836311903"
+climb(n as int) as int {
+    a as mut int = 0;
+    b as mut int = 1;
+    for _step in 0..n {
+        next as int = a + b;
+        a = b;
+        b = next;
+    }
+    return b;
+}
+
+main() {
+    print("пример 1: {climb(2)}");
+    print("пример 2: {climb(3)}");
+    print("сорок пять: {climb(45)}");
+}

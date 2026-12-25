@@ -1,0 +1,14 @@
+//@ печатает: 42
+//@ печатает: привет, мир
+main() {
+    print("{add(20, 22)}");
+    greet("мир");
+}
+
+add(a as int, b as int) as int {
+    return a + b;
+}
+
+greet(who as string) {
+    print("привет, {who}");
+}

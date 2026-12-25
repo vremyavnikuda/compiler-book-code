@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "wrapping_shl: 1 0"
+//@ stdout: contains "wrapping_shr: 64 -64"
+use std::math;
+
+main() {
+    one as u8 = 1;
+    top as u8 = 128;
+    positive as u8 = 128;
+    negative as i8 = -128;
+    print("wrapping_shl: {math::wrapping_shl_u8(one, 8)} {math::wrapping_shl_u8(top, 1)}");
+    print("wrapping_shr: {math::wrapping_shr_u8(positive, 1)} {math::wrapping_shr_i8(negative, 1)}");
+}

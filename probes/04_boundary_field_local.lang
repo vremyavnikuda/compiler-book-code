@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "name `name` is not declared"
+entity User {
+    name as string;
+    greet() as string {
+        return name;
+    }
+}
+main() {
+    u as User = User { name = "alice" };
+    print(u.greet());
+}

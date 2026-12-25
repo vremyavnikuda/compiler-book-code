@@ -1,0 +1,10 @@
+//@ expect: check-fail
+main() {
+    m as mut Map<string, int> = Map();
+    m.put("a", 1);
+    view as MutRef<Map<string, int>> = m.mut_ref();
+    for k in view {
+        view.put("b", 2);
+        print(k);
+    }
+}

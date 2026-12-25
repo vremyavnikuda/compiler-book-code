@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "declared type `i64`, but the value has type `i32`"
+main() {
+    a as i32 = 10;
+    b as i64 = a;
+    print("{b}");
+}

@@ -1,0 +1,14 @@
+//@ отвергается: contract `no_alloc`: body allocates memory
+collect(n as int) as List<int> {
+    items as mut List<int> = [];
+    items.push(n);
+    return items;
+}
+
+sum_of(n as int) as int (no_alloc) {
+    return collect(n).len();
+}
+
+main() {
+    print("{sum_of(5)}");
+}

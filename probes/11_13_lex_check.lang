@@ -1,0 +1,4 @@
+//@ expect: check-fail
+//@ stderr: contains "expected function name, found string"
+//@ stderr: contains "|"
+"hi\n"

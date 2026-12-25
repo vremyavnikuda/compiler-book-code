@@ -1,0 +1,17 @@
+//@ отвергается: value was moved; name still needed
+eat(s as string) as bool {
+    return s.len() > 100;
+}
+
+main() {
+    n as int = 1;
+    s as string = "{n}a";
+    i as mut int = 0;
+    while !eat(s) {
+        i = i + 1;
+        if i > 2 {
+            break;
+        }
+    }
+    print("{i}");
+}

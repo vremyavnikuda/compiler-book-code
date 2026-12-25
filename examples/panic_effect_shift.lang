@@ -1,0 +1,8 @@
+//@ отвергается: effect `panic` is not declared
+shift(value as int) as int (io) {
+    return value >> 64;
+}
+
+main() {
+    print("{shift(1)}");
+}

@@ -1,0 +1,28 @@
+//@ печатает: p = Point { x = 1, y = 2 }
+//@ печатает: q = Point { x = 9, y = 2 }
+//@ печатает: c = Box { value = 2 }
+struct Point {
+    x as mut int;
+    y as int;
+}
+
+entity Box {
+    value as mut int;
+}
+
+bump(b as mut Box) as Box {
+    b.value = b.value + 1;
+    return b;
+}
+
+main() {
+    p as Point = Point { x = 1, y = 2 };
+    q as mut Point = p.copy();
+    q.x = 9;
+    print("p = {p}");
+    print("q = {q}");
+
+    a as Box = Box { value = 1 };
+    c as Box = bump(a);
+    print("c = {c}");
+}

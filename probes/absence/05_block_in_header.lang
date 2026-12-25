@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "a step with a block in a header needs round brackets"
+main() {
+    p as ~int = 7;
+    if p.or_else { 0 } > 5 {
+        print("big");
+    }
+}

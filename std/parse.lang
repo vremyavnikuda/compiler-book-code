@@ -1,0 +1,157 @@
+public int(text as Ref<string>, radix as int) as ~int (pure) {
+    value as i128 = integer(text, radix, true).or_return();
+    return value.to_i64();
+}
+
+public u64(text as Ref<string>, radix as int) as ~u64 (pure) {
+    value as i128 = integer(text, radix, false).or_return();
+    return value.to_u64();
+}
+
+public float(text as Ref<string>) as ~f64 (pure) {
+    size as int = utf8_byte_len(text);
+    size.when { |n| n > 0 }.or_return()~;
+    first as u8 = utf8_byte_at(text, 0).or(0);
+    start as int = match first == 43 || first == 45 {
+        true => 1,
+        false => 0,
+    };
+    start.when { |at| at < size }.or_return()~;
+    ok as mut bool = true;
+    digits as mut int = 0;
+    dot as mut bool = false;
+    exp_seen as mut bool = false;
+    exp_signed as mut bool = false;
+    exp_digits as mut int = 0;
+    for at in start..size {
+        b as u8 = utf8_byte_at(text, at).or(0);
+        if exp_seen {
+            if b == 43 || b == 45 {
+                if exp_digits > 0 || exp_signed {
+                    ok = false;
+                }
+                exp_signed = true;
+            } else if b >= 48 && b <= 57 {
+                exp_digits = exp_digits + 1;
+            } else {
+                ok = false;
+            }
+        } else if b == 46 {
+            if dot {
+                ok = false;
+            }
+            dot = true;
+        } else if b == 101 || b == 69 {
+            if digits == 0 {
+                ok = false;
+            }
+            exp_seen = true;
+        } else if b >= 48 && b <= 57 {
+            digits = digits + 1;
+        } else {
+            ok = false;
+        }
+    }
+    if exp_seen && exp_digits == 0 {
+        ok = false;
+    }
+    if digits == 0 {
+        ok = false;
+    }
+    ok.when { |v| v }.or_return()~;
+    return parse_f64(text);
+}
+
+public decimal(text as Ref<string>) as ~decimal (pure) {
+    size as int = utf8_byte_len(text);
+    size.when { |n| n > 0 }.or_return()~;
+    first as u8 = utf8_byte_at(text, 0).or(0);
+    negative as bool = first == 45;
+    start as int = match first == 43 || negative {
+        true => 1,
+        false => 0,
+    };
+    start.when { |at| at < size }.or_return()~;
+    lead as u8 = utf8_byte_at(text, start).or(0);
+    lead.when { |d| d >= 48 && d <= 57 }.or_return()~;
+    scale as mut int = 0;
+    dot as mut bool = false;
+    for at in start..size {
+        b as u8 = utf8_byte_at(text, at).or(0);
+        if b == 46 {
+            dot.when { |seen| !seen }.or_return()~;
+            dot = true;
+        } else {
+            b.when { |d| d >= 48 && d <= 57 }.or_return()~;
+            if dot {
+                scale = scale + 1;
+            }
+        }
+    }
+    dot.when { |seen| !seen || scale > 0 }.or_return()~;
+    units as mut i128 = 0;
+    for at in start..size {
+        b as u8 = utf8_byte_at(text, at).or(0);
+        if b != 46 {
+            value as i128 = (b.to_i64() - 48).to_i128();
+            units = units.mul(10).or_return();
+            if negative {
+                units = units.sub(value).or_return();
+            } else {
+                units = units.add(value).or_return();
+            }
+        }
+    }
+    factor as mut decimal = 1d;
+    tenth as decimal = 0.1d;
+    for _at in 0..scale {
+        factor = factor.mul(tenth).or_return();
+    }
+    return units.to_decimal().mul(factor).or_return();
+}
+
+private digit(byte_value as u8) as int (pure) {
+    value as int = byte_value.to_i64();
+    if value >= 48 && value <= 57 {
+        return value - 48;
+    }
+    if value >= 65 && value <= 90 {
+        return value - 65 + 10;
+    }
+    if value >= 97 && value <= 122 {
+        return value - 97 + 10;
+    }
+    return -1;
+}
+
+private integer(
+    text as Ref<string>, radix as int, signed as bool,
+) as ~i128 (pure) {
+    radix.when { |base| base >= 2 && base <= 36 }.or_return()~;
+    size as int = utf8_byte_len(text);
+    first as u8 = utf8_byte_at(text, 0).or(0);
+    negative as bool = first == 45;
+    start as int = match first == 43 || (signed && negative) {
+        true => 1,
+        false => 0,
+    };
+    size.when { |n| n > start }.or_return()~;
+    for at in start..size {
+        value as int = digit(utf8_byte_at(text, at).or(0));
+        value.when { |d| d >= 0 && d < radix }.or_return()~;
+    }
+
+    base as i128 = radix.to_i128();
+    units as mut i128 = 0;
+    for at in start..size {
+        value as int = digit(utf8_byte_at(text, at).or(0));
+        place as i128 = value.to_i128();
+        units = units.mul(base).or_return();
+        if negative {
+            units = units.sub(place).or_return();
+        } else {
+            units = units.add(place).or_return();
+        }
+    }
+    return units;
+}

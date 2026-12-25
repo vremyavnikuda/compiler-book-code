@@ -1,0 +1,8 @@
+//@ отвергается: `requires` needs an answer that may be absent
+store(n as int) as int (requires(n != 0)) {
+    return n;
+}
+
+main() {
+    store(7)~;
+}

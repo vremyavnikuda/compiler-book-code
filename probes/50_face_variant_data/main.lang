@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "E8003"
+//@ stderr: contains "lib/types.lang:4:"
+use lib::types;
+
+read_n(e as types::E) as int {
+    return match e {
+        types::E::V(s) => s.n,
+    };
+}
+
+main() {
+    print("ok");
+}

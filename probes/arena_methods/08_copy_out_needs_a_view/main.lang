@@ -1,0 +1,6 @@
+//@ expect: check-fail
+main() {
+    arena(bytes(16), "t") { |a|
+        a.copy_out()
+    };
+}

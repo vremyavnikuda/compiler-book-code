@@ -1,0 +1,68 @@
+//@ expect: run-pass
+//@ stdout: contains "19, пример 1: [1, 2, 3, 5]"
+//@ stdout: contains "19, пример 2: []"
+//@ stdout: contains "19, пример 3: [1]"
+//@ stdout: contains "876, пример 1: [3, 4, 5]"
+//@ stdout: contains "876, пример 2: [4, 5, 6]"
+entity ListNode {
+    val as int;
+    next as mut ~ListNode;
+}
+
+build_from(values as List<int>, from as int, skip as int) as ~ListNode {
+    last as mut int = values.len() - 1;
+    if last == skip {
+        last = last - 1;
+    }
+    tail as int = last.when { |l| l >= from }.or_return();
+    head as mut ~ListNode = ListNode { val = values[tail], next~ };
+    i as mut int = tail - 1;
+    while i >= from {
+        if i != skip {
+            node as mut ListNode = ListNode { val = values[i], next~ };
+            node.next = head;
+            head = node;
+        }
+        i = i - 1;
+    }
+    return head;
+}
+
+build(values as List<int>) as ~ListNode {
+    return build_from(values, 0, -1);
+}
+
+values_of(head as ~ListNode) as List<int> {
+    out as mut List<int> = [];
+    at as mut ~ListNode = head;
+    going as mut bool = true;
+    while going {
+        going = false;
+        at.then { |node|
+            out.push(node.val);
+            at = node.next;
+            going = true;
+        };
+    }
+    return out;
+}
+
+remove_nth(head as ~ListNode, n as int) as ~ListNode {
+    values as List<int> = values_of(head);
+    cut as int = values.len() - n;
+    return build_from(values, 0, cut);
+}
+
+middle(head as ~ListNode) as ~ListNode {
+    values as List<int> = values_of(head);
+    half as int = values.len() / 2;
+    return build_from(values, half, -1);
+}
+
+main() {
+    print("19, пример 1: {values_of(remove_nth(build([1, 2, 3, 4, 5]), 2))}");
+    print("19, пример 2: {values_of(remove_nth(build([1]), 1))}");
+    print("19, пример 3: {values_of(remove_nth(build([1, 2]), 1))}");
+    print("876, пример 1: {values_of(middle(build([1, 2, 3, 4, 5])))}");
+    print("876, пример 2: {values_of(middle(build([1, 2, 3, 4, 5, 6])))}");
+}

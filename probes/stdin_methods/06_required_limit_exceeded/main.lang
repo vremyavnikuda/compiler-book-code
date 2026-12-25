@@ -1,0 +1,8 @@
+//@ expect: run-fail
+//@ stdin: "Жa\n"
+//@ stderr: contains "ExpectationFailed"
+main() {
+    result as ~(~string) = std::io::line(bytes(2));
+    line as string = result.or_stop("input ended").or_stop("line limit exceeded");
+    print("required: {line}");
+}

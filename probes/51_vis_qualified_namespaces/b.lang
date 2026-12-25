@@ -1,0 +1,10 @@
+public struct Entry {
+    public n as int;
+}
+
+public const LIMIT as int = 5;
+
+public enum Mode {
+    Fast,
+    Slow
+}

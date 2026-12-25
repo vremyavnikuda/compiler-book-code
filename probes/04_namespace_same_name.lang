@@ -1,0 +1,12 @@
+//@ expect: run-pass
+entity Money {
+    amount as int;
+}
+
+main() {
+    Money as int = 5;
+    print("Money value = {Money}");
+
+    m as Money = Money { amount = 10 };
+    print("entity amount = {m.amount}");
+}

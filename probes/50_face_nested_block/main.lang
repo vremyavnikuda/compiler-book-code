@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "E8003"
+//@ stderr: contains "main.lang:10:"
+use lib;
+
+main() {
+    arena(bytes(8), "a") { |a|
+        nothing as List<lib::Secret> = [];
+        s as ~lib::Secret = nothing.first();
+    };
+}

@@ -1,0 +1,16 @@
+//@ отвергается: contract `pure`: body touches the outside world
+deep() {
+    print("след");
+}
+
+mid() {
+    deep();
+}
+
+top() (pure) {
+    mid();
+}
+
+main() {
+    top();
+}

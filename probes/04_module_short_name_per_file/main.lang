@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "1 2"
+use sa;
+use sb;
+
+main() {
+    print("{sa::from_shop()} {sb::from_bank()}");
+}

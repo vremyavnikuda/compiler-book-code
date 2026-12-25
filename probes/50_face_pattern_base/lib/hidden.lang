@@ -1,0 +1,7 @@
+private enum Secret {
+    X(n as int)
+}
+
+public pick(n as int) as Secret {
+    return Secret::X { n = n };
+}

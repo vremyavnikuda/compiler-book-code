@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "no-site: 7"
+main() {
+    arena(bytes(16), "t") { |a|
+        item as Span<int> = a.alloc(7);
+        v as ~int = item.get(0);
+        v.then { |value|
+            print("no-site: {value}");
+        };
+    };
+}

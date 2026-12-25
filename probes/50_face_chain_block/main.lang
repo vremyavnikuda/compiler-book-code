@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "E8003"
+//@ stderr: contains "main.lang:11:"
+use lib;
+
+main() {
+    x as ~int = 1;
+    n as int = x.then { |v|
+        nothing as List<lib::Secret> = [];
+        t as ~lib::Secret = nothing.first();
+        v
+    }.or(0);
+    print("{n}");
+}

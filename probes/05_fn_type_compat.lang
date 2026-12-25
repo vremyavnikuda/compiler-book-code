@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "declared type `(i64) as i64 (pure)`"
+//@ stderr: contains "|"
+io_fn(x as int) as int {
+    print("io side effect");
+    return x;
+}
+
+main() {
+    impure as (int) as int (pure) = io_fn;
+    print("{impure(1)}");
+}

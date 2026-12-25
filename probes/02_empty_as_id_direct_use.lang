@@ -1,0 +1,7 @@
+//@ expect: run-pass
+//@ stdout: contains "6"
+main() {
+    empty as int = 5;
+    y as int = empty + 1;
+    print("{y}");
+}

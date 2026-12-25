@@ -1,0 +1,7 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+main() {
+    x as mut u8 = 255;
+    x <<= 1;
+    print("{x}");
+}

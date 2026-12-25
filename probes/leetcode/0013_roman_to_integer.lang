@@ -1,0 +1,30 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 3"
+//@ stdout: contains "пример 2: 58"
+//@ stdout: contains "пример 3: 1994"
+roman(s as List<char>) as int {
+    d as mut Map<char, int> = Map();
+    d['I'] = 1;
+    d['V'] = 5;
+    d['X'] = 10;
+    d['L'] = 50;
+    d['C'] = 100;
+    d['D'] = 500;
+    d['M'] = 1000;
+    total as mut int = 0;
+    for i in 0..s.len() - 1 {
+        here as int = d[s[i]];
+        if here < d[s[i + 1]] {
+            total = total - here;
+        } else {
+            total = total + here;
+        }
+    }
+    return total + d[s[s.len() - 1]];
+}
+
+main() {
+    print("пример 1: {roman(['I', 'I', 'I'])}");
+    print("пример 2: {roman(['L', 'V', 'I', 'I', 'I'])}");
+    print("пример 3: {roman(['M', 'C', 'M', 'X', 'C', 'I', 'V'])}");
+}

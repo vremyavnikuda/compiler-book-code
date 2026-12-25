@@ -1,0 +1,3 @@
+use limits;
+
+public const X as int = limits::BASE;

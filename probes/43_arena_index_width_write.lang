@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "0 0"
+main() {
+    arena(bytes(64), "x") { |a|
+        s as MutSpan<int> = a.alloc_zeroed(4);
+        big as i128 = 18446744073709551616;
+        wrote as int = s.set(big, 7).then { |u| 1 }.or(0);
+        zero as int = s.get(0).or(-1);
+        print("{wrote} {zero}");
+    };
+}

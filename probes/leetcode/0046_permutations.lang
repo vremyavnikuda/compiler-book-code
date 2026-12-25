@@ -1,0 +1,43 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]"
+//@ stdout: contains "пример 2: [[0, 1], [1, 0]]"
+//@ stdout: contains "пример 3: [[1]]"
+entity Search {
+    nums as List<int>;
+    used as mut List<bool> = [];
+    t as mut List<int> = [];
+    all as mut List<List<int>> = [];
+}
+
+dfs(s as MutRef<Search>, i as int) {
+    if i >= s.nums.len() {
+        s.all.push(s.t.copy());
+        return;
+    }
+    for j in 0..s.nums.len() {
+        if !s.used[j] {
+            s.used[j] = true;
+            s.t[i] = s.nums[j];
+            dfs(s, i + 1);
+            s.used[j] = false;
+        }
+    }
+}
+
+permute(nums as List<int>) as List<List<int>> {
+    n as int = nums.len();
+    s as mut Search = Search { nums = nums };
+    for _k in 0..n {
+        s.used.push(false);
+        s.t.push(0);
+    }
+    edit as MutRef<Search> = s.mut_ref();
+    dfs(edit, 0);
+    return s.all;
+}
+
+main() {
+    print("пример 1: {permute([1, 2, 3])}");
+    print("пример 2: {permute([0, 1])}");
+    print("пример 3: {permute([1])}");
+}

@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "builds itself again"
+struct Node {
+    next as ~Node = Node {};
+}
+
+main() {
+    _node as Node = Node {};
+    print("done");
+}

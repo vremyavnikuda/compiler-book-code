@@ -1,0 +1,22 @@
+//@ expect: run-pass
+//@ stdout: contains "abs = 42"
+//@ stdout: contains "min = -42"
+//@ stdout: contains "max = 0"
+//@ stdout: contains "clamp = -10"
+//@ stdout: contains "is_zero = false"
+//@ stdout: contains "0.is_zero = true"
+//@ stdout: contains "pow = 1024"
+use std::math;
+
+main() {
+    a as int = -42;
+    print("abs = {math::abs_i64(a)}");
+    print("min = {math::min_i64(a, 0)}");
+    print("max = {math::max_i64(a, 0)}");
+    print("clamp = {math::clamp_i64(a, -10, 10).or(0)}");
+    print("is_zero = {a == 0}");
+    z as int = 0;
+    print("0.is_zero = {z == 0}");
+    p as int = 2;
+    print("pow = {math::pow_int_i64(p, 10)}");
+}

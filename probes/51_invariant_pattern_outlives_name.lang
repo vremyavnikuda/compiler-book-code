@@ -1,0 +1,8 @@
+//@ expect: check-fail
+scenario pattern_capture {
+    if true {
+        n as int = 1;
+        invariant match 1 { n => true, _ => false };
+    }
+    assert true;
+}

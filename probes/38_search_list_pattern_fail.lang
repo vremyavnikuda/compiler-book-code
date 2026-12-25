@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "E2021"
+main() {
+    rows as List<List<int>> = [[1, 12]];
+    print("{rows.any([.., 10..])}");
+}

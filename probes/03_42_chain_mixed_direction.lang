@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "chain links point opposite ways"
+main() {
+    r as bool = 1 < 2 > 3;
+    r~;
+}

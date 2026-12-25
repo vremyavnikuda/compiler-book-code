@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "error[E7010]: the absence is thrown away"
+//@ stderr: contains "its type is `~i64`"
+half(n as int) as ~int {
+    return n.div(2);
+}
+
+main() {
+    half(4);
+    print("дошли сюда");
+}

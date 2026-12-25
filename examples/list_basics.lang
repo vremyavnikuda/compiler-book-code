@@ -1,0 +1,21 @@
+//@ печатает: 3 0
+//@ печатает: [1, 2, 3]
+//@ печатает: 1
+//@ печатает: 2
+//@ печатает: 3
+//@ печатает: [7, 8] 2
+main() {
+    given as List<int> = [1, 2, 3];
+    none as List<int> = [];
+    print("{given.len()} {none.len()}");
+    print("{given}");
+
+    for n in given {
+        print("{n}");
+    }
+
+    grown as mut List<int> = [];
+    grown.push(7);
+    grown.push(8);
+    print("{grown} {grown.len()}");
+}

@@ -1,0 +1,25 @@
+//@ печатает: 120
+//@ печатает: 6
+//@ печатает: 720
+fact(n as int) as int {
+    step(n as int) as int {
+        if n <= 1 {
+            return 1;
+        }
+        return n * step(n - 1);
+    }
+    return step(n);
+}
+
+local() as int {
+    inner(x as int) as int {
+        x + 1
+    }
+    return inner(5);
+}
+
+main() {
+    print("{fact(5)}");
+    print("{local()}");
+    print("{fact(6)}");
+}

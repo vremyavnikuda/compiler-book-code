@@ -1,0 +1,5 @@
+//@ отвергается: `read_line` is a primitive of the standard library
+main() {
+    name as ~(~string) = read_line(bytes(64));
+    print(name.or_stop("нет").or("нет"));
+}

@@ -1,0 +1,31 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+//@ stdout: not-contains "письмо ушло"
+cell Log {
+    n as mut int = 0;
+
+    mark() mut {
+        print("письмо ушло");
+        state.n = state.n + 1;
+    }
+}
+
+cell Counter {
+    log as Addr<Log>;
+
+    make(l as Addr<Log>) as State {
+        State { log = l }
+    }
+
+    atomic go() {
+        emit state.log.mark();
+        small as i8 = 127;
+        small + 1~;
+    }
+}
+
+main() {
+    l as Cell<Log> = create Log();
+    c as Cell<Counter> = create Counter(&l);
+    c.post().go();
+}

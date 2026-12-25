@@ -1,0 +1,13 @@
+//@ expect: check-fail
+//@ stderr: contains "`PacketView` does not outlive the arena"
+struct PacketView {
+    payload as Span<u8>;
+}
+
+main() {
+    r as PacketView = arena(bytes(16), "t") { |a|
+        s as Span<u8> = a.alloc(0);
+        PacketView { payload = s }
+    };
+    r~;
+}

@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "`string` has no method `join`"
+main() {
+    sep as string = ", ";
+    items as List<string> = ["a", "b", "c"];
+    result as string = sep.join(items);
+    print("joined = {result}");
+}

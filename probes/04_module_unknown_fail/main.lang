@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "E8010"
+main() {
+    x as int = shop::buy();
+    print("x={x}");
+}

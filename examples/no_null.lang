@@ -1,0 +1,9 @@
+//@ отвергается: `~i64` may be absent where `i64` is required
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    count as int = half(14);
+    print("{count}");
+}

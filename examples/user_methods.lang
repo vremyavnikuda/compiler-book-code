@@ -1,0 +1,41 @@
+//@ печатает: 1: alicia (10)
+//@ печатает: 200.000
+entity User {
+    id as int;
+    name as mut string;
+    points as mut int = 0;
+
+    make(id as int, name as string) as State {
+        State { id = id, name = name }
+    }
+
+    rename(name as string) mut {
+        state.name = name;
+    }
+
+    award(points as int) mut {
+        state.points = state.points + points;
+    }
+
+    display() as string {
+        return "{state.id}: {state.name} ({state.points})";
+    }
+}
+
+struct Money {
+    amount as decimal;
+
+    doubled() as decimal {
+        return state.amount * 2.0d;
+    }
+}
+
+main() {
+    u as mut User = User(1, "alice");
+    u.award(10);
+    u.rename("alicia");
+    print(u.display());
+
+    m as Money = Money { amount = 100.00d };
+    print("{m.doubled()}");
+}

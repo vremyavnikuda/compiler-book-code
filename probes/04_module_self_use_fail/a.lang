@@ -1,0 +1,5 @@
+use a;
+
+public ping() as int {
+    return 1;
+}

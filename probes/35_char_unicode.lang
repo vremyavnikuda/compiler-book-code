@@ -1,0 +1,12 @@
+//@ expect: run-pass
+main() {
+    letter as char = 'Ж';
+    lambda as char = 'λ';
+    emoji as char = '💡';
+
+    print("letter = {letter}, lambda = {lambda}, emoji = {emoji}");
+
+    if letter == 'Ж' {
+        print("это Ж");
+    }
+}

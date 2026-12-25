@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "has no zero"
+struct Header {
+    magic as int;
+}
+
+main() {
+    arena(bytes(16), "t") { |a|
+        buf as MutSpan<Header> = a.alloc_zeroed(2);
+        print("{buf.len}");
+    };
+}

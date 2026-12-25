@@ -1,0 +1,11 @@
+//@ печатает: всего 800000
+main() {
+    total as mut int = 0;
+    i as mut int = 0;
+    while i < 200000 {
+        row as List<int> = [i, i, i, i];
+        total = total + row.len();
+        i = i + 1;
+    }
+    print("всего {total}");
+}

@@ -1,0 +1,18 @@
+//@ expect: run-fail
+//@ stderr: contains "CollectionModifiedDuringIteration: y in ys"
+f() as ~int {
+    xs as mut List<int> = [1];
+    ys as mut List<int> = [1];
+    for x in xs {
+        for y in ys {
+            xs.push(2);
+            ys.push(2);
+            return 5;
+        }
+    }
+    return 0;
+}
+
+main() {
+    print("{f().or(-1)}");
+}

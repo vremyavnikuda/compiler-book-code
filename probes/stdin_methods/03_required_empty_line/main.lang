@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdin: "\n"
+//@ stdout: contains "empty line: 0"
+main() {
+    match std::io::line(bytes(0)) {
+        line as string => {
+            print("empty line: {line.len()}");
+        },
+        _ => {}
+    };
+}

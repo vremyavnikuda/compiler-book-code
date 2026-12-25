@@ -1,0 +1,7 @@
+//@ печатает: 12
+use constmod::left;
+use constmod::limits;
+
+main() {
+    print("{left::RESULT}");
+}

@@ -1,0 +1,5 @@
+//@ expect: check-fail
+const LIMIT as i8 = -(-128);
+main() {
+    print("{LIMIT}");
+}

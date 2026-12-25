@@ -1,0 +1,20 @@
+//@ expect: run-pass
+mk_a() as int {
+    print("mk_a");
+    return 1;
+}
+
+mk_b() as int {
+    print("mk_b");
+    return 2;
+}
+
+entity Pair {
+    a as int;
+    b as int;
+}
+
+main() {
+    p as Pair = Pair { a = mk_a(), b = mk_b() };
+    print("a={p.a} b={p.b}");
+}

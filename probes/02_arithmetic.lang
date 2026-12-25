@@ -1,0 +1,18 @@
+//@ expect: run-pass
+
+main() {
+    a as int = 10;
+    b as int = 3;
+    print("a + b = {a + b}");
+    print("a - b = {a - b}");
+    print("a * b = {a * b}");
+    print("a / b = {a / b}");
+    print("a % b = {a % b}");
+    f as float = 7.5;
+    g as float = 2.0;
+    print("f / g = {f / g}");
+    print("result: {f}");
+    price as decimal = 19.99d;
+    count as decimal = 3.00d;
+    print("total = {price * count}");
+}

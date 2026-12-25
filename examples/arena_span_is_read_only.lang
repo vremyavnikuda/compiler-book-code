@@ -1,0 +1,7 @@
+//@ отвергается: `Span` cannot be written
+main() {
+    arena(bytes(64), "т") { |a|
+        s as Span<int> = a.alloc(1);
+        s.set(0, 2)~;
+    };
+}

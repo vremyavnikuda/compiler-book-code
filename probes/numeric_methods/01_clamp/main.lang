@@ -1,0 +1,31 @@
+//@ expect: run-pass
+//@ stdout: contains "int: -5 3 5"
+//@ stdout: contains "float: 0 1.5 2"
+//@ stdout: contains "decimal: 0.50 1.25 2.00"
+use std::math;
+
+main() {
+    i as i8 = -10;
+    middle as i8 = 3;
+    high as i8 = 12;
+    c1 as i8 = math::clamp_i8(i, -5, 5).or(0);
+    c2 as i8 = math::clamp_i8(middle, -5, 5).or(0);
+    c3 as i8 = math::clamp_i8(high, -5, 5).or(0);
+    print("int: {c1} {c2} {c3}");
+
+    f_low as f64 = -1.5;
+    f_middle as f64 = 1.5;
+    f_high as f64 = 3.5;
+    f1 as f64 = math::clamp_f64(f_low, 0.0, 2.0).or(0.0);
+    f2 as f64 = math::clamp_f64(f_middle, 0.0, 2.0).or(0.0);
+    f3 as f64 = math::clamp_f64(f_high, 0.0, 2.0).or(0.0);
+    print("float: {f1} {f2} {f3}");
+
+    d_low as decimal = 0.25d;
+    d_middle as decimal = 1.25d;
+    d_high as decimal = 2.50d;
+    d1 as decimal = math::clamp_decimal(d_low, 0.50d, 2.00d).or(0.00d);
+    d2 as decimal = math::clamp_decimal(d_middle, 0.50d, 2.00d).or(0.00d);
+    d3 as decimal = math::clamp_decimal(d_high, 0.50d, 2.00d).or(0.00d);
+    print("decimal: {d1} {d2} {d3}");
+}

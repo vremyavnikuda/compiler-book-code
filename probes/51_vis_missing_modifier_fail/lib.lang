@@ -1,0 +1,7 @@
+public seven() as int {
+    return 7;
+}
+
+eight() as int {
+    return 8;
+}

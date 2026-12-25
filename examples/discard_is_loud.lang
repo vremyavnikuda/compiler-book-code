@@ -1,0 +1,9 @@
+//@ печатает: посчитали
+log(n as int) as ~int (requires(n >= 0)) {
+    return n;
+}
+
+main() {
+    log(1)~;
+    print("посчитали");
+}

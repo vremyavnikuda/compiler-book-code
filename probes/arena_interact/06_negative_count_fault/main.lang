@@ -1,0 +1,8 @@
+//@ expect: run-fail
+//@ stderr: contains "ArenaExhausted"
+main() {
+    arena(bytes(16), "t") { |a|
+        buf as MutSpan<u8> = a.alloc_zeroed(-1);
+        buf~;
+    };
+}

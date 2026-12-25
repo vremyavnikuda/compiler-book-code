@@ -1,0 +1,7 @@
+//@ expect: run-pass
+//@ stdout: contains "true true true"
+main() {
+    a as decimal = 1.00d;
+    b as decimal = 19.00d;
+    print("{a == 1} {b == 19} {a != 1.5d}");
+}

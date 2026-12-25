@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "`rename` changes its receiver, but `u` is declared without `mut`"
+entity User {
+    name as mut string;
+    make(name as string) as State { State { name = name } }
+    rename(name as string) mut { state.name = name; }
+}
+main() {
+    u as User = User("a");
+    u.rename("b");
+    print(u.name);
+}

@@ -1,0 +1,34 @@
+//@ expect: run-pass
+//@ stdout: contains "fib(5) = 5"
+cell FibonacciStore {
+    results as mut Map<int, int> = Map();
+
+    store(n as int, value as int) mut {
+        state.results.put(n, value);
+    }
+
+    stored(n as int) as ~int {
+        return state.results.get(n);
+    }
+}
+
+fib(n as int) as int {
+    if n < 2 {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+main() {
+    store as Cell<FibonacciStore> = create FibonacciStore();
+
+    for i in 0..8 {
+        value as int = fib(i);
+        store.post().store(i, value);
+    }
+
+    fifth as ~int = store.ask().stored(5);
+    fifth.then { |v|
+        print("fib(5) = {v}");
+    };
+}

@@ -1,0 +1,8 @@
+//@ expect: check-fail
+scenario inner {
+    if true {
+        n as int = 1;
+        invariant n == 1;
+    }
+    assert true;
+}

@@ -1,0 +1,5 @@
+﻿//@ expect: run-pass
+//@ stdout: contains "bom ok"
+main() {
+    print("bom ok");
+}

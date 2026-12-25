@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "called\n7"
+//@ stdout: not-contains "called\ncalled"
+look() as ~int {
+    print("called");
+    return 7;
+}
+
+main() {
+    look().then { |n|
+        print(n);
+    };
+}

@@ -1,0 +1,16 @@
+//@ expect: check-fail
+test realm_probe {
+    virtual seed 42;
+    advance 5min;
+    stdin {
+        "hello\n";
+    }
+    explore schedules;
+
+    line as ~string = input(64);
+    line.then { |v|
+        assert v == "hello";
+    };
+
+    invariant 1 == 1;
+}

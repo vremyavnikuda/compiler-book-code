@@ -1,0 +1,13 @@
+//@ печатает: пусто: -1
+//@ печатает: есть: 7
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    odd as int = 7;
+    none as ~int = half(odd);
+    some as ~int = half(14);
+    print("пусто: {none.or(-1)}");
+    print("есть: {some.or(-1)}");
+}

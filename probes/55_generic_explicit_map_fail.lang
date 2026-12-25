@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "E4005"
+impossible<T>() as int {
+    return 1;
+}
+
+main() {
+    n as int = impossible::<Map<f64, int>>();
+    print("{n}");
+}

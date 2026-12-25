@@ -1,0 +1,8 @@
+//@ expect: run-fail
+//@ stderr: contains "DivisionByZero"
+main() {
+    xs as List<int> = [1];
+    zero as int = 0;
+    found as ~int = xs.find[n](4 / zero == n);
+    print("{found.or(-1)}");
+}

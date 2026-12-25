@@ -1,0 +1,42 @@
+//@ expect: run-pass
+//@ stdout: contains "base=0, done"
+cell Log {
+    lines as mut int = 0;
+
+    record(n as int) mut {
+        state.lines = state.lines + n;
+    }
+}
+
+cell Queue {
+    total as mut int = 0;
+    log as Addr<Log>;
+
+    make(l as Addr<Log>) as State {
+        State { log = l }
+    }
+
+    push_val(v as int) mut {
+        state.total = state.total + v;
+    }
+
+    atomic push_deferred(v as int) as int mut {
+        emit state.log.record(v);
+        return v;
+    }
+
+    total_val() as int {
+        return state.total;
+    }
+}
+
+main() {
+    log as Cell<Log> = create Log();
+    q as Cell<Queue> = create Queue(&log);
+    base as int = q.ask().total_val();
+    q.post().push_val(4);
+    q.ask().total_val()~;
+    q.ask().push_deferred(99)~;
+    q.drain();
+    print("base={base}, done");
+}

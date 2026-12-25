@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "list has no method `join`"
+main() {
+    items as List<string> = ["a", "b", "c"];
+    result as string = items.join(", ");
+    print("joined = {result}");
+}

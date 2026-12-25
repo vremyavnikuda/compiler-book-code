@@ -1,0 +1,7 @@
+//@ expect: run-pass
+//@ stdout: contains "16777216"
+main() {
+    nothing as List<f32> = [];
+    x as ~f32 = nothing.first();
+    print(x.or(16777216.0) + 1.0);
+}

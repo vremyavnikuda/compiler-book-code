@@ -1,0 +1,19 @@
+//@ печатает: b: -1
+//@ печатает: d: 7
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    odd as int = 7;
+    a as ~int = half(odd);
+    b as ~(~int) = a;
+
+    c as ~int = half(14);
+    d as ~(~int) = c;
+
+    bn as int = b.then { |v| v.or(-1) }.or(-2);
+    dn as int = d.then { |v| v.or(-1) }.or(-2);
+    print("b: {bn}");
+    print("d: {dn}");
+}

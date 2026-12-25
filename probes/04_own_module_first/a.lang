@@ -1,0 +1,7 @@
+public parse(_text as string) as int {
+    return 1;
+}
+
+public first() as int {
+    return parse("z");
+}

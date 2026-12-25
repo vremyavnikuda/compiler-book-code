@@ -1,0 +1,17 @@
+//@ expect: run-pass
+//@ stdout: contains "начало"
+//@ stdout: contains "конец"
+//@ stdout: not-contains "правая часть && выполнена"
+//@ stdout: not-contains "правая часть || выполнена"
+shout(text as string) as bool {
+    print(text);
+    return true;
+}
+
+main() {
+    print("начало");
+    a as bool = false && shout("правая часть && выполнена");
+    b as bool = true || shout("правая часть || выполнена");
+    print("{a} {b}");
+    print("конец");
+}

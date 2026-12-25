@@ -1,0 +1,10 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+entity Box<T> {
+    value as T;
+}
+
+main() {
+    b as Box<i8> = Box { value = 127 };
+    print(b.value + 1);
+}

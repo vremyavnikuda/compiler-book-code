@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "name `value` is not declared"
+main() {
+    if true {
+        value as int = 10;
+        print("inner={value}");
+    }
+    print("outer={value}");
+}

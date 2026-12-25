@@ -1,0 +1,29 @@
+//@ expect: run-pass
+//@ stdout: contains "checked_add ok: 252"
+//@ stdout: contains "checked_add(overflow) empty"
+//@ stdout: contains "checked_sub: 7"
+//@ stdout: contains "checked_mul: 42"
+main() {
+    a as u8 = 250;
+    ok_sum as ~u8 = a.add(2);
+    ok_sum.then { |v|
+        print("checked_add ok: {v}");
+    }.or_else {
+        print("checked_add empty");
+    };
+
+    overflowed as ~u8 = a.add(10);
+    overflowed.then { |v|
+        print("checked_add(overflow) present: {v}");
+    }.or_else {
+        print("checked_add(overflow) empty");
+    };
+
+    x as i32 = 10;
+    diff as ~i32 = x.sub(3);
+    diff.then { |v| print("checked_sub: {v}"); };
+
+    y as i32 = 6;
+    prod as ~i32 = y.mul(7);
+    prod.then { |v| print("checked_mul: {v}"); };
+}

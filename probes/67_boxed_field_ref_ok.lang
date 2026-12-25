@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "2"
+struct Node {
+    value as int;
+    next as mut ~Node;
+}
+main() {
+    tail as Node = Node { value = 2, next~ };
+    head as Node = Node { value = 1, next = tail };
+    r as Ref<~Node> = head.next.ref();
+    v as int = r.then { |n| n.value }.or(0);
+    print("{v}");
+}

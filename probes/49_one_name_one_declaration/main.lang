@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "E3002"
+//@ stderr: contains "already declared as a function"
+F() as int {
+    return 1;
+}
+
+enum F {
+    V
+}
+
+main() {
+    print("{F()}");
+}

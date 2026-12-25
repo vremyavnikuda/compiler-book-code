@@ -1,0 +1,7 @@
+//@ expect: test-fail
+//@ exit-code: 1
+//@ stdout: contains "broken_invariant: mismatch"
+scenario broken_invariant {
+    c as mut int = 0;
+    invariant c == 99;
+}

@@ -1,0 +1,19 @@
+//@ expect: run-pass
+//@ stdout: contains "start end sum: 6"
+start_bound() as int {
+    std::io::write("start ");
+    return 1;
+}
+
+end_bound() as int {
+    std::io::write("end ");
+    return 4;
+}
+
+main() {
+    total as mut int = 0;
+    for value in start_bound()..end_bound() {
+        total += value;
+    }
+    print("sum: {total}");
+}

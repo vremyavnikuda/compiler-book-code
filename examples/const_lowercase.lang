@@ -1,0 +1,6 @@
+//@ отвергается: a constant name `small` is written in capitals
+const small as int = 1;
+
+main() {
+    print("{small}");
+}

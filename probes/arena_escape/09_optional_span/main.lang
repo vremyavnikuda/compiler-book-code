@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "`MutSpan<u8>` does not outlive the arena"
+main() {
+    result as ~MutSpan<u8> = arena(bytes(16), "t") { |a|
+        buf as MutSpan<u8> = a.alloc_zeroed(4);
+        buf
+    };
+    result~;
+}

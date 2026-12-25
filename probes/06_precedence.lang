@@ -1,0 +1,29 @@
+//@ expect: run-pass
+main() {
+    r1 as int = 2 + 3 * 4;
+    print("r1 = {r1}");
+
+    r2 as bool = 1 + 1 == 2;
+    print("r2 = {r2}");
+
+    r3 as bool = 1 == 1 && 2 == 2;
+    print("r3 = {r3}");
+
+    r4 as int = -2 + 5;
+    print("r4 = {r4}");
+
+    r5 as int = 1 + 1 << 2;
+    print("r5 = {r5}");
+
+    start as int = 0;
+    offset as int = 1;
+    end as int = 5;
+    total as mut int = 0;
+    for i in start + offset..end - offset {
+        total = total + i;
+    }
+    print("range_sum = {total}");
+
+    r7 as bool = false && true || true && true;
+    print("r7 = {r7}");
+}

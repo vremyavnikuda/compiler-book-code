@@ -1,0 +1,19 @@
+//@ expect: run-pass
+//@ stdout: contains "правая часть && нужна"
+//@ stdout: contains "правая часть || нужна"
+//@ stdout: contains "true false"
+yes(text as string) as bool {
+    print(text);
+    return true;
+}
+
+no(text as string) as bool {
+    print(text);
+    return false;
+}
+
+main() {
+    a as bool = true && yes("правая часть && нужна");
+    b as bool = false || no("правая часть || нужна");
+    print("{a} {b}");
+}

@@ -1,0 +1,7 @@
+//@ отвергается: the condition must be `bool`, but this is `i64`
+main() {
+    count as int = 3;
+    if count {
+        print("есть");
+    }
+}

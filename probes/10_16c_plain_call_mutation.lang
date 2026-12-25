@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "original len after mutation-in-callee = 1"
+absorb(data as mut List<int>) {
+    data.push(42);
+}
+
+main() {
+    original as mut List<int> = [1];
+    absorb(original.copy());
+    print("original len after mutation-in-callee = {original.len()}");
+}

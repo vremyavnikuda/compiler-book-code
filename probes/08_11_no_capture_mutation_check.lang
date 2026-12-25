@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "an anonymous function cannot use `factor`"
+//@ stderr: contains "capture(factor)"
+main() {
+    factor as mut int = 3;
+    multiply as (int) as int =
+        (value as int) as int { value * factor };
+    factor = 100;
+    print("{multiply(10)}");
+}

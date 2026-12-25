@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "5 6 7 8 9 10"
+main() {
+    empty as int = 5;
+    present as int = 6;
+    within as int = 7;
+    contains as int = 8;
+    ok as int = 9;
+    failed as int = 10;
+    print("{empty} {present} {within} {contains} {ok} {failed}");
+}

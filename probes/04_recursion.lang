@@ -1,0 +1,19 @@
+//@ expect: run-pass
+factorial(n as uint) as uint {
+    if n <= 1 {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+fibonacci(n as int) as int {
+    if n < 2 {
+        return n;
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+main() {
+    print("factorial(6) = {factorial(6)}");
+    print("fibonacci(10) = {fibonacci(10)}");
+}

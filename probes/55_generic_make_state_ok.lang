@@ -1,0 +1,62 @@
+//@ stdout: contains "1 hi 2 bye\n"
+//@ stdout: contains "3 yes 4 ok\n"
+//@ stdout: contains "false false false false\n"
+
+struct Box<T> {
+    value as T;
+
+    make(v as T) as State {
+        State { value = v }
+    }
+}
+
+entity Object<T> {
+    value as T;
+
+    make(v as T) as State {
+        State { value = v }
+    }
+}
+
+accepted<T>(v as T, ok as bool) as ~T (requires(ok)) {
+    return v;
+}
+
+struct MaybeBox<T> {
+    value as T;
+
+    make(v as T, ok as bool) as ~State {
+        got as T = accepted(v, ok).or_return();
+        State { value = got }
+    }
+}
+
+entity MaybeObject<T> {
+    value as T;
+
+    make(v as T, ok as bool) as ~State {
+        got as T = v.when { |_| ok }.or_return();
+        State { value = got }
+    }
+}
+
+main() {
+    a as Box<int> = Box(1);
+    b as Box<string> = Box::<string>("hi");
+    c as Object<int> = Object(2);
+    d as Object<string> = Object::<string>("bye");
+    print("{a.value} {b.value} {c.value} {d.value}");
+
+    e as MaybeBox<int> = MaybeBox(3, true).or_stop("запись");
+    f as MaybeBox<string> = MaybeBox("yes", true).or_stop("запись");
+    g as MaybeObject<int> = MaybeObject(4, true).or_stop("объект");
+    h as MaybeObject<string> =
+        MaybeObject("ok", true).or_stop("объект");
+    print("{e.value} {f.value} {g.value} {h.value}");
+
+    i as bool = MaybeBox(5, false).then { |_| true }.or(false);
+    j as bool = MaybeBox("no", false).then { |_| true }.or(false);
+    k as bool = MaybeObject(6, false).then { |_| true }.or(false);
+    l as bool = MaybeObject("no", false).then { |_| true }.or(false);
+    print("{i} {j} {k} {l}");
+}

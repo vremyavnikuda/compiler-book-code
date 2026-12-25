@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "продуктовый код"
+main() {
+    print("продуктовый код");
+}
+
+test never_runs_in_production {
+    assert 1 == 2;
+}

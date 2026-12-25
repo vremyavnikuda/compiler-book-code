@@ -1,0 +1,4 @@
+//@ отвергается: unexpected symbol `@`
+main() {
+    @
+}

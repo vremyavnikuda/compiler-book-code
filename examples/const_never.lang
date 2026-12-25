@@ -1,0 +1,14 @@
+//@ отвергается: constant NEVER: not done in 200000 steps
+forever(n as int) as int (pure) {
+    m as mut int = n;
+    while m > 0 {
+        m = m + 1;
+    }
+    return m;
+}
+
+const NEVER as int = forever(1);
+
+main() {
+    print("{NEVER}");
+}

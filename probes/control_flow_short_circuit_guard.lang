@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "safe"
+main() {
+    n as int = 0;
+    if n != 0 && (10 / n) > 1 {
+        print("unsafe");
+    } else {
+        print("safe");
+    }
+}

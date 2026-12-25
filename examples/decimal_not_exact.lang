@@ -1,0 +1,5 @@
+//@ отвергается: the number is not exact
+main() {
+    a as decimal = 1.123456789012345678901234567890d;
+    print("{a}");
+}

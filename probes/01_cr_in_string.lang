@@ -1,0 +1,6 @@
+//@ expect: run-pass
+//@ stdout: contains "10"
+main() {
+    s as string = "linebreak";
+    print("{s.len()}");
+}

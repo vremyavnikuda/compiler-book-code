@@ -1,0 +1,23 @@
+//@ expect: check-fail
+//@ stderr: contains "E5029"
+struct Link<T> {
+    next as mut ~T;
+}
+
+struct Node {
+    value as int;
+    link as mut Link<Node>;
+}
+
+edit<T>(link as MutRef<Link<T>>) {
+    _r as MutRef<~T> = link.next.mut_ref();
+}
+
+main() {
+    n as mut Node = Node {
+        value = 1,
+        link = Link { next~ },
+    };
+    r as MutRef<Link<Node>> = n.link.mut_ref();
+    edit(r);
+}

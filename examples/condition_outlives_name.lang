@@ -1,0 +1,10 @@
+//@ отвергается: the check condition outlives the name `local`
+scenario slips {
+    outer as mut int = 1;
+    if true {
+        local as int = 1;
+        invariant local > 0;
+    }
+    outer = 2;
+    assert outer == 2;
+}

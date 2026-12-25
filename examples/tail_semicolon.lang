@@ -1,0 +1,8 @@
+//@ отвергается: remove it to return the value
+add(a as int, b as int) as int {
+    a + b;
+}
+
+main() {
+    print("{add(1, 2)}");
+}

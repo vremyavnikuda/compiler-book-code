@@ -1,0 +1,4 @@
+//@ отвергается: unterminated string literal
+main() {
+    print("забыли);
+}

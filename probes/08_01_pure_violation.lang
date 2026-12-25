@@ -1,0 +1,11 @@
+//@ expect: check-fail
+noisy(x as int) as int
+    (pure)
+{
+    print("side effect");
+    return x;
+}
+
+main() {
+    print("{noisy(5)}");
+}

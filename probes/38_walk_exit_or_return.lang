@@ -1,0 +1,15 @@
+//@ expect: run-fail
+//@ stderr: contains "CollectionModifiedDuringIteration: _n in xs"
+advance() as ~int {
+    xs as mut List<int> = [1];
+    missing as List<int> = [];
+    for _n in xs {
+        xs.push(2);
+        missing.first().or_return()~;
+    }
+    return 99;
+}
+
+main() {
+    print("{advance().or(-1)}");
+}

@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "hi 7 2 42"
+takes_str(s as string) as string { return s; }
+takes_uint(n as uint) as uint { return n + 1; }
+inc_fn(x as int) as int { return x + 1; }
+pick<T>(a as T, _b as T) as T { return a; }
+
+main() {
+    s as string = takes_str("hi");
+    u as uint = takes_uint(6);
+    a as int = inc_fn(1);
+    first as uint = 42;
+    second as uint = 7;
+    picked as uint = pick(first, second);
+    print("{s} {u} {a} {picked}");
+}

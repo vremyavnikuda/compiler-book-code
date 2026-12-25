@@ -1,0 +1,7 @@
+//@ expect: run-pass
+//@ stdout: contains "2"
+main() {
+    x as mut int = 10;
+    x &= 3;
+    print("{x}");
+}

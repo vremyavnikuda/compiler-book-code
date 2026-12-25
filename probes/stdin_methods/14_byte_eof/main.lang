@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "byte: empty"
+main() {
+    result as ~u8 = std::io::byte();
+    result.then { |byte|
+        print("unexpected: {byte}");
+    }.or_else {
+        print("byte: empty");
+    };
+}

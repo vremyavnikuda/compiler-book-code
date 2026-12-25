@@ -1,0 +1,7 @@
+//@ отвергается: `Span<i64>` cannot be inserted into a string
+main() {
+    arena(bytes(64), "т") { |a|
+        s as Span<int> = a.alloc(1);
+        print("{s}");
+    };
+}

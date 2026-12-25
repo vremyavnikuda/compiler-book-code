@@ -1,0 +1,9 @@
+//@ печатает: 42
+//@ авария: ArithmeticOverflow
+twice(n as int) as int {
+    return n + n;
+}
+main() {
+    print("{twice(21)}");
+    print("{twice(9223372036854775807)}");
+}

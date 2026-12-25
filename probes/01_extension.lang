@@ -1,0 +1,5 @@
+//@ expect: run-pass
+//@ stdout: contains "extension test"
+main() {
+    print("extension test");
+}

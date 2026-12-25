@@ -1,0 +1,12 @@
+//@ отвергается: effect `panic` is not declared
+divide(value as int) as int (panic) {
+    return 10 / value;
+}
+
+relay(value as int) as int (io) {
+    return divide(value);
+}
+
+main() {
+    print("{relay(2)}");
+}

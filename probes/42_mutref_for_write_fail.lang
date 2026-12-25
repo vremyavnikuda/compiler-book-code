@@ -1,0 +1,23 @@
+//@ expect: check-fail
+struct Box {
+    n as mut int;
+}
+
+change(xs as MutRef<List<Box>>) (pure) {
+    for item in xs {
+        item.n = 9;
+    }
+}
+
+write_item(b as MutRef<Box>) {
+    b.n = 9;
+}
+
+change2(xs as MutRef<List<Box>>) (pure) {
+    for item in xs {
+        write_item(item);
+    }
+}
+
+main() {
+}

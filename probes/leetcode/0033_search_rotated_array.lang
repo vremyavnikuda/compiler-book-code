@@ -1,0 +1,35 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 4"
+//@ stdout: contains "пример 2: -1"
+//@ stdout: contains "пример 3: -1"
+search(nums as List<int>, target as int) as int {
+    n as int = nums.len();
+    left as mut int = 0;
+    right as mut int = n - 1;
+    while left < right {
+        mid as int = (left + right) >> 1;
+        if nums[0] <= nums[mid] {
+            if nums[0] <= target && target <= nums[mid] {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        } else {
+            if nums[mid] < target && target <= nums[n - 1] {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+    }
+    if nums[left] == target {
+        return left;
+    }
+    return -1;
+}
+
+main() {
+    print("пример 1: {search([4, 5, 6, 7, 0, 1, 2], 0)}");
+    print("пример 2: {search([4, 5, 6, 7, 0, 1, 2], 3)}");
+    print("пример 3: {search([1], 0)}");
+}

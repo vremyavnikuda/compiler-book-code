@@ -1,0 +1,10 @@
+//@ отвергается: contract `idempotent`: call leaves a trace
+grow(xs as MutRef<List<int>>) (idempotent) {
+    xs.push(9);
+}
+
+main() {
+    a as mut List<int> = [1];
+    edit as MutRef<List<int>> = a.mut_ref();
+    grow(edit);
+}

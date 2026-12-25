@@ -1,0 +1,13 @@
+//@ expect: run-pass
+//@ stdout: contains "5 -1"
+cost(price as ~int, count as int) as ~int {
+    return price.then { |p|
+        c as ~int = count;
+        q as int = c.when { |v| v > 0 }.or_return();
+        p / q
+    };
+}
+
+main() {
+    print("{cost(10, 2).or(0)} {cost(10, 0).or(-1)}");
+}

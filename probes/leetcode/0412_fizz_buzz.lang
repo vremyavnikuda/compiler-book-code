@@ -1,0 +1,25 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: [\"1\", \"2\", \"Fizz\"]"
+//@ stdout: contains "пример 2: [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]"
+//@ stdout: contains "пример 3: [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\"]"
+fizz_buzz(n as int) as List<string> {
+    out as mut List<string> = [];
+    for i in 1..n + 1 {
+        if i % 15 == 0 {
+            out.push("FizzBuzz");
+        } else if i % 3 == 0 {
+            out.push("Fizz");
+        } else if i % 5 == 0 {
+            out.push("Buzz");
+        } else {
+            out.push("{i}");
+        }
+    }
+    return out;
+}
+
+main() {
+    print("пример 1: {fizz_buzz(3)}");
+    print("пример 2: {fizz_buzz(5)}");
+    print("пример 3: {fizz_buzz(15)}");
+}

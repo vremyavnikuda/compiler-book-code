@@ -1,0 +1,19 @@
+//@ expect: run-pass
+//@ stdout: contains "Анна"
+//@ stdout: contains "Вера"
+main() {
+    n as mut Map<int, string> = Map();
+    n.put(1, "Анна");
+    al as mut Map<int, string> = Map();
+    al.put(2, "Вера");
+    ids as List<int> = [1, 2, 3];
+    for id in ids {
+        names as Ref<Map<int, string>> = n.ref();
+        aliases as Ref<Map<int, string>> = al.ref();
+        shown as Ref<string> = names.get(id).or(aliases.get(id).or("?"));
+        if shown == "?" {
+            continue;
+        }
+        print("{shown}");
+    }
+}

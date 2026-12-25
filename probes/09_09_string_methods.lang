@@ -1,0 +1,49 @@
+//@ expect: run-pass
+//@ stdout: contains "slice = add"
+//@ stdout: contains "join = :a::b:"
+use std::text;
+
+main() {
+    input as string = "  add banana  ";
+    raw as Ref<string> = input.ref();
+    assert text::starts_with(raw, "  add");
+    assert text::ends_with(raw, "  ");
+    assert text::contains(raw, "banana");
+    assert !text::contains(raw, "pear");
+    assert text::trim_start(raw) == "add banana  ";
+    assert text::trim_end(raw) == "  add banana";
+
+    trimmed as string = text::trim(raw);
+    v as Ref<string> = trimmed.ref();
+    assert trimmed == "add banana";
+    prefix as ~string = text::strip_prefix(v, "add ");
+    suffix as ~string = text::strip_suffix(v, " banana");
+    assert prefix.or_stop("префикс") == "banana";
+    assert suffix.or_stop("суффикс") == "add";
+    assert text::strip_prefix(v, "miss").or("нет") == "нет";
+    part as ~string = text::slice(v, 0, 3);
+    shown as string = part.or_stop("срез");
+    print("slice = {shown}");
+    assert text::byte_at(v, 0).or(0) == 97;
+    assert text::char_at(v, 0).or('?') == 'a';
+    assert text::ascii_upper(v) == "ADD BANANA";
+    assert text::ascii_lower("ADD BANANA") == trimmed;
+
+    parts as List<string> = text::split(",a,,b,", ",");
+    assert parts.len() == 5;
+    items as Ref<List<string>> = parts.ref();
+    joined as string = text::join(items, ":");
+    print("join = {joined}");
+    assert text::split("", ",").len() == 1;
+    assert text::split("", "").len() == 0;
+    assert text::split("Ж💡", "").len() == 2;
+    assert text::slice("Ж", 1, 1).or("граница") == "граница";
+    assert text::slice("Ж", 2, 2).or("граница") == "";
+    assert text::replace("aaa", "aa", "x") == "xa";
+    assert text::replace("Ж💡", "", "-") == "-Ж-💡-";
+    assert text::repeat("Ж", 2).or_stop("повтор") == "ЖЖ";
+    assert text::repeat("Ж", -1).or("нет") == "нет";
+    assert text::concat("Ж", "💡") == "Ж💡";
+    assert text::trim("\u{85}\u{2009}a\u{3000}") == "a";
+    assert text::trim("\u{200B}\u{FEFF}\0") == "\u{200B}\u{FEFF}\0";
+}

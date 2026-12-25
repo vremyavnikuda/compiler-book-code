@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "1 2"
+use a;
+use b;
+
+main() {
+    print("{a::first()} {b::parse("z")}");
+}

@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "E5015"
+take(p as *List<int>) as List<int> {
+    return *p;
+}
+
+main() {
+    xs as List<int> = [1, 2];
+    ys as List<int> = take(&xs);
+    print(ys);
+}

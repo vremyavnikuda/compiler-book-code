@@ -1,0 +1,10 @@
+//@ expect: run-pass
+main() {
+    a as u8 = 12;
+    b as u8 = 10;
+    print("and = {a & b}");
+    print("or = {a | b}");
+    print("xor = {a ^ b}");
+    print("shl = {a << 2}");
+    print("shr = {a >> 2}");
+}

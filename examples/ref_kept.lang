@@ -1,0 +1,12 @@
+//@ отвергается: a reference does not leave its block
+struct Rect {
+    width as mut int;
+    height as mut int;
+}
+
+struct Window {
+    frame as Ref<Rect>;
+}
+
+main() {
+}

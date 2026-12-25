@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "expected `(`, found name `DbError`"
+//@ stderr: contains "|"
+context DbError {
+    operation as string;
+    password as string = redact;
+}
+
+main() {
+}

@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "слово19"
+name(n as int) as string {
+    return "слово{n}";
+}
+
+main() {
+    arena(bytes(240), "много") { |a|
+        i as mut int = 0;
+        while i < 20 {
+            w as Span<string> = a.alloc(name(i));
+            print(w.get(0).or("?"));
+            i = i + 1;
+        }
+    };
+}

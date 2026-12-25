@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdin: "A"
+//@ stdout: contains "function byte: 65"
+use std::io;
+
+main() {
+    result as ~u8 = io::byte();
+    result.then { |byte|
+        print("function byte: {byte}");
+    };
+}

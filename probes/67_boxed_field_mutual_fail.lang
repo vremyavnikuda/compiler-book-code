@@ -1,0 +1,13 @@
+//@ expect: check-fail
+//@ stderr: contains "E5029"
+struct A {
+    b as mut ~B;
+}
+struct B {
+    a as mut ~A;
+}
+main() {
+    b as B = B { a~ };
+    a as A = A { b = b };
+    r as MutRef<~B> = a.b.mut_ref();
+}

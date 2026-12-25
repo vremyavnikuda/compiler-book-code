@@ -1,0 +1,16 @@
+//@ expect: run-pass
+main() {
+    price as decimal = 9.99d;
+    quantity as decimal = 4.00d;
+
+    total as decimal = price * quantity;
+    print("total = {total}");
+
+    balance as mut decimal = 100.00d;
+    balance = balance - 34.50d;
+    print("balance = {balance}");
+
+    if balance > 50.00d {
+        print("enough funds");
+    }
+}

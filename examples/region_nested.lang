@@ -1,0 +1,10 @@
+//@ печатает: наружу 3
+main() {
+    out as int = arena(bytes(64), "внешняя") { |a|
+        mid as int = arena(bytes(32), "внутренняя") { |b|
+            1 + 1
+        };
+        mid + 1
+    };
+    print("наружу {out}");
+}

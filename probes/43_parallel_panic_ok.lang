@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "5"
+step(n as int) as int (parallel, panic) {
+    return n + 1;
+}
+
+main() {
+    print(step(4));
+}

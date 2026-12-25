@@ -1,0 +1,9 @@
+//@ stdout: contains "abc"
+same(s as string) as string (no_alloc) {
+    kept as string = s;
+    return kept;
+}
+
+main() {
+    print("{same("abc")}");
+}

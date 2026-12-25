@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "is_finite = true"
+use std::math;
+
+main() {
+    w as float = 1.0;
+    print("is_finite = {math::is_finite_f64(w)}");
+}

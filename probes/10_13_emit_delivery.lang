@@ -1,0 +1,41 @@
+//@ expect: run-pass
+//@ stdout: contains "count = 5 logged = 5"
+cell Log {
+    seen as mut int = 0;
+
+    bump_seen(amount as int) mut {
+        state.seen = state.seen + amount;
+    }
+
+    current() as int {
+        return state.seen;
+    }
+}
+
+cell Logger {
+    count as mut int = 0;
+    log as Addr<Log>;
+
+    make(l as Addr<Log>) as State {
+        State { log = l }
+    }
+
+    atomic record(amount as int) as int mut {
+        state.count = state.count + amount;
+        emit state.log.bump_seen(amount);
+        return amount;
+    }
+
+    current() as int {
+        return state.count;
+    }
+}
+
+main() {
+    log as Cell<Log> = create Log();
+    l as Cell<Logger> = create Logger(&log);
+    l.ask().record(5)~;
+    count as int = l.ask().current();
+    logged as int = log.ask().current();
+    print("count = {count} logged = {logged}");
+}

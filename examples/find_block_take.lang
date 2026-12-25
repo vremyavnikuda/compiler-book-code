@@ -1,0 +1,15 @@
+//@ отвергается: value was moved; name still needed
+mk() as ~string {
+    return "корень";
+}
+
+no() as bool {
+    return false;
+}
+
+main() {
+    m as ~string = mk();
+    xs as List<string> = ["левая", "правая"];
+    r as ~string = xs.find[v](m.then { |w| no() }.or(false));
+    print(r.or("пусто"));
+}

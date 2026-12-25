@@ -1,0 +1,4 @@
+//@ отвергается: `f64` cannot be a map key
+main() {
+    values as mut Map<float, int> = Map();
+}

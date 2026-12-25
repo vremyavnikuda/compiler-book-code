@@ -1,0 +1,5 @@
+//@ отвергается: function `zzz` is not declared
+main() {
+    zzz("а");
+    print();
+}

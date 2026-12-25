@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "lang"
+//@ stdout: contains "strasse"
+use std::text;
+
+main() {
+    input as string = "Lang";
+    v as Ref<string> = input.ref();
+    print(text::case_fold(v));
+    print(text::case_fold("Straße"));
+}

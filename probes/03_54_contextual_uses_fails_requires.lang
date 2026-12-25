@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "1 2 3"
+main() {
+    uses as int = 1;
+    fails as int = 2;
+    requires as int = 3;
+    print("{uses} {fails} {requires}");
+}

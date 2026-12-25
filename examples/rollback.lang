@@ -1,0 +1,20 @@
+//@ печатает: открыли
+//@ печатает: откат: R1012 Rejected: не прошло: c > 0 — examples/rollback.lang:11
+//@ печатает: -1
+//@ печатает: открыли
+//@ печатает: 6
+step(count as int) as ~int {
+    print("открыли");
+    ~{
+        print("откат: {~}");
+    }
+    checked as int = count.when { |c| c > 0 }.or_return();
+    return checked * 2;
+}
+
+main() {
+    zero as int = 0;
+    print("{step(zero).or(-1)}");
+    three as int = 3;
+    print("{step(three).or(-1)}");
+}

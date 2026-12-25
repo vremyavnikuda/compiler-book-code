@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "the function must return `Counter`"
+entity Counter {
+    n as int;
+
+    make() as State {
+        return;
+    }
+}
+
+main() {
+    c as Counter = Counter();
+    print("{c.n}");
+}

@@ -1,0 +1,22 @@
+//@ печатает: положили 42
+//@ печатает: слотов 4
+//@ печатает: на месте 1: 7
+//@ печатает: арены больше нет
+main() {
+    arena(bytes(64), "разбор") { |a|
+        item as Span<int> = a.alloc(42);
+        v as ~int = item.get(0);
+        v.then { |value|
+            print("положили {value}");
+        };
+
+        buf as MutSpan<int> = a.alloc_zeroed(4);
+        buf.set(1, 7)~;
+        print("слотов {buf.len}");
+        b1 as ~int = buf.get(1);
+        b1.then { |x|
+            print("на месте 1: {x}");
+        };
+    };
+    print("арены больше нет");
+}

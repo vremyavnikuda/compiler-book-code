@@ -1,0 +1,7 @@
+//@ отвергается: a range or a list can be walked, but this is `string`
+main() {
+    word as string = "привет";
+    for letter in word {
+        print(letter);
+    }
+}

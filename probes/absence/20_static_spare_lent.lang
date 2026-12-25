@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "E5020"
+//@ stderr: contains "is lent to `found`"
+main() {
+    m as mut Map<int, string> = Map();
+    m.put(1, "Анна");
+    names as Ref<Map<int, string>> = m.ref();
+    found as Ref<string> = names.get(2).or("нет");
+    m.put(2, "Вера");
+    print("{found}");
+}

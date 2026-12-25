@@ -1,0 +1,7 @@
+public parse(_s as string) as int {
+    return 1;
+}
+
+private hidden() as int {
+    return 2;
+}

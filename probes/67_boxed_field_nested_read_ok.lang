@@ -1,0 +1,42 @@
+//@ expect: run-pass
+//@ stdout: contains "0"
+//@ stdout: contains "3"
+struct Node {
+    value as int;
+    next as mut ~Node;
+}
+
+show_mut(r as MutRef<Node>) {
+    print("{r.next?.next?.value.or(0)}");
+}
+
+show_ref(r as Ref<Node>) {
+    print("{r.next?.next?.value.or(0)}");
+}
+
+main() {
+    a as mut Node = Node { value = 1, next~ };
+    am as MutRef<Node> = a.mut_ref();
+    show_mut(am);
+    ar as Ref<Node> = a.ref();
+    show_ref(ar);
+    b as mut Node = Node {
+        value = 1,
+        next = Node { value = 2, next~ },
+    };
+    bm as MutRef<Node> = b.mut_ref();
+    show_mut(bm);
+    br as Ref<Node> = b.ref();
+    show_ref(br);
+    c as mut Node = Node {
+        value = 1,
+        next = Node {
+            value = 2,
+            next = Node { value = 3, next~ },
+        },
+    };
+    cm as MutRef<Node> = c.mut_ref();
+    show_mut(cm);
+    cr as Ref<Node> = c.ref();
+    show_ref(cr);
+}

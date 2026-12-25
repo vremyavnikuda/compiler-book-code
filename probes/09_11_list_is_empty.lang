@@ -1,0 +1,7 @@
+//@ expect: run-pass
+main() {
+    xs as mut List<int> = [];
+    print("is_empty(empty) = {xs.is_empty()}");
+    xs.push(1);
+    print("is_empty(has 1) = {xs.is_empty()}");
+}

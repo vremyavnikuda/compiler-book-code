@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "hi4"
+use app::utils;
+
+const GREETING as string = "hi";
+
+main() {
+    x as int = utils::double(2);
+    print("{GREETING}{x}");
+}

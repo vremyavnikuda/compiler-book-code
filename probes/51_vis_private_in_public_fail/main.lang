@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "E8009"
+use lib;
+
+main() {
+    print("{lib::ok()}");
+}

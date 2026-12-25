@@ -1,0 +1,20 @@
+//@ expect: run-pass
+//@ stdout: contains "count after post = 2"
+cell C {
+    n as mut int = 0;
+
+    bump(x as int) mut (panic) {
+        state.n += x;
+    }
+
+    get() as int (pure) {
+        return state.n;
+    }
+}
+
+main() {
+    c as Cell<C> = create C();
+    c.post().bump(2);
+    v as int = c.ask().get();
+    print("count after post = {v}");
+}

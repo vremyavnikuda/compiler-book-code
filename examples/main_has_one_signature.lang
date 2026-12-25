@@ -1,0 +1,4 @@
+//@ отвергается: `main` has one signature: `main() { ... }`
+main() as int {
+    return 0;
+}

@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "x = 42"
+use pkg::sub::tools;
+
+main() {
+    x as int = tools::double(21);
+    print("x = {x}");
+}

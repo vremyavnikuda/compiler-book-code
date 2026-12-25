@@ -1,0 +1,12 @@
+//@ отвергается: `Outcome` was removed
+enum ReadError {
+    NotFound
+}
+
+give() as Outcome<int ! ReadError> {
+    return 1;
+}
+
+main() {
+    print("{give()}");
+}

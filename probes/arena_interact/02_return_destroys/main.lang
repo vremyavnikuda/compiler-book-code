@@ -1,0 +1,15 @@
+//@ expect: run-pass
+//@ stdout: contains "got: 10"
+double_it(x as int) as int (alloc, panic) {
+    arena(bytes(16), "t") { |a|
+        s as Span<int> = a.alloc(x);
+        s~;
+        return x * 2;
+    };
+    return 0;
+}
+
+main() {
+    v as int = double_it(5);
+    print("got: {v}");
+}

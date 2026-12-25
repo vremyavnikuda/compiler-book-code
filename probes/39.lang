@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "expected type name, found `&`"
+main(){
+    a as int = 10;
+    b as &int = &a;
+    print(b);
+}

@@ -1,0 +1,42 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: true"
+//@ stdout: contains "пример 2: true"
+//@ stdout: contains "пример 3: false"
+//@ stdout: contains "пример 4: true"
+//@ stdout: contains "пример 5: false"
+valid(s as List<char>) as bool {
+    pair as mut Map<char, char> = Map();
+    pair['('] = ')';
+    pair['['] = ']';
+    pair['{'] = '}';
+    stack as mut List<char> = [];
+    top as mut int = 0;
+    for i in 0..s.len() {
+        c as char = s[i];
+        if c within pair {
+            if top < stack.len() {
+                stack[top] = pair[c];
+            } else {
+                stack.push(pair[c]);
+            }
+            top = top + 1;
+        } else {
+            if top == 0 {
+                return false;
+            }
+            top = top - 1;
+            if stack[top] != c {
+                return false;
+            }
+        }
+    }
+    return top == 0;
+}
+
+main() {
+    print("пример 1: {valid(['(', ')'])}");
+    print("пример 2: {valid(['(', ')', '[', ']', '{', '}'])}");
+    print("пример 3: {valid(['(', ']'])}");
+    print("пример 4: {valid(['(', '[', ']', ')'])}");
+    print("пример 5: {valid(['(', '[', ')', ']'])}");
+}

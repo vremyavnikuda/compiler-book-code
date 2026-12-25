@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "[[1, 1], [2]]"
+main() {
+    rows as mut List<List<int>> = [[1, 2], [3]];
+    for n in rows[0] {
+        print(n);
+        rows[1] = [n];
+    }
+    rows[0][1] = 1;
+    print(rows);
+}

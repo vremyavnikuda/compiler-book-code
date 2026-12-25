@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "2 3 4"
+pure_fn(x as int) as int (pure) {
+    return x + 1;
+}
+
+give() as ((int) as int) {
+    return pure_fn;
+}
+
+main() {
+    fn_pure as (int) as int (pure) = pure_fn;
+    fn_plain as (int) as int = pure_fn;
+    g as (int) as int = give();
+    print("{fn_pure(1)} {fn_plain(2)} {g(3)}");
+}

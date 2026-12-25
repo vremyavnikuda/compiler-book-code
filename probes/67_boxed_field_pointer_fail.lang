@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "E5029"
+struct Node {
+    value as int;
+    next as mut ~Node;
+}
+main() {
+    tail as Node = Node { value = 2, next~ };
+    head as mut Node = Node { value = 1, next = tail };
+    p as *~Node = &head.next;
+    q as *mut ~Node = &mut head.next;
+}

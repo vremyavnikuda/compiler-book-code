@@ -1,0 +1,84 @@
+enum UserStatus {
+    Active,
+    Blocked,
+    Deleted
+}
+
+struct Address {
+    city as string;
+    street as string;
+    house as uint;
+}
+
+entity User {
+    id as uint;
+    name as mut string;
+    status as UserStatus;
+    address as ~Address;
+
+    make(id as uint, name as string) as State {
+        State {
+            id = id,
+            name = name,
+            status = UserStatus::Active,
+            address~,
+        }
+    }
+
+    rename(name as string) mut {
+        state.name = name;
+    }
+
+    display() as string {
+        return "User({state.id}, {state.name}, {state.status})";
+    }
+}
+
+cell Database {
+    users as mut Map<uint, string> = Map();
+    next_id as mut uint = 1;
+
+    add(name as string) as uint mut {
+        id as uint = state.next_id;
+        state.users.put(id, name);
+        state.next_id = id + 1;
+        return id;
+    }
+
+    load(id as uint) as ~string {
+        v as Ref<Map<uint, string>> = state.users.ref();
+        return v.get(id).then { |s| s.copy() };
+    }
+}
+
+describe_status(status as UserStatus) as string (pure) {
+    return match status {
+        UserStatus::Active  => "active",
+        UserStatus::Blocked => "blocked",
+        UserStatus::Deleted => "deleted",
+    };
+}
+
+register_user(db as Addr<Database>, name as string) as uint {
+    return db.ask().add(name);
+}
+
+find_user(db as Addr<Database>, id as uint) as ~User {
+    loaded as ~string = db.ask().load(id);
+    return loaded.then { |name|
+        User(id, name)
+    };
+}
+
+main() {
+    db as Cell<Database> = create Database();
+    id as uint = register_user(&db, "Alice");
+    print("created user id = {id}");
+    user as ~User = find_user(&db, id);
+    user.then { |found|
+        print("loaded: {found.display()}");
+        print("status: {describe_status(found.status)}");
+    }.or_else {
+        print("not found");
+    };
+}

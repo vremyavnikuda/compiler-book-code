@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "body allocates memory"
+scan() as ~(~string) (no_alloc) {
+    return std::io::line(bytes(16));
+}
+
+main() {
+    n as int = match scan() {
+        s as string => { print(s); 1 },
+        bad as ~string => { print("bad"); 2 },
+        ~ => 0,
+    };
+    print("{n}");
+}

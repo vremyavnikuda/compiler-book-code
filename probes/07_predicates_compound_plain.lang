@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "plain and works"
+main() {
+    a as bool = true;
+    b as bool = false;
+    if a && !b {
+        print("plain and works");
+    }
+}

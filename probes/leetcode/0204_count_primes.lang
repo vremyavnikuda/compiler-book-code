@@ -1,0 +1,30 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 4"
+//@ stdout: contains "пример 2: 0"
+//@ stdout: contains "пример 3: 0"
+//@ stdout: contains "до десяти тысяч: 1229"
+count_primes(n as int) as int {
+    prime as mut List<bool> = [];
+    for _i in 0..n {
+        prime.push(true);
+    }
+    count as mut int = 0;
+    for i in 2..n {
+        if prime[i] {
+            count = count + 1;
+            j as mut int = i + i;
+            while j < n {
+                prime[j] = false;
+                j = j + i;
+            }
+        }
+    }
+    return count;
+}
+
+main() {
+    print("пример 1: {count_primes(10)}");
+    print("пример 2: {count_primes(0)}");
+    print("пример 3: {count_primes(1)}");
+    print("до десяти тысяч: {count_primes(10000)}");
+}

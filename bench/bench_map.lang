@@ -1,0 +1,11 @@
+main() {
+    cfg as mut Map<string, int> = Map();
+    for i in 1..8000 {
+        cfg.put("key{i}", i);
+    }
+    total as mut int = 0;
+    for _k in 1..60000 {
+        total = total + cfg.get("key300").or(0);
+    }
+    print("{total}");
+}

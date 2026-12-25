@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "expected `)`, found name `io`"
+//@ stderr: contains "|"
+process(x as int) as int
+    (uses io.stdout, fails ProcessError)
+{
+    return x;
+}
+
+main() {
+    print("{process(1)}");
+}

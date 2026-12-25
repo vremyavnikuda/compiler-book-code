@@ -1,0 +1,5 @@
+//@ expect: check-fail
+//@ stderr: contains "`main` has one signature"
+main<T>() {
+    print("entered");
+}

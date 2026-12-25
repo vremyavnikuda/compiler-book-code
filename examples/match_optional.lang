@@ -1,0 +1,14 @@
+//@ печатает: есть 7
+//@ печатает: пусто
+main() {
+    found as ~int = 7;
+    nothing as List<int> = [];
+    none as ~int = nothing.first();
+
+    print("{describe(found)}");
+    print("{describe(none)}");
+}
+
+describe(value as ~int) as string {
+    return value.then { |v| "есть {v}" }.or("пусто");
+}

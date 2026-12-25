@@ -1,0 +1,7 @@
+//@ отвергается: the replacement has type `string`, but `i64` is needed
+main() {
+    nothing as List<int> = [];
+    a as ~int = nothing.first();
+    n as int = a.or_else { "{~}" };
+    print("{n}");
+}

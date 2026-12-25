@@ -1,0 +1,13 @@
+//@ печатает: 2
+main() {
+    print("{first_even()}");
+}
+
+first_even() as int {
+    for i in 1..10 {
+        if i % 2 == 0 {
+            return i;
+        }
+    }
+    return 0;
+}

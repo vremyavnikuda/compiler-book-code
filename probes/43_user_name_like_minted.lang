@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "3 2.50"
+main() {
+    place as string = "дом";
+    walk as List<string> = ["a", "bb"];
+    parked as decimal = 2.5d;
+    branch as int = 1;
+    for w in walk {
+        print("{w} {place} {parked} {branch}");
+    }
+    print("{place.len()} {parked}");
+}

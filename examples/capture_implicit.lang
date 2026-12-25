@@ -1,0 +1,6 @@
+//@ отвергается: an anonymous function cannot use `factor`
+main() {
+    factor as int = 3;
+    scale as (int) as int = (x as int) as int { x * factor };
+    print("{scale(2)}");
+}

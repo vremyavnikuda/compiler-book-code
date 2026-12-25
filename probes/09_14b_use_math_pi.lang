@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "math.lang was not found"
+use math;
+
+main() {
+    p as float = math.pi;
+    print("pi = {p}");
+}

@@ -1,0 +1,14 @@
+//@ отвергается: constant BIG: ArithmeticOverflow
+twice(n as i8) as i8 (pure) {
+    return n + n;
+}
+
+const BIG as i8 = twice(100);
+
+test fine {
+    assert true;
+}
+
+main() {
+    print("{BIG}");
+}

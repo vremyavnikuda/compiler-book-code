@@ -1,0 +1,30 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: [\"((()))\", \"(()())\", \"(())()\", \"()(())\", \"()()()\"]"
+//@ stdout: contains "пример 2: [\"()\"]"
+entity Found {
+    all as mut List<string> = [];
+}
+
+dfs(found as MutRef<Found>, n as int, open as int, close as int, t as string) {
+    if open > n || close > n || open < close {
+        return;
+    }
+    if open == n && close == n {
+        found.all.push(t);
+        return;
+    }
+    dfs(found, n, open + 1, close, "{t}(");
+    dfs(found, n, open, close + 1, "{t})");
+}
+
+generate(n as int) as List<string> {
+    found as mut Found = Found {};
+    edit as MutRef<Found> = found.mut_ref();
+    dfs(edit, n, 0, 0, "");
+    return found.all;
+}
+
+main() {
+    print("пример 1: {generate(3)}");
+    print("пример 2: {generate(1)}");
+}

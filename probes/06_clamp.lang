@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "clamp = -10"
+use std::math;
+
+main() {
+    a as int = -42;
+    print("clamp = {math::clamp_i64(a, -10, 10).or(0)}");
+}

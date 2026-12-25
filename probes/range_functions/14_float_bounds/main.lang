@@ -1,0 +1,5 @@
+//@ expect: check-fail
+//@ stderr: contains "unknown type `Range<float>`"
+main() {
+    values as Range<float> = 0.0..1.0;
+}

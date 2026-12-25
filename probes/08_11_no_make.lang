@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "`User` has no constructor"
+entity User {
+    id as uint;
+}
+main() {
+    u as User = User();
+    print("{u.id}");
+}

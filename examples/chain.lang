@@ -1,0 +1,6 @@
+//@ печатает: true
+main() {
+    i as int = 5;
+    n as int = 9;
+    print("{0 <= i < n}");
+}

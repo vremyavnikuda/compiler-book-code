@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "cannot be inserted into a string"
+main() {
+    arena(bytes(16), "t") { |a|
+        buf as MutSpan<u8> = a.alloc_zeroed(4);
+        print("{buf}");
+    };
+}

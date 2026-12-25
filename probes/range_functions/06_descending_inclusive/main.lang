@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "descending inclusive: 0"
+main() {
+    count as mut int = 0;
+    for value in 10..1 {
+        count += value;
+    }
+    print("descending inclusive: {count}");
+}

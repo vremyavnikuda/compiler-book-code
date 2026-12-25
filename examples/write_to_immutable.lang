@@ -1,0 +1,5 @@
+//@ отвергается: `count` cannot be written: declared without `mut`
+main() {
+    count as int = 0;
+    count = 1;
+}

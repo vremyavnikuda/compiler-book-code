@@ -1,0 +1,145 @@
+//@ expect: run-pass
+//@ stdout: contains "bag=45 37\n"
+//@ stdout: contains "dead=7\n"
+use std::pool;
+
+struct Item {
+    v as string;
+}
+
+entity Node {
+    value as mut int;
+}
+
+enum Bag {
+    Data(
+        n as int,
+        s as string,
+        xs as List<int>,
+        ys as List<string>,
+        items as List<Item>,
+        m as Map<string, int>,
+        t as Map<string, string>,
+        ol as ~List<int>,
+        om as ~Map<string, string>,
+        os as ~string,
+        node as Node,
+        pl as pool::Pool<int>,
+    ),
+    Empty,
+}
+
+enum Dead {
+    Data(xs as List<string>, m as Map<string, string>, s as string),
+    Zero,
+}
+
+main() {
+    p0 as pool::Pool<int> = pool::Pool();
+    m0 as mut Map<string, int> = Map();
+    m0.put("q", 4);
+    t0 as mut Map<string, string> = Map();
+    t0.put("{1}k", "{2}v");
+    m1 as mut Map<string, string> = Map();
+    m1.put("a", "b");
+    e as mut Bag = Bag::Data {
+        n = 7,
+        s = "{3}ab",
+        xs = [1, 2],
+        ys = ["{4}cd"],
+        items = [
+            Item {
+                v = "{5}ef",
+            },
+        ],
+        m = m0,
+        t = t0,
+        ol = [3, 4],
+        om = m1,
+        os = "{6}gh",
+        node = Node {
+            value = 1,
+        },
+        pl = p0,
+    };
+    r as MutRef<Bag> = e.mut_ref();
+    key as string = "{1}k";
+    u as int = match r {
+        Bag::Data(n, s, xs, ys, items, m, t, ol, om, os, node, pl) => {
+            s = "{7}ij";
+            xs.push(3);
+            xs[0] = 9;
+            p as int = xs.pop().or(0);
+            ys.push("{8}kl");
+            p2 as ~string = ys.pop();
+            iv as int = items[0].v.len();
+            items.push(
+                Item {
+                    v = "{9}mn",
+                },
+            );
+            m.put("q", 44);
+            m.put("r", 5);
+            t.put("{1}k", "{2}w");
+            olv as int = ol.then { |l|
+                l.len()
+            }.or(0);
+            omv as int = om.then { |mp|
+                mp.len()
+            }.or(0);
+            os = "{10}op";
+            osv as int = os.then { |x|
+                x.len()
+            }.or(0);
+            p2v as int = p2.then { |x|
+                x.len()
+            }.or(0);
+            node.value = 8;
+            pl.insert(9).or_stop("i");
+            view as Ref<string> = t.get(key).or("-");
+            n + s.len() + xs.len() + ys.len() + items.len()
+                + m.len() + t.len() + olv + omv + osv + p2v + iv
+                + node.value + pl.len() + view.len() + p
+        },
+        Bag::Empty => 0,
+    };
+    tv as Ref<Bag> = e.ref();
+    rv as int = match tv {
+        Bag::Data(n, s, xs, ys, items, m, t, ol, om, os, node, pl) => {
+            rv_ol as int = ol.then { |x|
+                x.len()
+            }.or(0);
+            rv_om as int = om.then { |x|
+                x.len()
+            }.or(0);
+            rv_os as int = os.then { |x|
+                x.len()
+            }.or(0);
+            rv_item as int = items[0].v.len();
+            rv_sum as int = xs.len() + ys.len() + items.len()
+                + m.len() + t.len() + s.len() + rv_ol + rv_om
+                + rv_os + rv_item + node.value + pl.len();
+            n + rv_sum
+        },
+        Bag::Empty => 0,
+    };
+    print("bag={u} {rv}");
+    m2 as mut Map<string, string> = Map();
+    m2.put("{11}a", "{12}b");
+    d as mut Dead = Dead::Data {
+        xs = ["{13}cd"],
+        m = m2,
+        s = "{14}ef",
+    };
+    dr as MutRef<Dead> = d.mut_ref();
+    dead as int = match dr {
+        Dead::Data(xs, m, s) => {
+            xs.push("{15}gh");
+            m.put("{11}a", "{12}c");
+            s = "{16}ij";
+            xs.len() + m.len() + s.len()
+        },
+        Dead::Zero => 0,
+    };
+    print("dead={dead}");
+}

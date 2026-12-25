@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "E8017"
+use lib;
+
+main() {
+    print("{open()}");
+}

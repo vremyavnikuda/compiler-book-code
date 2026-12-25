@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdin: "A"
+//@ stdout: contains "large bound: 1 65"
+main() {
+    result as ~List<u8> = std::io::chunk(bytes(9223372036854775807));
+    result.then { |data|
+        first as ~u8 = data.at(0);
+        first.then { |byte|
+            print("large bound: {data.len()} {byte}");
+        };
+    };
+}

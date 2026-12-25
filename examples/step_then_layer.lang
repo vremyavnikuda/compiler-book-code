@@ -1,0 +1,14 @@
+//@ печатает: 4
+//@ печатает: -1
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    a as ~int = 8;
+    b as ~int = a.then { |v| half(v) };
+    print("{b.or(-1)}");
+
+    c as ~int = a.then { |v| half(v + 1) };
+    print("{c.or(-1)}");
+}

@@ -1,0 +1,9 @@
+//@ отвергается: the absence is thrown away
+half(n as int) as ~int (requires(n % 2 == 0)) {
+    return n / 2;
+}
+
+main() {
+    half(4);
+    print("посчитали");
+}

@@ -1,0 +1,21 @@
+//@ печатает: 5
+//@ печатает: 0
+//@ печатает: сюда дошли
+divide(a as int, b as int) as ~int (requires(b != 0)) {
+    return a / b;
+}
+
+safe(a as int, b as int) as int {
+    return divide(a, b).or(0);
+}
+
+strict(a as int, b as int) as ~int {
+    return divide(a, b).or_return();
+}
+
+main() {
+    print("{safe(10, 2)}");
+    print("{safe(10, 0)}");
+    strict(1, 0)~;
+    print("сюда дошли");
+}

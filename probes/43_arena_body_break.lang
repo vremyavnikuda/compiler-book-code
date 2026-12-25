@@ -1,0 +1,8 @@
+//@ stdout: contains "вышли"
+main() {
+    for i in 0..2 {
+        arena(bytes(8), "x") { |a| break; };
+        print("{i}");
+    }
+    print("вышли");
+}

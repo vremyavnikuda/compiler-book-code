@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "1 -1 1"
+main() {
+    a as int = 7 % 3;
+    b as int = -7 % 3;
+    c as int = 7 % -3;
+    print("{a} {b} {c}");
+}

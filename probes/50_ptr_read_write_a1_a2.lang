@@ -1,0 +1,18 @@
+//@ expect: run-pass
+//@ stdout: contains "42"
+//@ stdout: contains "zero 0"
+show(p as *int) as int {
+    return *p;
+}
+
+zero(p as *mut int) {
+    *p = 0;
+}
+
+main() {
+    n as int = 42;
+    print(show(&n));
+    m as mut int = 7;
+    zero(&mut m);
+    print("zero {m}");
+}

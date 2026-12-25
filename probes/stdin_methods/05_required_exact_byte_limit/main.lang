@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdin: "Жa\n"
+//@ stdout: contains "exact: Жa"
+main() {
+    match std::io::line(bytes(3)) {
+        line as string => {
+            print("exact: {line}");
+        },
+        _ => {}
+    };
+}

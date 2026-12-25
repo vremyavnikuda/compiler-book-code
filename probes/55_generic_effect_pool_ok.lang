@@ -1,0 +1,38 @@
+//@ stdout: contains "7"
+//@ stdout: contains "value 7"
+use std::pool;
+
+struct Node {
+    value as int;
+}
+
+show(n as Ref<Node>) as int (pure) {
+    return n.value;
+}
+
+look(
+    pool as Ref<pool::Pool<Node>>, h as pool::Handle<Node>,
+) as int (panic) {
+    return pool::inspect(pool, h, show).or_stop("look");
+}
+
+tell(n as Ref<Node>) as int (io) {
+    print("value {n.value}");
+    return n.value;
+}
+
+look_io(
+    pool as Ref<pool::Pool<Node>>, h as pool::Handle<Node>,
+) as int (panic, io) {
+    return pool::inspect(pool, h, tell).or_stop("look");
+}
+
+main() {
+    p as mut pool::Pool<Node> = pool::Pool();
+    h as pool::Handle<Node> = p.insert(
+        Node { value = 7 },
+    ).or_stop("h");
+    view as Ref<pool::Pool<Node>> = p.ref();
+    print(look(view, h.duplicate()));
+    print(look_io(view, h.duplicate()));
+}

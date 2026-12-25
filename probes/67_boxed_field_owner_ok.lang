@@ -1,0 +1,24 @@
+//@ expect: run-pass
+//@ stdout: contains "2"
+//@ stdout: contains "5"
+struct Node {
+    value as int;
+    next as mut ~Node;
+}
+show(r as MutRef<Node>) {
+    print("{r.next?.value.or(0)}");
+    r.next = Node { value = 5, next~ };
+    print("{r.next?.value.or(0)}");
+}
+look(r as Ref<Node>) {
+    print("{r.next?.value.or(0)}");
+}
+main() {
+    tail as Node = Node { value = 2, next~ };
+    head as mut Node = Node { value = 1, next = tail };
+    hr as MutRef<Node> = head.mut_ref();
+    show(hr);
+    print("{head.next?.value.or(0)}");
+    rr as Ref<Node> = head.ref();
+    look(rr);
+}

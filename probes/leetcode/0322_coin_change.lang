@@ -1,0 +1,36 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 3"
+//@ stdout: contains "пример 2: -1"
+//@ stdout: contains "пример 3: 0"
+coins_for(coins as List<int>, amount as int) as int {
+    never as int = amount + 1;
+    m as int = coins.len();
+    f as mut List<List<int>> = [];
+    for _i in 0..m + 1 {
+        row as mut List<int> = [];
+        for _j in 0..amount + 1 {
+            row.push(never);
+        }
+        f.push(row);
+    }
+    f[0][0] = 0;
+    for i in 1..m + 1 {
+        x as int = coins[i - 1];
+        for j in 0..amount + 1 {
+            f[i][j] = f[i - 1][j];
+            if j >= x && f[i][j - x] + 1 < f[i][j] {
+                f[i][j] = f[i][j - x] + 1;
+            }
+        }
+    }
+    if f[m][amount] >= never {
+        return -1;
+    }
+    return f[m][amount];
+}
+
+main() {
+    print("пример 1: {coins_for([1, 2, 5], 11)}");
+    print("пример 2: {coins_for([2], 3)}");
+    print("пример 3: {coins_for([1], 0)}");
+}

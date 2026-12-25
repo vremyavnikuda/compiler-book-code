@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "E4037"
+entity Counter {
+    n as int;
+
+    make(start as int) as int {
+        start
+    }
+}
+
+main() {
+    c as Counter = Counter(1);
+    print("{c.n}");
+}

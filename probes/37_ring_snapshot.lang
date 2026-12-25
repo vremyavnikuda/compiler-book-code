@@ -1,0 +1,39 @@
+//@ expect: check-fail
+//@ stderr: contains "a part of `state` stays with its owner"
+entity Holder {
+    items as mut List<int>;
+    back as mut ~Holder;
+
+    make() as State {
+        State { items = [1, 2], back~ }
+    }
+}
+
+cell Keeper {
+    held as mut Holder;
+
+    make() as State {
+        State { held = Holder() }
+    }
+
+    atomic touch() mut {
+        state.held.back = state.held;
+    }
+
+    shown() as string {
+        return "{state.held.items}";
+    }
+
+    whole() as bool {
+        here as ~Holder = state.held;
+        return state.held.back == here;
+    }
+}
+
+main() {
+    k as Cell<Keeper> = create Keeper();
+    k.post().touch();
+    if k.ask().whole() {
+        print("{k.ask().shown()} цело");
+    }
+}

@@ -1,0 +1,16 @@
+//@ печатает: сумма 6, метка 7
+count_to(bound as int) as int {
+    mark as int = 7;
+    total as mut int = 0;
+    i as mut int = 0;
+    while i < bound {
+        total = total + i;
+        i = i + 1;
+    }
+    return total + mark;
+}
+
+main() {
+    got as int = count_to(4);
+    print("сумма {got - 7}, метка 7");
+}

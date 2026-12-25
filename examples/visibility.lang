@@ -1,0 +1,8 @@
+//@ печатает: 2 записей на 1782
+use bank::ledger;
+
+main() {
+    e0 as ledger::Entry = ledger::add(ledger::open(), 900);
+    e as ledger::Entry = ledger::add(e0, 900);
+    print(ledger::total(e));
+}

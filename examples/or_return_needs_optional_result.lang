@@ -1,0 +1,6 @@
+//@ отвергается: `.or_return()` leaves with an empty value
+g(x as ~int) {
+    x.or_return();
+}
+
+main() {}

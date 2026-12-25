@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "`~i64` may be absent where `i64` is required"
+main() {
+    a as ~int = 5;
+    b as int = a;
+    print("{b}");
+}

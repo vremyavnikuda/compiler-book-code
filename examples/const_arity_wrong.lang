@@ -1,0 +1,10 @@
+//@ отвергается: wrong number of arguments for `area`: expected 2, passed 0
+area(w as int, h as int) as int (pure) {
+    return w * h;
+}
+
+const CELLS as int = area();
+
+main() {
+    print("{CELLS}");
+}

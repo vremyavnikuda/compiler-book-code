@@ -1,0 +1,3 @@
+private struct Secret {
+    n as int;
+}

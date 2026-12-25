@@ -1,0 +1,37 @@
+//@ expect: check-fail
+//@ stderr: contains "a part of `state` stays with its owner"
+entity N {
+    next as mut ~N;
+
+    make() as State {
+        State { next~ }
+    }
+}
+
+cell Ring {
+    node as mut N;
+
+    make() as State {
+        State { node = N() }
+    }
+
+    close() mut {
+        state.node.next = state.node;
+    }
+
+    atomic touch() {
+    }
+
+    whole() as bool {
+        here as ~N = state.node;
+        return state.node.next == here;
+    }
+}
+
+main() {
+    c as Cell<Ring> = create Ring();
+    c.post().touch();
+    if c.ask().whole() {
+        print("кольцо цело");
+    }
+}

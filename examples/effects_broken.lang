@@ -1,0 +1,10 @@
+//@ отвергается: contract `no_alloc`: body allocates memory
+digits(n as int) as int (no_alloc) {
+    parts as mut List<int> = [];
+    parts.push(n);
+    return parts.len();
+}
+
+main() {
+    print("{digits(42)}");
+}

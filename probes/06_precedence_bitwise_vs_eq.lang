@@ -1,0 +1,6 @@
+//@ expect: check-fail
+//@ stderr: contains "equality does not chain"
+main() {
+    r as bool = 1 == 1 & 2 == 2;
+    print("r = {r}");
+}

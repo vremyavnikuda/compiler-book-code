@@ -1,0 +1,9 @@
+//@ отвергается: this arm never runs
+main() {
+    n as int = 1;
+    name as string = match n {
+        _ => "что-то",
+        1 => "один",
+    };
+    print("{name}");
+}

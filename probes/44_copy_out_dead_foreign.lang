@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "does not outlive the arena"
+main() {
+    held as mut List<Span<int>> = [];
+    arena(bytes(64), "inner") { |a|
+        held.push(a.alloc(7));
+    };
+    arena(bytes(64), "outer") { |a|
+        xs as List<int> = a.copy_out(held[0]);
+        print("{xs}");
+    };
+}

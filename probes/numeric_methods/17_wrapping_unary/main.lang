@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "wrapping_abs: -128 42"
+//@ stdout: contains "wrapping_neg: -128 255"
+use std::math;
+
+main() {
+    minimum as i8 = -128;
+    negative as i8 = -42;
+    one as u8 = 1;
+    print("wrapping_abs: {math::wrapping_abs_i8(minimum)} {math::wrapping_abs_i8(negative)}");
+    print("wrapping_neg: {math::wrapping_neg_i8(minimum)} {math::wrapping_neg_u8(one)}");
+}

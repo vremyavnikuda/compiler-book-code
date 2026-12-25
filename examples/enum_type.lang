@@ -1,0 +1,16 @@
+//@ печатает: Status::Open
+//@ печатает: Status::Closed
+enum Status { Open, Closed }
+
+next(s as Status) as Status {
+    if s == Status::Open {
+        return Status::Closed;
+    }
+    return s;
+}
+
+main() {
+    s as Status = Status::Open;
+    print("{s}");
+    print("{next(s)}");
+}

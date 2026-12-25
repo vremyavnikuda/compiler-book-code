@@ -1,0 +1,28 @@
+//@ expect: run-pass
+//@ stdout: contains "mid dot"
+struct Rect {
+    width as int;
+    height as int;
+}
+
+enum Shape {
+    Dot,
+    Circle(r as int),
+    Box(frame as Rect),
+}
+
+describe(s as Shape) as string {
+    return match s {
+        Shape::Circle(1..10) => "mid",
+        Shape::Circle(_) => "other",
+        Shape::Box(Rect { width = 5.., .. }) => "wide",
+        Shape::Box(_) => "narrow",
+        Shape::Dot => "dot",
+    };
+}
+
+main() {
+    a as string = describe(Shape::Circle { r = 4 });
+    b as string = describe(Shape::Dot);
+    print("{a} {b}");
+}

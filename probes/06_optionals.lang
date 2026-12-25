@@ -1,0 +1,22 @@
+//@ expect: run-pass
+//@ stdout: contains "найдено: alice"
+//@ stdout: contains "пусто"
+//@ stdout: contains "по умолчанию: 0"
+find_name(id as int) as ~string {
+    id.when { |i| i == 1 }.or_return()~;
+    return "alice";
+}
+
+main() {
+    name as ~string = find_name(1);
+
+    name.then { |n| print("найдено: {n}"); };
+
+    missing as ~string = find_name(99);
+    missing.then { |n| print("найдено: {n}"); }
+        .or_else { print("пусто"); };
+
+    nothing as List<int> = [];
+    x as ~int = nothing.first();
+    print("по умолчанию: {x.or(0)}");
+}

@@ -1,0 +1,9 @@
+//@ expect: run-fail
+//@ stderr: contains "runtime trap[R1002]: DivisionByZero"
+main() {
+    a as int = 10;
+    b as int = 0;
+    print("before");
+    c as int = a / b;
+    print("after: {c}");
+}

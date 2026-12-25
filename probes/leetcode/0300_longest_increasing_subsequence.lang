@@ -1,0 +1,29 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 4"
+//@ stdout: contains "пример 2: 4"
+//@ stdout: contains "пример 3: 1"
+lis(nums as List<int>) as int {
+    n as int = nums.len();
+    f as mut List<int> = [];
+    for _i in 0..n {
+        f.push(1);
+    }
+    best as mut int = 1;
+    for i in 1..n {
+        for j in 0..i {
+            if nums[j] < nums[i] && f[j] + 1 > f[i] {
+                f[i] = f[j] + 1;
+            }
+        }
+        if f[i] > best {
+            best = f[i];
+        }
+    }
+    return best;
+}
+
+main() {
+    print("пример 1: {lis([10, 9, 2, 5, 3, 7, 101, 18])}");
+    print("пример 2: {lis([0, 1, 0, 3, 2, 3])}");
+    print("пример 3: {lis([7, 7, 7, 7, 7, 7, 7])}");
+}

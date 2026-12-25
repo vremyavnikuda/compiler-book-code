@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "saturating_add: 255 127"
+use std::math;
+
+main() {
+    unsigned as u8 = 250;
+    signed as i8 = 120;
+    print("saturating_add: {math::saturating_add_u8(unsigned, 20)} {math::saturating_add_i8(signed, 20)}");
+}

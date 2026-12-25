@@ -1,0 +1,17 @@
+//@ печатает: 1! = 1
+//@ печатает: 2! = 2
+//@ печатает: 3! = 6
+//@ печатает: 4! = 24
+//@ печатает: 5! = 120
+main() {
+    for i in 1..6 {
+        print("{i}! = {factorial(i)}");
+    }
+}
+
+factorial(n as int) as int {
+    if n <= 1 {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}

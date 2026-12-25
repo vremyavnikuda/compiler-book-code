@@ -1,0 +1,11 @@
+//@ отвергается: type parameter `Item` hides the type `Item`
+struct Item {
+    n as int;
+}
+
+keep<Item>(value as Item) as Item {
+    return value;
+}
+
+main() {
+}

@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "true"
+//@ stdout: contains "123456789012345678.99"
+//@ stdout: contains "25.00"
+main() {
+    a as decimal = 0.10d;
+    b as decimal = 0.20d;
+    print("{a + b == 0.30d}");
+
+    big as decimal = 123456789012345678.99d;
+    print("{big}");
+
+    price as decimal = 19.99d;
+    tax as decimal = 5.01d;
+    print("{price + tax}");
+}

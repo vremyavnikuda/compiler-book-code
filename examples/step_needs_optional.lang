@@ -1,0 +1,5 @@
+//@ отвергается: handles a value that may be absent
+main() {
+    count as int = 1;
+    count.then { |v| print(v); };
+}

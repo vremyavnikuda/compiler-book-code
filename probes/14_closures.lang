@@ -1,0 +1,18 @@
+//@ expect: run-pass
+main() {
+    factor as int = 3;
+    multiply as (int) as int =
+        capture(factor) (value as int) as int { value * factor };
+    print("3 * 10 = {multiply(10)}");
+
+    adder as (int, int) as int =
+        (a as int, b as int) as int { a + b };
+    print("2 + 5 = {adder(2, 5)}");
+
+    double as (int) as int = double_value;
+    print("double(21) = {double(21)}");
+}
+
+double_value(x as int) as int {
+    return x * 2;
+}

@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "x = 42"
+use pkg::priv;
+
+main() {
+    x as int = priv::secret();
+    print("x = {x}");
+}

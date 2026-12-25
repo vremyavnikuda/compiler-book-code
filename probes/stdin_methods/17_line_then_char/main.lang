@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdin: "first\nZ"
+//@ stdout: contains "line then char: first Z"
+main() {
+    r1 as ~(~string) = std::io::line(bytes(5));
+    r2 as ~(~char) = std::io::char();
+    r1.then { |inner|
+        inner.then { |line|
+            r2.then { |value|
+                value.then { |character|
+                    print("line then char: {line} {character}");
+                };
+            };
+        };
+    };
+}

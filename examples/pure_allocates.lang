@@ -1,0 +1,7 @@
+//@ отвергается: contract `no_alloc`: body allocates memory
+f() as List<int> (pure) {
+    return [1];
+}
+
+main() {
+}

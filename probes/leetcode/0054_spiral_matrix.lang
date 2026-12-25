@@ -1,0 +1,37 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: [1, 2, 3, 6, 9, 8, 7, 4, 5]"
+//@ stdout: contains "пример 2: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+spiral(matrix as List<List<int>>) as List<int> {
+    m as int = matrix.len();
+    n as int = matrix[0].len();
+    dirs as List<int> = [0, 1, 0, -1, 0];
+    seen as mut List<List<bool>> = [];
+    for _r in 0..m {
+        row as mut List<bool> = [];
+        for _c in 0..n {
+            row.push(false);
+        }
+        seen.push(row);
+    }
+    i as mut int = 0;
+    j as mut int = 0;
+    k as mut int = 0;
+    answer as mut List<int> = [];
+    for _step in 0..m * n {
+        answer.push(matrix[i][j]);
+        seen[i][j] = true;
+        x as int = i + dirs[k];
+        y as int = j + dirs[k + 1];
+        if x < 0 || x >= m || y < 0 || y >= n || seen.at(x).or([]).at(y).or(true) {
+            k = (k + 1) % 4;
+        }
+        i = i + dirs[k];
+        j = j + dirs[k + 1];
+    }
+    return answer;
+}
+
+main() {
+    print("пример 1: {spiral([[1, 2, 3], [4, 5, 6], [7, 8, 9]])}");
+    print("пример 2: {spiral([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]])}");
+}

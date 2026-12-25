@@ -1,0 +1,28 @@
+//@ печатает: 5 x 3
+//@ печатает: 2 x 1
+//@ печатает: всего 2
+struct Rect {
+    width as mut int;
+    height as mut int;
+}
+
+stretch(rect as MutRef<Rect>, by as int) {
+    rect.width = rect.width + by;
+}
+
+main() {
+    big as Rect = Rect { width = 4, height = 3 };
+    small as Rect = Rect { width = 1, height = 1 };
+    frames as mut List<Rect> = [big, small];
+
+    all as MutRef<List<Rect>> = frames.mut_ref();
+    for frame in all {
+        stretch(frame, 1);
+    }
+
+    view as Ref<List<Rect>> = frames.ref();
+    for frame in view {
+        print("{frame.width} x {frame.height}");
+    }
+    print("всего {frames.len()}");
+}

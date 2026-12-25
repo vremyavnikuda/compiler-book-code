@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "1 2 3 4 5 6"
+main() {
+    no_alloc as int = 1;
+    pure as int = 2;
+    stateless as int = 3;
+    thread_safe as int = 4;
+    parallel as int = 5;
+    reentrant as int = 6;
+    print("{no_alloc} {pure} {stateless} {thread_safe} {parallel} {reentrant}");
+}

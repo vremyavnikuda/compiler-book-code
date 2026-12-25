@@ -1,0 +1,11 @@
+private secret_n() as int {
+    return 7;
+}
+
+public open_n() as int {
+    return secret_n();
+}
+
+test inside {
+    assert secret_n() == 7;
+}

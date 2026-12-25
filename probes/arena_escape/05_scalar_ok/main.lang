@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "len: 4"
+main() {
+    result as int = arena(bytes(16), "t") { |a|
+        buf as MutSpan<u8> = a.alloc_zeroed(4);
+        buf.len
+    };
+    print("len: {result}");
+}

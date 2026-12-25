@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "decoded=hi"
+use std::text;
+
+main() {
+    payload as List<u8> = [104, 0, 105, 0];
+    result as ~string = text::decode(payload, text::Encoding::Utf16Le);
+    decoded as string = result.or_stop("декодирование");
+    print("decoded={decoded}");
+}

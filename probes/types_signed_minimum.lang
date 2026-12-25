@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "-128 -32768 -2147483648"
+main() {
+    a as i8 = -128;
+    b as i16 = -32768;
+    c as i32 = -2147483648;
+    print("{a} {b} {c}");
+}

@@ -1,0 +1,16 @@
+//@ отвергается: is lent to `edit`
+struct Rect {
+    width as mut int;
+    height as mut int;
+}
+
+stretch(rect as MutRef<Rect>, by as int) {
+    rect.width = rect.width + by;
+}
+
+main() {
+    frame as mut Rect = Rect { width = 4, height = 3 };
+    edit as MutRef<Rect> = frame.mut_ref();
+    print("{frame.width}");
+    stretch(edit, 2);
+}

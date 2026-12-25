@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "E4001"
+name() as int {
+    "семь"
+}
+
+main() {
+    print("{name()}");
+}

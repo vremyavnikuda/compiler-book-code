@@ -1,0 +1,16 @@
+//@ печатает: 70
+spend(have as int, amount as int) as int {
+    return have - amount;
+}
+
+scenario balance_goes_negative {
+    have as mut int = 100;
+    invariant have >= 0;
+    have = spend(have, 30);
+    have = spend(have, 90);
+    have = have + 50;
+}
+
+main() {
+    print("{spend(100, 30)}");
+}

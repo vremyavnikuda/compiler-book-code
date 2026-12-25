@@ -1,0 +1,10 @@
+//@ expect: run-pass
+//@ stdout: contains "saturating_mul: 255 -128 127"
+use std::math;
+
+main() {
+    unsigned as u8 = 20;
+    negative as i8 = -20;
+    positive as i8 = 20;
+    print("saturating_mul: {math::saturating_mul_u8(unsigned, 20)} {math::saturating_mul_i8(negative, 10)} {math::saturating_mul_i8(positive, 10)}");
+}

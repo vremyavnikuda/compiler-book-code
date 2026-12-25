@@ -1,0 +1,8 @@
+//@ отвергается: range bounds of different types: `i32` and `i64`
+main() {
+    from as i32 = 0;
+    to as i64 = 10;
+    for i in from..to {
+        print("{i}");
+    }
+}

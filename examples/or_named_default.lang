@@ -1,0 +1,11 @@
+//@ печатает: 1 2 1
+//@ печатает: [["а"], ["в", "г"]] ["б"]
+main() {
+    names as List<List<string>> = [["а"], ["в", "г"]];
+    spare as List<string> = ["б"];
+    first as int = names.at(0).or(spare).len();
+    second as int = names.at(1).or(spare).len();
+    none as int = names.at(5).or(spare).len();
+    print("{first} {second} {none}");
+    print("{names} {spare}");
+}

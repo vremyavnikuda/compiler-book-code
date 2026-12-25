@@ -1,0 +1,6 @@
+//@ expect: run-pass
+//@ stdout: contains "empty: 0 true"
+main() {
+    data as List<u8> = [];
+    print("empty: {data.len()} {data.is_empty()}");
+}

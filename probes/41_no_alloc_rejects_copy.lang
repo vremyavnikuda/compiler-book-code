@@ -1,0 +1,13 @@
+//@ expect: check-fail
+sum(xs as List<int>) as int (no_alloc) {
+    n as mut int = 0;
+    for x in xs.copy() {
+        n = n + x;
+    }
+    return n;
+}
+
+main() {
+    xs as List<int> = [1, 2];
+    print("{sum(xs)}");
+}

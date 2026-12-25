@@ -1,0 +1,16 @@
+//@ expect: check-fail
+//@ stderr: contains "E5029"
+enum Chain {
+    Nil,
+    Link(next as ~Chain),
+}
+main() {
+    tail as Chain = Chain::Nil;
+    head as Chain = Chain::Link { next = tail };
+    r as Ref<Chain> = head.ref();
+    n as int = match r {
+        Chain::Link(next) => 1,
+        Chain::Nil => 0,
+    };
+    print("{n}");
+}

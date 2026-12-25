@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "0"
+main() {
+    x as mut int = 10;
+    x += 5;
+    x -= 2;
+    x *= 2;
+    x /= 3;
+    x %= 4;
+    print("{x}");
+}

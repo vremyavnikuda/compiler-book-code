@@ -1,0 +1,14 @@
+//@ expect: run-pass
+const MAX_RETRIES as uint = 3;
+const APP_NAME as string = "lang-demo";
+const SCALE as float = 2.5;
+
+main() {
+    print("{APP_NAME}: retries={MAX_RETRIES}, scale={SCALE}");
+
+    attempt as mut uint = 0;
+    while attempt < MAX_RETRIES {
+        attempt = attempt + 1;
+    }
+    print("attempts = {attempt}");
+}

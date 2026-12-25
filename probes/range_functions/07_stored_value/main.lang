@@ -1,0 +1,11 @@
+//@ expect: run-pass
+//@ stdout: contains "stored: 6"
+main() {
+    lo as u64 = 1;
+    hi as u64 = 4;
+    total as mut u64 = 0;
+    for index in lo..hi {
+        total = total + index;
+    }
+    print("stored: {total}");
+}

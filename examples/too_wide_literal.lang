@@ -1,0 +1,4 @@
+//@ отвергается: 128 does not fit in `i8`
+main() {
+    a as i8 = 128;
+}

@@ -1,0 +1,7 @@
+//@ отвергается: unknown type `Foo`
+main() {
+    x as Foo = 1;
+    print("{x}");
+    y as int = x + 1;
+    z as int = "два";
+}

@@ -1,0 +1,11 @@
+//@ expect: check-fail
+//@ stderr: contains "function `classify` does not return a value on every path"
+classify(x as int) as string {
+    if x > 0 {
+        return "positive";
+    }
+}
+
+main() {
+    print(classify(5));
+}

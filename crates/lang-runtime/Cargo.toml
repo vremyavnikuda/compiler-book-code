@@ -1,0 +1,10 @@
+[package]
+name = "lang-runtime"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["staticlib", "cdylib", "lib"]
+
+[dependencies]
+lang-trap = { workspace = true }

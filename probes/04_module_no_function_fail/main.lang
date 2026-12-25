@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "E8011"
+use a;
+
+main() {
+    x as int = a::missing();
+    print("x={x}");
+}

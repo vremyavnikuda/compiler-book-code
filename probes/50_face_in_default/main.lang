@@ -1,0 +1,12 @@
+//@ expect: check-fail
+//@ stderr: contains "E8003"
+use lib::hidden;
+
+struct Mine {
+    n as int = hidden::secret_n();
+}
+
+main() {
+    m as Mine = Mine {};
+    print(m.n);
+}

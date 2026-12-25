@@ -1,0 +1,14 @@
+//@ expect: check-fail
+//@ stderr: contains "E8003"
+//@ stderr: contains "main.lang:11:"
+use lib::hidden;
+
+check(x as int) as int {
+    return match hidden::pick(x) {
+        hidden::Secret::X(n) => n,
+    };
+}
+
+main() {
+    print("{check(1)}");
+}

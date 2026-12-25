@@ -1,0 +1,6 @@
+//@ отвергается: `i` cannot be written: a loop variable is immutable
+main() {
+    for i in 0..3 {
+        i = 10;
+    }
+}

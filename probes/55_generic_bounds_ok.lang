@@ -1,0 +1,41 @@
+//@ expect: run-pass
+//@ stdout: contains "2 a"
+//@ stdout: contains "1 2 true true"
+//@ stdout: contains "[1, 2]"
+//@ stdout: contains "Pair { a = 3, b = 4 }"
+//@ stdout: contains "text"
+struct Pair {
+    a as int;
+    b as int;
+}
+
+min<T: ordered>(a as T, b as T) as T (pure) {
+    if a < b {
+        return a;
+    }
+    return b;
+}
+
+copy_all<T: copyable>(xs as List<T>) as List<T> {
+    return xs.copy();
+}
+
+show_it<T: printable>(a as T) {
+    print(a);
+}
+
+same<T: equatable>(a as T, b as T) as bool (pure) {
+    return a == b;
+}
+
+main() {
+    print("{min(2, 3)} {min("a", "b")}");
+    p1 as Pair = Pair { a = 1, b = 2 };
+    p2 as Pair = Pair { a = 1, b = 2 };
+    print("{p1.a} {p1.b} {same(1, 1)} {same(p1, p2)}");
+    xs as List<int> = [1, 2];
+    ys as List<int> = copy_all(xs);
+    show_it(ys);
+    show_it(Pair { a = 3, b = 4 });
+    show_it("text");
+}

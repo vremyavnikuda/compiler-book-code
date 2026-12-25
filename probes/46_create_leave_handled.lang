@@ -1,0 +1,23 @@
+//@ expect: run-pass
+//@ stdout: contains "пусто"
+positive(v as int) as ~int {
+    return v.when { |x| x >= 0 };
+}
+
+cell Account {
+    money as mut int;
+
+    make(start as int) as ~State {
+        checked as ~int = positive(start);
+        State { money = checked.or_return() }
+    }
+
+    balance() as int {
+        return state.money;
+    }
+}
+
+main() {
+    shown as string = (create Account(-1)).then { |a| "есть" }.or("пусто");
+    print("{shown}");
+}

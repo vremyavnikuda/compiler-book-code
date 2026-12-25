@@ -1,0 +1,30 @@
+//@ expect: run-pass
+//@ stdout: contains "пример 1: 28"
+//@ stdout: contains "пример 2: 3"
+paths(m as int, n as int) as int {
+    f as mut List<List<int>> = [];
+    for _i in 0..m {
+        row as mut List<int> = [];
+        for _j in 0..n {
+            row.push(0);
+        }
+        f.push(row);
+    }
+    f[0][0] = 1;
+    for i in 0..m {
+        for j in 0..n {
+            if i > 0 {
+                f[i][j] = f[i][j] + f[i - 1][j];
+            }
+            if j > 0 {
+                f[i][j] = f[i][j] + f[i][j - 1];
+            }
+        }
+    }
+    return f[m - 1][n - 1];
+}
+
+main() {
+    print("пример 1: {paths(3, 7)}");
+    print("пример 2: {paths(3, 2)}");
+}

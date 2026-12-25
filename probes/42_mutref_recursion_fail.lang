@@ -1,0 +1,21 @@
+//@ expect: check-fail
+struct Box {
+    n as mut int;
+}
+
+rotate(a as MutRef<Box>, b as MutRef<Box>, flag as bool) {
+    if flag {
+        a.n = 9;
+    } else {
+        rotate(b, a, true);
+    }
+}
+
+top(out as MutRef<Box>) (pure) {
+    local as mut Box = Box { n = 0 };
+    lv as MutRef<Box> = local.mut_ref();
+    rotate(lv, out, false);
+}
+
+main() {
+}

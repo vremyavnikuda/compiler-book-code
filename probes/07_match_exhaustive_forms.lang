@@ -1,0 +1,25 @@
+//@ expect: run-pass
+//@ stdout: contains "blue any some none caught"
+enum Color { Red, Green, Blue }
+
+main() {
+    c as Color = Color::Blue;
+    full as string = match c {
+        Color::Red => "red",
+        Color::Green => "green",
+        Color::Blue => "blue",
+    };
+    wild as string = match c {
+        Color::Red => "red",
+        _ => "any",
+    };
+    some as ~int = 1;
+    nothing_source as List<int> = [];
+    nothing as ~int = nothing_source.first();
+    s as string = some.then { |v| "some" }.or_else { "none" };
+    e as string = nothing.then { |v| "some" }.or_else { "none" };
+    bad_source as List<int> = [];
+    bad as ~int = bad_source.first();
+    caught as string = bad.then { |v| "ok" }.or_else { "caught" };
+    print("{full} {wild} {s} {e} {caught}");
+}

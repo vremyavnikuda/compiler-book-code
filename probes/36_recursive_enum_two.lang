@@ -1,0 +1,17 @@
+//@ stdout: contains "1"
+enum Tree {
+    Leaf(n as int),
+    Node(left as ~Tree, right as ~Tree)
+}
+
+main() {
+    t as Tree = Tree::Node {
+        left = Tree::Leaf { n = 1 },
+        right~
+    };
+    reached as int = match t {
+        Tree::Node(left, right) => left.then { |leaf| 1 }.or(0),
+        Tree::Leaf(n) => n,
+    };
+    print("{reached}");
+}

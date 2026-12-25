@@ -1,0 +1,1765 @@
+E0001 input_not_read
+title: the input file cannot be read
+example: lang missing.lang
+related: E0002 E0003
+    The compiler could not open a source file named on the command
+    line or in a module import. The message carries the
+    operating-system reason. Check that the file exists, that the
+    spelling of its name matches the file system, and that the process
+    may read it.
+
+E0002 input_not_utf8
+title: the input file is not UTF-8
+example: lang legacy.lang
+related: E0001
+    Source files are UTF-8. The bytes at the reported offset are not a
+    valid UTF-8 sequence, so there is no character to lex. Save the
+    file in UTF-8. A byte-order mark at the start is allowed and is
+    removed before lexing.
+
+E0003 input_too_long
+title: the input file is longer than the language addresses
+example: split the program into modules smaller than 4 GiB
+related: E0001
+    A span stores its byte positions in 32 bits, so a file longer than
+    4 GiB cannot be addressed. The compiler refuses the file instead
+    of letting a position wrap around and point into the middle of a
+    character.
+
+E0004 cli_usage
+title: the command line is not understood
+example: lang --format json run shop.lang
+related: E0005
+    The command, a flag, or an argument is not one the compiler knows.
+    The message names the part that was not understood. Run `lang
+    --help` to see the accepted commands and flags.
+
+E0005 lint_config
+title: the lint configuration is not understood
+example: unused_variable = deny
+related: E0004 W1001
+    The `lang.lint` file names a rule or a level that does not exist,
+    or it is malformed. Rule names are the snake_case names from this
+    registry; levels are `allow`, `warn`, `deny`, and `forbid`.
+
+E0006 executable_not_linked
+title: the executable could not be linked
+example: lang build shop.lang
+related: E9005 E9010
+    `lang build` links the object file with the static runtime library
+    by the linker of their common ABI. The program is fine; what stopped
+    the build is on the machine, and the message names it. If the linker
+    or its libraries are missing, install Visual Studio 2022 with the
+    C++ tools and a Windows SDK. Without them `lang jit` still runs the
+    program and `lang object` still writes its object file. If the linker
+    ran and refused, the message carries its exit code and its output.
+    The command links only on the Windows MSVC target.
+
+E1001 unterminated_string
+title: unterminated string literal
+example: message as string = "hello;
+related: E1002 E1006
+    A string literal must close before the end of its line. The lexer
+    reached a line break or the end of the file first, so it cannot
+    tell where the text ends. Add the closing quote.
+
+E1002 unterminated_comment
+title: unterminated block comment
+example: /* the note never ends
+related: E1001
+    A block comment opened with `/*` must close with `*/`. Comments
+    nest, so every opening needs its own closing. Without it the
+    comment runs to the end of the file, and the code inside is lost.
+
+E1003 empty_char
+title: empty character literal
+example: c as char = '';
+related: E1005
+    A character literal holds exactly one character between single
+    quotes. The literal `''` holds none. Write one character, or use a
+    string when the value is text.
+
+E1004 invalid_symbol
+title: unexpected symbol
+example: a as int = 1 @ 2;
+related: E1001
+    The lexer found a character that starts no token. The message
+    shows the character and, for an invisible one, its Unicode number.
+    Remove it, or replace it with an operator or punctuation mark the
+    language has.
+
+E1005 long_char
+title: more than one character in a character literal
+example: c as char = 'ab';
+related: E1003
+    A character literal holds one Unicode scalar value. This literal
+    holds several characters. Write one character, or use a string
+    with double quotes when the value is text.
+
+E1006 unterminated_substitution
+title: unterminated substitution in a string
+example: print("total: {a + b");
+related: E1001
+    A substitution inside a string starts with `{` and ends with `}`
+    on the same line. The closing brace was not found before the line
+    break, so the rest of the line is not text. Add the missing brace.
+
+E1007 unknown_escape
+title: unknown escape in a literal
+example: print("a\qb");
+related: E1008
+    A backslash in a string or character literal starts an escape, and
+    the set is closed: \" \' \\ \n \t \r \0 \{ \} and \u{...}. A
+    backslash at the end of a line inside a string continues the
+    string on the next line, without the line break and the indent.
+    Any other letter after a backslash is refused rather than guessed.
+    A backslash itself is written \\.
+
+E1008 bad_unicode_escape
+title: the escape names no Unicode character
+example: print("\u{D800}");
+related: E1007
+    \u{...} names a character by its number: one to six hex digits in
+    braces, a Unicode scalar value up to 10FFFF and not a surrogate.
+    It makes visible what the eye cannot tell apart in the text, such
+    as a no-break space \u{A0}.
+
+E2001 expected_token
+title: unexpected token
+example: main() { return 1 }
+    The grammar requires a particular token at this place, and the
+    parser found another. The message names both. Look at the
+    construct just before this place: an unfinished expression or a
+    missing punctuation mark usually explains it.
+
+E2004 reserved_word
+title: a language word cannot be a name
+example: main() { mut as int = 1; }
+related: E2001
+    A declaration or an expression used a word that the language
+    reserves for syntax. Choose another name. A reserved word can
+    still be part of a longer identifier, such as `if_count`.
+
+E2005 block_not_allowed
+title: a block is taken only by three steps
+example: x.map { |v| v * 2 }
+example: if p.or_else { 0 } > 5 { }
+related: E2001
+    A block after a dot is taken by three names only: `then`, `when`
+    and `or_else`. A block is computed when it is needed, not at once
+    like an argument, and the list of names that delay work is closed.
+    A method with another name takes arguments in round brackets.
+    In the header of `if`, `while`, `for` and `match` a step with a
+    block is written in round brackets: `if (p.or_else { 0 }) > 5`.
+    Without them the reader cannot see where the block ends and the
+    body begins.
+    Braces `{ ... }` are not written inside a string substitution
+    either: `"{a.then { |v| v * 2 }.or(0)}"` or `"{Rect { x = 1 }}"`
+    reads as two nested braces, and the end of the inner one is hard
+    to read. Take the value into a name first: `twice as int =
+    a.then { |v| v * 2 }.or(0); print("{twice}")`. Calls without
+    braces stay legal: `"{xs.len()}"`, `"{xs.any(10..)}"` and
+    `"{xs.find[v](v > 1).or(-1)}"`.
+
+E2006 double_optional
+title: two optional layers need brackets
+example: a as ~int = 1; x as ~~int = a;
+example: a as ~int = 1; x as ~(~int) = a;
+related: E4006
+    Two `~` in a row are not a type. A value that may be absent inside
+    a value that may be absent has two layers, and the outer layer is
+    written with brackets: `~(~int)`. The bracket shows where the
+    outer layer ends; one `~` adds exactly one layer.
+
+E2007 maybe_method_call
+title: a method is not called through `?.`
+example: n as ~int = user?.count();
+example: n as ~int = user.then { |u| u.count() };
+related: E2005 E4006
+    Through `?.` only a field is read. A method call would hide its
+    arguments and its action behind the sign, and it is written as a
+    step instead: `user.then { |u| u.count() }`. The step skips the
+    call when the value is absent and gives one `~` layer.
+
+E2008 named_call_argument
+title: call arguments have no names
+example: add(x = 1, 2);
+related: E2001
+    An argument in a call was written as `name = value`. Argument
+    names belong to the function declaration; a call passes values in
+    order. Remove the name and the equals sign, or check that the
+    right function is called.
+
+E2009 equality_chain
+title: equality does not chain
+example: a == b == c
+related: E2010
+    Comparison chaining is allowed for ordering (`0 <= i < n`) but not
+    for equality. `a == b == c` has no reading that is not surprising:
+    the first result is a truth value, and comparing it with `c` is
+    rarely meant. Write two checks joined by `&&`.
+
+E2010 chain_direction
+title: chain links point opposite ways
+example: 0 < i > n
+related: E2009
+    A comparison chain must move in one direction. `a < b > c` reads
+    as an assertion about order but compares `b` with both sides in
+    conflicting ways. Split it into two comparisons joined by `&&`.
+
+E2011 empty_substitution
+title: empty substitution
+example: print("total: {}");
+related: E2012
+    A string substitution `{...}` must contain an expression. The
+    braces here are empty, so there is nothing to insert. Write an
+    expression between them.
+
+E2012 substitution_extra
+title: extra text in the substitution
+example: print("{a b}");
+related: E2011
+    A substitution holds exactly one expression. Text after the
+    expression is not part of it, and silently ignoring it would drop
+    code. Move the rest outside the braces or join it with an
+    operator.
+
+E2013 nesting_limit
+title: the program is nested too deeply
+example: split the nested expression or block into parts
+    Expressions, types, and blocks may nest at most 256 levels. The
+    limit protects the compiler from running out of stack while it
+    walks the tree; it is not a language feature. Split the nested
+    part into named functions or intermediate values.
+
+E2014 postfix_question
+title: the language has no postfix `?`
+example: n as int = read(1)?;
+related: E2015 E4006
+    A `?` after an expression is not an operator in this language. An
+    absence is handled explicitly, so the reader can see where it
+    goes: `.or(default)`, `.or_return()`, `.or_stop("reason")`, or a
+    step such as `.then { |v| ... }`.
+
+E2015 removed_syntax
+title: this form was removed from the language
+example: match x { ok(v) => v, fail => 0 }
+example: n as int = try { f() }.or_value(0);
+example: c as Color = Color.Red;
+related: E2014 E4006
+    The language has one way to say that a value may be missing: the
+    type `~T`. The old model's forms that the parser catches with this
+    code are `Outcome`, `fail`, `try`, `.or_fail()`, `.or_value(...)`,
+    `.or_return(value)`, and the `ok`/`fail` patterns in `match`
+    (earlier `present`/`empty` forms were also removed and now fail
+    ordinary syntax or pattern checks). The message names the form and
+    what to write instead: a value goes into `~T` by itself, an
+    absence is handled by `.then`, `.or`, `.or_else` or `.or_return()`.
+    The dot is removed where a path is written with `::`: `use a.b;`
+    and an enum variant — `Color.Red`, `Shape.Circle { r = 3 }`,
+    `Shape.Circle(r) =>` — are now `Color::Red` and so on. Replace a
+    `surface { ... }` block with `public` and `private` on
+    declarations or visibility sections, and prefix `post`/`ask`/`drain`
+    with chain calls `c.post().m(...)`, `c.ask().m(...)`, `c.drain()`.
+
+E2016 removed_const_function
+title: `const` cannot declare a function
+example: const double(n as int) as int (pure) { return n * 2; }
+related: E2001
+    `const` introduces a named constant, not a function. A function
+    whose result is known at compile time is declared as an ordinary
+    function marked `pure`.
+
+E2017 constructor_taken
+title: the type already has a constructor
+example: keep one `make`; build the other shape with a function
+    A type has at most one `make`. A second one would leave two ways
+    to build the same value with no rule for choosing. Keep one
+    constructor and move the other case into a function.
+
+E2018 tilde_detached
+title: `~` is separated from what it ends
+example: node.next ~;
+    The sign `~` says that a value is not there any more, and it
+    belongs to the name it touches: `next~` in a literal, `node.next~;`
+    as a statement. A space between the name and the sign would leave
+    it unclear what ends: the whole value or its field. Write the sign
+    right after the name.
+
+E2020 search_slot_needs_a_name
+title: a search slot binds a name
+example: xs.find[_](true)
+related: E2001 E2021
+    The slot `[...]` of a search exists to name the element, and `_`
+    names nothing. A condition without a name is a rule in round
+    brackets: `xs.find(2)`, `xs.any(10..)`. Name the element:
+    `xs.find[v](v > 3)`.
+
+E2021 list_pattern_not_allowed
+title: list pattern is not supported
+example: rows.find([.., 10..])
+related: E2020 E2001
+    A data pattern checks one value in fixed time without hidden inner
+    loops, so `[.., 10..]` list-scanner patterns are not part of the
+    language. To test elements of a nested list, bind the list and use
+    `any` or `count`, or pass a predicate function:
+    `rows.find[r](r.any(10..))`.
+
+E3001 undeclared_name
+title: name is not declared
+example: main() { print("{missing}"); }
+related: E3002
+    The name is used outside every scope where it is bound. Check the
+    spelling and the scope: a name declared inside a block or branch
+    ends with that block, and a declaration is visible after its own
+    statement, not before it. A declaration that was refused, for
+    example one with an unknown type, still declares its name: its
+    uses stay silent, because the error is already reported once.
+
+E3002 duplicate_item
+title: the item is declared twice
+example: main() { } main() { }
+related: E3003
+    A program has one function, type, enum, constant, or scenario with
+    a given name. The second declaration is reported at its name; the
+    first stays in effect. A type, an enum or a constant shares its
+    name with nothing else, a function included: `F()` may build a type
+    and `F::V` may read a constant, so the place cannot tell the kind.
+    Only functions of different modules may share a name.
+
+E3003 duplicate_member
+title: the member is declared twice
+example: helper(a as int, a as int) { } main() { }
+related: E3002
+    Within one declaration a field, method, variant, payload field, or
+    parameter may appear once. Two members with the same name would
+    make every use ambiguous.
+
+E3004 shadow_required
+title: a name is reused without `shadow`
+example: main() { a as int = 1; a as int = 2; }
+related: E3005
+    A name already bound in this scope or an outer one cannot be
+    declared again silently: the reader would mistake the new value
+    for the old one. If the shadowing is deliberate, write `shadow`
+    before the declaration. Loop variables (`for`), block parameters
+    (`|v|`), and pattern bindings (`match`, search `[n]`) cannot use
+    `shadow`, so choose another name there.
+
+E3005 shadow_without_name
+title: `shadow` names nothing
+example: main() { shadow a as int = 1; }
+related: E3004
+    `shadow` says that an existing binding is deliberately replaced.
+    With no such binding the word states a false intention and is
+    rejected. Remove `shadow` or fix the name.
+
+E3006 reserved_name
+title: the name is reserved
+example: main() { } print() { }
+related: E3001
+    Some names are not available to declarations: builtin functions
+    and types, the `lang_` prefix used by generated code, `state` --
+    the receiver of a method -- and `State` -- the type
+    a declaration stands in. `state` and `State` cannot name anything
+    else anywhere: a function, type, field, method, argument, variable
+    or block parameter. Choose another name.
+
+E3007 missing_main
+title: the program has no `main`
+example: helper() { }
+related: E3008
+    A program to run needs a `main` with no parameters and no result.
+    A file that contains only tests is allowed without one.
+
+E3008 main_signature
+title: `main` has one signature
+example: main(x as int) { }
+related: E3007
+    `main` takes no parameters and no type parameters, declares no
+    result, and has no effect or cell list. It is the entry point
+    called by the runner, which has nothing to pass, no type to bind
+    and nowhere to put a result.
+
+E3009 type_parameter_hides
+title: a type parameter hides a type
+example: struct Box<int> { v as int; }
+related: E3002
+    A generic parameter with the same name as a declared or builtin
+    type shadows it inside the declaration, so the name would stop
+    meaning the type the reader knows. Give the parameter another
+    name.
+
+E3010 receiver_misuse
+title: `state` cannot be assigned whole
+example: bump() mut { state = Box { n = 9 }; }
+related: E3006
+    `state` names the object a method was called on;
+    it is not a local variable. Assigning it would replace the name
+    only inside the body and leave the caller's object unchanged.
+    Write to its fields instead.
+
+E4001 mismatched_types
+title: mismatched types
+example: number as int = "hello";
+related: E4006
+    A value of one type is used where another type is expected. The
+    expected type comes from the declaration, parameter, field, return
+    type, or the surrounding expression. The two labels name the place
+    that requires the type and the value that does not have it.
+
+E4002 unknown_type
+title: unknown type
+example: p as Piont = Point { x = 1, y = 2 };
+related: E4001 E3009
+    A type name is used that nothing declares. Types are declared by
+    `struct`, `entity`, `cell`, `enum`, by the language (`int`,
+    `string`, `bool`, and the rest), or as a generic parameter of the
+    enclosing declaration. A misspelled or missing declaration is
+    reported at the written type.
+
+E4003 literal_not_fit
+title: the literal does not fit its type
+example: small as i8 = 200;
+related: E4001
+    A numeric literal is written in a place whose type fixes its width
+    or precision, and its value cannot be represented there exactly.
+    An integer must be inside the bounds of its width, a floating
+    literal must have no more significant digits than the width
+    carries, and a decimal must fit the scale. The checker refuses the
+    literal instead of letting the runtime print a different number.
+
+E4004 type_argument_count
+title: wrong number of type arguments
+example: Map::<string>()   // needs both key and value types
+related: E4032
+    A generic declaration has type parameters, and each one must be
+    bound at the use. Supply all type arguments in declaration order,
+    as in `Map::<string, int>()`, or let the checker infer them from
+    value arguments, named fields or the expected result type. The
+    `::<...>` list accepts only types. Effect parameters such as `(E)`
+    are inferred from the call.
+
+E4005 map_key
+title: the value cannot be a `Map` key
+example: seen as Map<float, bool> = Map();
+related: E4026
+    A pair is found by its key, and the key is compared by equality.
+    That equality must be exact. A float is computed approximately and
+    compared exactly, so a key computed slightly differently is never
+    found. A cell handle is not a value. Allowed keys are integers,
+    decimals, strings, chars, `bool`, and lists, maps, structs and
+    entities made of them. The key does not change after it is
+    stored: storing gives it to the map.
+
+E4006 absence_where_value
+title: absence where a value is required
+example: n as int = prices.get(name);   // error[E4006]
+example: print("{prices.get(name)}");   // error[E4006]
+example: n as int = prices.get(name).or(0);
+related: E4001
+    A `~T` can be empty. Handle that case before using it where a
+    `T` is required.
+
+    A string substitution and `print` show a value, so they do not
+    take an absence either. The same refusal reaches a struct, a
+    list, a dictionary or a type parameter where `~T` may be hidden:
+    a type parameter may stand for `~T` at the call site. Handle the
+    optional before showing the value. In the empty arm of `match`,
+    `{~}` shows the reason for the absence.
+
+    Handle the absence with `.or(default)`, `.then { |v| ... }`,
+    `.or_else { ... }` or `.or_return()`. A `~(~T)` value has two
+    layers and must be handled layer by layer.
+
+E4007 not_optional
+title: this is not an optional
+example: name as string = "ada";
+example: n as int = name.len().or(0);
+related: E4006
+    `?.`, the steps `.then`, `.when`, `.or_else` and the methods
+    `.or`, `.with`, `.or_stop` handle a value of type `~T` that may be
+    absent. An ordinary `T` always holds a value, so there is nothing
+    to handle. Use the value directly. `.all()` and `.found()` collect
+    a list of optionals; a list of ordinary values has nothing to
+    collect.
+
+E4008 chain_block_arity
+title: the step has the wrong form
+example: total as ~int = price.then { |a, b| a + b };
+example: pair as ~int = a.with(b);
+related: E2005
+    Each step takes a block of a fixed form. `.then` and `.when` take
+    one parameter: the value. `.or_else` takes none:
+    it runs when there is no value, and shows the reason as `{~}` in a
+    string. `.with(other)` is not a value of its own: it is
+    followed by `.then { |a, b| ... }`, and only there does `.then`
+    take two parameters.
+
+E4009 argument_count
+title: wrong number of arguments
+example: put("key");
+related: E4001
+    A call supplies a different number of arguments than the
+    declaration names. Every parameter needs one argument and no extra
+    argument is accepted. The message gives both numbers, so a
+    forgotten argument and a stray one are told apart.
+
+E4010 unknown_field
+title: the type has no such field
+example: p as Point = Point { x = 1, y = 2 };
+example: print("{p.z}");
+related: E4012 E4011
+    A field is read or written by a name the type does not declare.
+    The help lists the fields that exist, in declaration order. Fields
+    are fixed at the declaration: the language has no dynamic record.
+
+E4011 unknown_variant
+title: the enum has no such variant or constructor
+example: answer as Answer = Answer::Maybe;
+related: E4010 E4013
+    The name after the dot is not a variant of the enum, a variant
+    that carries data is written without it, or a type without a
+    constructor is called as one. The help lists the variants or
+    points to the literal form the type does use.
+
+E4012 unknown_method
+title: the type has no such method
+example: xs as List<int> = [1];
+example: xs.append(2);
+related: E4010
+    A method is called by a name the receiver's type does not declare.
+    Built-in methods of lists, maps, strings and arenas are a fixed
+    list; declared types have exactly the methods written in their
+    body. The help names the available methods, sorted so the message
+    is stable.
+
+E4013 missing_field
+title: a field is not filled in
+example: p as Point = Point { x = 1 };
+related: E4016
+    Every field without a default must be named when a value is
+    built, in a literal outside the type and in the literal that
+    `make` returns alike. A field left out would hold nothing, and
+    the reader would get no value. A `~T` field that starts empty is
+    named with the sign: `Node { v = 1, next~ }`.
+
+E4014 duplicate_field
+title: the field is named twice
+example: p as Point = Point { x = 1, x = 2, y = 3 };
+related: E4013
+    A field appears twice in one literal or one pattern. The second
+    naming cannot be applied: it would either overwrite the first
+    value or ask for two different values for one field. Name each
+    field once.
+
+E4016 field_count
+title: wrong number of fields
+example: match a { Answer::Later(days, extra) => ... }
+related: E4010
+    A pattern that extracts fields names a different number of them
+    than the variant declares. Extraction is all or nothing: either
+    the pattern names every field, or it names the variant without
+    extracting anything.
+
+E4017 operator_not_applicable
+title: the operator does not apply to this type
+example: text as string = "a" + "b";
+related: E4018 E4019
+    An arithmetic, bitwise, boolean or unary operator is applied to a
+    type it is not defined on. Arithmetic takes numbers, bitwise
+    operators take integers, `!` takes `bool`, and unary `-` takes a
+    signed number. The language has no overloaded operators and no
+    implicit conversion.
+
+E4018 operator_operands
+title: the operands have different types
+example: a as i32 = 1;
+example: b as i64 = 2;
+example: c as i64 = a + b;
+related: E4017
+    Both operands of a binary operator must have one type. The left
+    operand fixes the expectation for the right one, which lets an
+    integer literal take the width of the left side. Two written
+    values of different widths are not merged, and there is no cast:
+    turn one with a conversion method, such as `.to_i64()`, or declare
+    both names with one type.
+
+E4019 operator_not_ordered
+title: the type has no order
+example: a as ~int = 7;
+example: b as ~int = 8;
+example: if a < b { ... }
+related: E4017
+    `<`, `<=`, `>`, `>=` compare numbers, chars and strings. Other
+    types, including optionals and structs, have no agreed order, so
+    the comparison is refused. In generic code, `<T: ordered>` allows
+    ordering and equality. `<T: equatable>` allows `==` and `!=`.
+    Functions cannot be compared for equality.
+
+E4020 condition_not_bool
+title: the condition is not `bool`
+example: if count { print("есть"); }
+related: E4001 E4006
+    A condition must be a `bool`. The language has no truthiness: a
+    number, a string or an optional is not true or false by itself.
+    Write the comparison that says what you mean, such as `n != 0`, or
+    ask the optional with a step:
+    `name.then { |_v| true }.or(false)`. In a header, put the whole
+    question in parentheses: `if (name.then { |_v| true }.or(false))`.
+
+E4021 not_iterable
+title: this value cannot be walked
+example: n as int = 3;
+example: for i in n { print("{i}"); }
+related: E4022
+    `for` walks a range, a list, or a map through a reference. Any
+    other value has no defined sequence of elements, so the loop is
+    refused instead of inventing one. A range is written `a..b`, which
+    leaves `b` out, or `a..`, which goes up to the largest value of
+    the type. A map is walked through a reference, and its keys come
+    in their place: `view as Ref<Map<string, int>> = m.ref();` and
+    then `for key in view`.
+
+E4022 range_bounds
+title: the range bounds are not one integer type
+example: a as i32 = 0;
+example: b as i64 = 3;
+example: for i in a..b { }
+related: E4021 E4018
+    Both bounds of a range must be integers of the same width. The
+    width of the bound becomes the width of the walking variable, and
+    a mixed range would have to choose one width silently. There is no
+    cast: name both bounds with one type. A literal bound has no width
+    of its own and takes the width of the other bound.
+
+E4023 element_type
+title: the element has a different type
+example: xs as List<int> = [1, "two"];
+related: E4001 E4026
+    Every element of a list, and every value of a map, has one type.
+    The first element fixes it and each later element must match. The
+    language does not store values of different types together and
+    does not convert them implicitly.
+
+E4024 empty_collection_type
+title: the empty value has no type to take
+example: xs = [];
+related: E4004
+    An empty list, an empty map and a block of zeros have no element
+    showing their type. The type must come from the place the value
+    goes into, such as a declaration or a parameter. The checker does
+    not guess a default element type.
+
+E4025 index_base
+title: indexing takes a list or a map
+example: c as char = text[0];
+related: E4026 E4021
+    Square brackets take an element from a list or a value from a map.
+    Strings are not indexed: a place in a string is not a number. For
+    a string, walk its characters or split it explicitly.
+
+E4026 index_type
+title: the place or key has a different type
+example: xs as List<int> = [1];
+example: x as int = xs["ноль"];
+related: E4025 E4023
+    A list place is an integer, and a map key has the type the map
+    declares. The language does not convert the written value to that
+    type. The width of an integer literal comes from the expected
+    place, so `items[0]` works for any integer width.
+
+E4027 string_insert_type
+title: this value cannot go into a string
+example: print("{arena}");
+related: E4001
+    A substitution in a string takes a value with a textual form. An
+    arena, a span or another view has none: showing it would show
+    memory that may not exist by the time the text is read. Print what
+    you read from it instead.
+
+E4028 missing_return
+title: not every path returns a value
+example: f() as int { if yes { return 1; } }
+related: E4029 E4001
+    A function or method with a declared result must return on every
+    path. The check is deliberately coarse: it looks at the shape of
+    the body, so an `if` without `else` does not count as returning
+    even when its condition is always true. End the body with the
+    value, without `;`, or return in every branch. A body that ends in
+    `a + b;` gives no result: the `;` makes the value a statement.
+
+E4029 unexpected_return
+title: the function declares no result
+example: f() { return 1; }
+related: E4028
+    A function without a result type cannot return a value: there is
+    no type for the caller to receive. Either declare the result after
+    `as`, or drop the value and write `return;`.
+
+E4032 inference_conflict
+title: the type parameter is already bound
+example: pair(1, "два");
+related: E4004
+    A type parameter is inferred from the arguments of one call, and
+    the first binding wins. A later argument that binds the same
+    parameter to a different type would need two types at once. The
+    message names the parameter, the first type and the type at the
+    conflicting argument.
+
+E4033 type_not_value
+title: this is a type, not a value
+example: x as Point = Point;
+related: E4034
+    A type name stands where a value is needed. Declarations do not
+    produce values: build one with a literal `Name { ... }` or with
+    the constructor call, and use the type name only after `as`,
+    `new`-like forms or `create`.
+
+E4034 struct_with_constructor
+title: the type is built by its constructor
+example: p as Point = Point { x = 1, y = 2 };
+related: E4033 E4011
+    A type that declares `make` is built by calling it. A literal
+    elsewhere would bypass the constructor, and the constructor is
+    where the value is assembled and its invariants are kept. Inside
+    `make` the literal of its own type is the answer -- the tail of the
+    body or the value of `return` -- and nowhere else. Call the type
+    name with the constructor arguments.
+
+E4035 pattern_mismatch
+title: the pattern is about another type
+example: match 1 { Answer::Yes => ... }
+related: E4001 E7002
+    A pattern compares the subject with values of another type, such
+    as an enum variant pattern over an integer. The comparison cannot
+    succeed, and the arm would never run. Match the subject's own
+    type.
+
+E4036 type_holds_itself
+title: the type lies in itself by value
+example: struct Node { next as Node; }
+related: E4002 E5016
+    A record keeps its fields and a variant keeps its data inside the
+    value. A field of the type's own type, directly or through other
+    records and variants, puts a whole value inside a value without
+    end, and such a value has no size. Keep the inner one apart from
+    the value: `next as ~Node` or a list of nodes.
+
+E4037 constructor_result
+title: the constructor gives its own type
+example: struct P { x as int; make() as int { 1 } }
+related: E4034 E4028
+    `make` is a function by agreement: it declares its answer, and the
+    answer is the type it is written in, `as State`, or `~State` when
+    it may build nothing. The body returns a literal of that type, the
+    one place where such a literal is allowed. There is no `state`
+    inside: the object does not exist until it is built.
+
+E4038 reason_outside_handling
+title: `{~}` is written where no absence is handled
+example: s as string = 7.to_string().then { |t| "готово: {~}" }.or("нет");
+related: E4006
+    `{~}` writes into a string why a value is absent. That is known only
+    where the absence is handled: the block of `.or_else { ... }`, the
+    arm `~ => ...` of a match, the arm `b as ~T => ...` below an arm that
+    took the value. Inside `.then` there is a value, and in a condition
+    of `.when` or `requires` the check has not decided yet. The reason
+    has no name and is not a value: it is shown where it is known.
+
+E4039 field_cannot_be_absent
+title: this part has no absence and cannot be ended
+example: order.id~;
+related: E2018
+    `place~;` ends a value. A `~T` place stays and becomes empty; a
+    name is let go together with its value. A field or an element whose
+    type has no absence cannot become empty, and it cannot be let go
+    alone either: the value it belongs to would be left with a hole. End
+    the whole value by its name, or give the part a `~` type.
+
+E4040 default_builds_itself
+title: a field default builds its own value again
+example: struct Node { next as ~Node = Node {}; }
+related: E4036
+    A literal takes the default of every field it does not write. A
+    default that builds the same type, directly or through other
+    defaults, takes that default again, and building one value never
+    ends. The size is fine: the inner value is behind `~`. Write the
+    field in the inner literal, `Node { next~ }`, and its default is
+    not taken.
+
+E4041 search_condition_not_bool
+title: the search condition is not a bool
+example: xs.find[v](v + 1)
+related: E4020
+    The condition of `find[name](...)`, `any[name](...)` or
+    `count[name](...)` decides whether the element fits, so it must
+    be a `bool`. Compare, do not compute: `xs.find[v](v % 2 == 0)`.
+
+E4042 search_predicate_mismatch
+title: the search predicate does not fit the list element
+example: rows.find(take_row)
+related: E4001 E5015
+    A function passed to `find(pred)`, `any(pred)` or `count(pred)`
+    takes one element and returns `bool`. When the element owns memory
+    (such as `string` or `List<T>`), the predicate must look through a
+    reference `Ref<T>` so it does not consume the elements during the
+    search.
+
+E4043 too_many_specializations
+title: the program needs too many copies of a generic
+example: value_of<T>(x as T) as int { return 1; }
+example: main() { print("{value_of(1)} {value_of(true)}"); }
+related: E4004 E9005
+    Machine code needs a copy of a generic for every type it is used
+    with, and a program keeps at most 256 copies. A generic that calls
+    itself with a growing type, such as `List<T>` in place of `T`,
+    makes a new copy at every step and never stops. Use one type, or
+    write the function without a type parameter.
+
+E5001 moved_value
+title: the moved value is needed again
+example: a as List<int> = [1];
+example: b as List<int> = a;
+example: print("{a}");
+related: E5003 E5015 E5016
+    The value is given away: after `b = a` the name `a` no longer
+    holds it. An argument, a `return`, `push` and `put` give it away
+    too. Taking a field of your own value (`s = line.start`) gives
+    away only that static field path: sibling fields (`line.end`)
+    stay available, while the moved field and the whole `line` remain
+    unavailable until the field is refilled (`line.start = ...`).
+    Taking an element by index (`xs[i]`, `xs.first()`) or walking a
+    list of compound values gives away that list (or that list field,
+    leaving sibling fields of the enclosing record available). The
+    checker walks the function in order, over every branch and every
+    turn of a loop, and finds a moved name or path read after it was
+    given away. Ask for a copy by name, `a.copy()` or
+    `line.start.copy()` for a part; walk a list through a reference;
+    or give the value away last. An object has no copy: look at it
+    through a reference.
+
+E5003 escaped_arena
+title: the value does not outlive the arena
+example: view as Span<int> = arena a { ... };
+related: E5014 E5012
+    A view points into an arena's memory. Once the arena ends, the
+    memory is gone, and a view outside could reach it. A view may stay
+    only inside the arena's body; take an explicit copy with
+    `copy_out` to keep the contents outside.
+
+E5004 region_outlives
+title: the check outlives the name it asks about
+example: scenario { if yes { x as int = 1; }
+example: invariant x > 0; }
+related: E5011
+    An `invariant` in a scenario holds until the end of the scenario.
+    Every name its condition mentions must still exist there. A name
+    declared inside a branch ends with the branch, so the condition
+    cannot be held after it.
+
+E5005 write_without_mut
+title: the place is declared without `mut`
+example: xs as List<int> = [1];
+example: xs.push(2);
+related: E5007
+    Changing a value requires a mutable place. A declaration without
+    `mut`, a loop variable, a method receiver that was not declared
+    mutable, and the receiver of a value's method cannot be changed.
+    A `mut` method on a value is refused: it only reads its state;
+    return a new value, or make the type an `entity`. Declare the
+    place with `as mut` when it must change.
+
+E5007 cell_changes_name
+title: a cell changes its contents, not its name
+example: c as mut Cell<Counter> = create Counter();
+example: c.n = 5;
+related: E6013 E5013 E5005
+    A value of type `Cell<T>` is a name for an isolated area, not the
+    area's state. From outside, its fields are not written with a dot:
+    `c.n = 5` is refused. Reading a field that way is `E5013`, and
+    reassigning the owner itself is `E5005`. Talk to the cell with
+    `post` or `ask`, or change state through its handlers.
+
+E5008 arena_size_unproven
+title: the size of the placement is not proven
+example: arena a { s = a.alloc(row); }
+related: E5009
+    The static arena needs the size of every placement before the run.
+    A type whose layout the checker cannot compute (for example one
+    carrying a reference or an unknown field) cannot be placed. Use a
+    fixed-size value, or keep the value outside the arena.
+
+E5009 arena_capacity
+title: the arena is too small for its placements
+example: arena a { a.alloc(1); }   // bytes(1)
+related: E5008
+    The capacity written for an arena is smaller than the sum of the
+    placements the body makes. The check is static, so the body cannot
+    depend on runtime values. Raise the capacity or place fewer
+    values.
+
+E5010 cell_move_only
+title: a view does not cross a cell boundary
+example: take(part as Span<int>) mut { }
+related: E5003 E5013
+    A cell is isolated: values cross its boundary by move, and the
+    sender keeps nothing of what it sent. A view looks into an arena
+    outside the cell and does not outlive it, so it crosses in neither
+    direction. A type the checker cannot see is refused too: what the
+    value carries decides whether it may cross. Pass a value built for
+    the cell instead of a view into one.
+    `arena.alloc` also rejects a value that holds heap memory, a
+    function that may capture, or an arena view, even inside another
+    type. The arena releases its own block and the strings it copies
+    into it. Store a flat value, `string`, `~string`, or a function
+    with `(no_capture)`.
+
+E5011 invariant_outside_scenario
+title: `invariant` belongs to a scenario
+example: test { invariant 1 > 0; }
+related: E5004
+    An `invariant` is held until the end of a scenario, where later
+    steps can rely on it. A `test` and an ordinary function have no
+    later steps, so the word would mean `assert` written differently.
+    Write `assert` there.
+
+E5012 span_not_writable
+title: a read-only view cannot be written
+example: s as Span<int> = a.alloc(1);
+example: s.set(0, 2);
+related: E5003 E5013
+    `Span<T>` reads arena memory and `MutSpan<T>` writes it. Writing
+    through a read-only view would change memory the view promised not
+    to touch. Declare the view as `MutSpan<T>` when it must be
+    written.
+
+E5013 field_in_cell
+title: the field lives inside a cell
+example: c as Cell<Counter> = create Counter();
+example: print("{c.count}");
+related: E5007 E5010
+    A cell's state is private to the cell. Fields of a `Cell<T>`
+    cannot be read or written from outside by dot: the only way in is
+    a message that the cell handles. From outside, send `post` or
+    `ask` to a handler.
+
+E5014 view_copy_type
+title: `copy_out` takes a view
+example: a.copy_out(42)
+related: E5003 E5012
+    `copy_out` makes an ordinary list from arena memory. It takes a
+    `Span<T>` or `MutSpan<T>`; any other value is already an ordinary
+    value, and copying it again would hide the cost. Take the view
+    from the arena first.
+
+E5015 part_given_away
+title: a part that belongs to someone else is not given away
+example: first() as Point { return state.start; }
+example: taken as Rect = view.or(spare);
+related: E5001 E5017
+    A part of `state` belongs to its owner: the caller of a method,
+    the cell of a handler. What is behind a reference belongs to the
+    owner of the place. Giving it away would leave them without what
+    they still hold. Copy a value by name: `state.start.copy()`,
+    `view.copy()`. An object has no copy, and neither has a value of a
+    type parameter: leave it there and look at it through a reference.
+    The parameter of `.when` and `.find` only looks at the value the
+    step asks about: the value goes on into the answer of the step.
+    A field of your own value may be given away on its own by static
+    field path, leaving sibling fields available (E5001 guards the
+    moved field and the whole value).
+
+E5016 deep_copy
+title: the copy would reach into storage of its own
+example: outer as List<List<int>> = [[1]];
+example: twin as List<List<int>> = outer.copy();
+related: E5015
+    `.copy()` copies what lies in the value itself. A string, a list
+    or a map inside has storage of its own. Copying it along would hide
+    work as deep as the nesting behind one word; sharing it would give
+    the inner storage a second owner. Neither is allowed: copy the
+    inner strings, lists and maps by name, each with its own `.copy()`.
+    A value that holds its own type inside, `next as ~Node` or
+    `kids as List<Tree>`, is refused too, and part by part as well:
+    the copy of a part runs into the same ring. Look at it through a
+    reference, or build a new value from its parts.
+    `keys()` copies every key, and keys with storage of their own are
+    refused the same way: walk the map through a reference instead.
+    `.or` with a new default over a value that stays with its owner,
+    `names.at(0).or(["b"]).len()`, answers either the borrowed value
+    or its own default, and only a copy of the found value would make
+    the answer its own on both paths. The same measure holds: a
+    string, or a list of plain values, is copied; deeper is refused.
+    Name the default, `spare as List<string> = ["b"];`, and ask
+    `.or(spare)`: the answer then looks at one of the two.
+
+E5017 ref_outside_declaration
+title: a reference is made only in a declaration
+example: view as Ref<Point> = point.ref();
+example: show(point.ref());
+related: E5018 E5020
+    A reference is made by `.ref()` or `.mut_ref()` on a place — a
+    name, a field or an element — and only on the right of a
+    declaration. A reference without a name could not be followed: the
+    checker keeps the place lent until the last use of that name.
+
+E5018 ref_kept
+title: a reference, pointer or cell owner does not leave its block
+example: struct Holder { view as Ref<Point>; }
+example: first(view as Ref<Point>) as Ref<Point> { return view; }
+related: E5017 E5020
+    A reference (`Ref<T>` or `MutRef<T>`) or a pointer (`*T` or
+    `*mut T`) is written only as the type of a declaration or of a
+    parameter. Nested pointers and references to pointers are also
+    forbidden. A cell owner `Cell<C>` can move within its block.
+    Fields, list and map elements, function results, cell messages
+    and type arguments cannot hold these types. Pass the copyable
+    cell address `Addr<C>` (`&c`) outside the block.
+
+E5019 ref_to_copied
+title: this value cannot be used through a reference or pointer
+example: count as int = 3;
+example: view as Ref<int> = count.ref();
+related: E5017
+    A reference saves giving away or copying a record, an entity, an
+    enum with data, a string, a list or a map. A number, a `bool`, a
+    `char`, a range and a cell address `Addr<C>` are copied by reading.
+    `Ref<Cell<C>>` and `MutRef<Cell<C>>` are forbidden. Pointers to
+    `Cell<C>`, `Addr<C>`, arena views or `Resource` are forbidden in
+    both `*` and `*mut` forms. Use the cell address `Addr<C>` (`&c`)
+    to contact a cell.
+
+E5020 lent_place
+title: the place is lent to a reference
+example: edit as MutRef<Point> = point.mut_ref();
+example: print("{point.x}");
+example: bump(edit);
+related: E5001 E5017
+    A reference holds its place until the last use of its name; inside
+    a loop it holds it to the end of the loop. While a `MutRef` lives,
+    the place is not read, written or given away by any other name.
+    While a `Ref` lives, the place is read, but not written or given
+    away. Disjoint static field paths (`s.a.mut_ref()` and
+    `s.b.mut_ref()`) do not conflict; the same path, a prefix path
+    (`s` and `s.a`), and indexed elements (`xs[0]` and `xs[1]`)
+    conflict. One `MutRef` (or two overlapping `MutRef`s) is not
+    passed twice to one call. A `for` walk or a search with `find`,
+    `any` or `count` holds the source and its enclosing places until
+    it ends. An element or a sibling field may still be written when
+    that write leaves the held place intact. Distinct literal indices
+    identify distinct places in a walk. A computed index may overlap.
+
+    A walk through `MutRef<Map<K, V>>` or a reference to a list of
+    non-copyable elements, such as `MutRef<List<string>>`, freezes the
+    collection against overlapping changes during the walk. Writes
+    through element references can still change the element in place.
+    In `match` through `Ref` or `MutRef`, borrowed pattern bindings
+    also hold their places for the lifetime of the binding.
+
+E5021 unproven_lifetime
+title: the body has no graph, and its lifetimes are not proven
+example: lang check main.lang
+related: E5020
+    Lifetimes are proven on a graph: where each name is needed, where
+    it ends and who frees it. Every body is translated into a graph — a
+    function, a constructor, a method, a test. A body whose form the
+    translation does not know has no graph, and its lifetimes are not
+    proven; the law of memory refuses what is not proven. Every form of
+    the language translates today, and no program reaches this code;
+    the refusal stands for a form that would come before its
+    translation.
+
+E5022 rollback_reads_gone
+title: the rollback reads a value that is gone
+example: f(s as string) as ~int { ~{ print("{s}"); } keep(s); return g(); }
+related: E5023 E5001
+    A rollback `~{ ... }` runs on every exit with an absence below the
+    place where it is armed, and what it reads must still be there. A
+    name given away or ended after the rollback is armed would be gone
+    by then. Read a copy in the rollback, or arm it after the last
+    change of the name.
+
+E5023 rollback_in_branch
+title: the rollback is armed only at the top of the body
+example: if n > 0 { ~{ print("x"); } }
+related: E5022 E5026
+    `~{ ... }` is armed where it is written and runs on every exit with
+    an absence below, newest first. Inside a branch or a loop it would
+    be armed on some paths only, and the ladder of rollbacks would not
+    be one. The rollback itself does not leave the function: `return`
+    and `.or_return()` are not written inside it.
+
+E5024 undo_discipline
+title: the place changes without `~` after an undoable change
+example: log.push~("a"); log.push("b");
+related: E5025 E5026
+    After the first `push~` or `put~` into a place, the compiler undoes
+    the place on an absence: a list is cut back to its old length, a key
+    gets its old value back. A later change of the same place without
+    `~` would be undone too, or would break the undo. Make it undoable as
+    well, or make it before the first undoable change.
+
+E5025 undo_put_in_loop
+title: `put~` inside a loop
+example: while i < n { m.put~(i, i); i = i + 1; }
+related: E5024
+    Each `put~` keeps the old value of its key until the answer. In a
+    loop the number of such values is known only at run time. Put the
+    loop into its own function with a `~` answer and undo there, or write
+    the map after the last step that may be absent. `push~` is allowed in
+    a loop: the list is cut back once.
+
+E5026 undo_without_absence
+title: nothing is undone without an absence
+example: f(n as int) as int { ~{ print("x"); } return n; }
+related: E5023
+    A rollback and a reversible change are undone when the function
+    leaves with an absence. A function whose answer is not `~T` never
+    does, and nothing would ever be undone. Give the function a `~T`
+    answer.
+
+E5027 undo_unknown
+title: the compiler cannot undo this change
+example: n as int = log.len~();
+related: E5024
+    `~` before the arguments marks a change the compiler undoes on an
+    absence. It knows two: `push~` on a list and `put~` on a map. Any
+    other method with `~` means nothing.
+
+E5028 map_get_moves
+title: getting an owning value from a map would take the map
+example: m as mut Map<string, string> = Map(); s as ~string = m.get("a");
+related: E5001 E5015
+    `get` returns a `~V`. When `V` owns memory, moving that value out
+    without copying would consume the entire map. Take a view with
+    `m.ref()` first and read `view.get(k)`, which yields `~Ref<V>`.
+
+E5029 boxed_field_no_place
+title: a recursive heap-boxed field has no slot address
+example: r as MutRef<~Node> = head.next.mut_ref();
+related: E5015 E5019 E5020
+    A field whose type reaches its owner by value, `next as ~Node`
+    inside `Node`, is kept in a heap block: the record holds a handle,
+    not the field itself, so the field has no address on the record.
+    `.mut_ref()`, `&`/`&mut`, and `match` bindings through `Ref`/`MutRef`
+    ask for that address and are refused; an explicit `.ref()` returns a
+    view of the field value without a slot address. Take a `MutRef` to
+    the owner instead (`head.mut_ref()`) and write `r.next = ...`.
+    Writing the field directly is allowed, and so is `entity` or a
+    `std::pool` handle, which break the recursion.
+
+E6001 effect_not_declared
+title: the effect is not declared
+example: f() (alloc) { print("a"); }
+related: E6014 E6002
+    The list after a function's parentheses names behaviour contracts
+    and catalogue effects. A word that is neither is refused. When at
+    least one catalogue effect is declared, the declared effects must
+    cover every public effect of the body and of its calls. A list of
+    contracts alone sets no upper bound. The write trace fact is
+    outside the bound and is never declared.
+
+E6002 contract_violation
+title: the body breaks its contract
+example: f() (pure) { print("a"); }
+related: E6001
+    A function promises behaviour with a contract word such as `pure`
+    or `no_alloc`, and its body performs an effect the word forbids.
+    The message names the word, the effect found, and the place where
+    the effect happens. The contract is a promise to the caller, so
+    the body must keep it. An observable write (`write`) is the same
+    forbidden trace fact: it is never declared in the list, yet
+    `pure`, `idempotent`, `parallel` and pure `requires`/`.when`
+    conditions refuse it.
+
+E6003 ask_in_deal
+title: `ask` inside a deal
+example: atomic bump() as ~int mut { return state.c.ask().value(); }
+related: E6007 E6009
+    A deal rolls its state back if it fails. An answer received with
+    `ask` comes from another cell that has already acted, and that
+    action cannot be rolled back. Use `emit` with a handler that
+    returns no value, or move the question outside the deal.
+
+E6005 callee_lacks_contract
+title: the callee does not carry the contract
+example: // a.lang: public g() {}
+example: use a; f() (pure) { a::g(); }
+related: E6002
+    A call across a module boundary is checked against the callee's
+    signature. A restricted caller needs an explicit compatible
+    contract or effect declaration. Add the needed declaration to the
+    callee. Carried contracts also apply to calls within a file.
+
+E6006 deal_requires_cell
+title: a deal belongs to a cell
+example: struct S { n as int; atomic bump() as int { return 1; } }
+related: E6003
+    Only cell handlers can run as an `atomic` deal. The deal stages
+    changes to the cell state and commits them on success. Use a
+    regular method on a struct or entity, or put the state and the
+    handler in a `cell` if the operation needs rollback.
+
+E6007 deal_forbidden_call
+title: the call leaves a trace
+example: atomic bump() mut { print("a"); }
+related: E6003 E6009
+    A deal may change only what can be rolled back. Printing, posting,
+    stopping a cell and any call that reaches such an effect leave a
+    trace outside the state, and a rollback cannot undo them. Defer a
+    message with `emit`, or move the action out of the deal.
+
+E6009 emit_outside_deal
+title: `emit` exists only inside a deal
+example: main() { emit c.ping(); }
+related: E6007
+    `emit` defers a message until the deal succeeds. Outside a deal
+    there is nothing to defer to, and the message would be sent
+    anyway. Write `post` when the message must go now.
+
+E6010 handler_answer
+title: the answer shape does not fit the message
+example: c.post(value());   // handler returns int
+    `post` and `emit` take no answer, so their handler must declare no
+    result; `ask` expects an answer, so its handler must declare one.
+    The message and the handler have to agree on whether an answer
+    exists. Choose the word that matches the handler.
+
+E6012 unknown_handler
+title: the cell has no such handler
+example: c.ping();   // no handler `ping`
+related: E6013 E6010
+    A message names a handler the cell does not declare, or uses a
+    form that does not address a cell handler. Messages go to a cell's
+    handlers only: cell name, dot, handler name, arguments. The help
+    lists the handlers the cell has.
+
+E6013 not_a_cell
+title: this is not a cell
+example: x as int = 1;
+example: x.drain();
+related: E6012 E5007
+    `create`, `post`, `ask`, `emit` and `drain` work with a cell. A
+    value, a reference or a built-in type has no isolated state to
+    create, message or stop. Create a cell with `create Name(...)` and
+    keep its `Cell<Name>` type.
+
+E6014 effect_contradiction
+title: the contract word and the effect contradict
+example: f() (pure, io) { }
+related: E6001 E6002
+    One word allows exactly what another forbids, as `pure` forbids
+    what `io` names. A signature carrying both asks the body to do and
+    not to do one thing. Remove one of the words; the checker cannot
+    choose which promise is meant.
+
+E6016 cell_constructible
+title: a cell is created, not called
+example: c as Cell<Counter> = Counter();
+related: E6013
+    A cell has its own memory, schedule and lifetime, so it is brought
+    into being by `create`, not by a call that looks like building an
+    ordinary value. Write `create Name(...)` and keep the result as
+    `Cell<Name>`.
+
+E6017 requires_needs_absence
+title: `requires` needs an answer that may be absent
+example: half(n as int) as int (requires(n % 2 == 0)) { return n / 2; }
+related: E6002 E6019
+    A false condition means the function is not called and there is no
+    answer. Only an answer `~T` can say so: the caller then handles the
+    absence like any other. Write the result as `~T`, or check the
+    argument inside the body and answer something for every input.
+
+E6018 requires_false
+title: the entry condition is false for this call
+example: half(n as int) as ~int (requires(n % 2 == 0)) { return n / 2; }
+example: main() { print("{half(3).or(0)}"); }
+related: E6017
+    Every argument of the call is a literal or a constant, so the
+    condition is computed before the run, like a constant. It is false:
+    the call would always give an absence, and the function would never
+    run here. Pass an argument the condition accepts. A condition that is
+    true before the run is not checked at this call at all. This also
+    applies to `const` initializers.
+
+E6019 requires_takes_argument
+title: the condition of `requires` takes an argument
+example: keep(s as string) as bool (pure) { return true; }
+example: f(s as string) as ~int (requires(keep(s))) { return 1; }
+related: E6017 E6002
+    The condition is checked at the call, before the arguments are
+    handed over. It looks at them and must leave them whole: if it
+    gave an argument away, the call would have nothing to hand over.
+    This covers a parameter, its field or element, and a `~T` value.
+    Ask the value directly through a method that reads, such as
+    `s.len() > 0`, or move the check into the body with `.when`.
+
+E6020 requires_control_flow
+title: control flow or blocks are not allowed in `requires`
+example: f(x as ~int) as ~int (requires(x.or_return() > 0)) { return x; }
+related: E6017 E6002
+    A `requires` condition is a single pure boolean expression checked
+    before entering the function. It may not exit the caller with
+    `.or_return()`, halt with `.or_stop(...)`, or contain `{ ... }` blocks
+    or inline chain steps. Check such conditions inside the body instead.
+
+E7001 match_incomplete
+title: the match is incomplete
+example: match flag { true => a }
+related: E7006 E7008
+    Every value of the subject must be covered by an arm, or a
+    wildcard `_` must accept the rest. An enum needs every variant,
+    `bool` needs `true` and `false`, and a `~T` needs a value arm
+    (`n as T`) and an empty arm (`~`). In a nested optional, cover
+    each empty layer. Use `_` to cover any remaining cases.
+
+E7002 match_dead_arm
+title: the arm never runs
+example: match n { _ => 1, 1 => 2 }
+related: E7001
+    An earlier arm already accepts every value this arm could accept:
+    a wildcard above, both `bool` values, or a repeated literal. The
+    dead arm is almost always a misunderstanding, so it is reported
+    rather than skipped.
+
+E7005 break_outside_loop
+title: `break` and `continue` need a loop
+example: main() { break; }
+related: E7001
+    `break` ends the nearest loop and `continue` starts its next step.
+    Outside a loop there is nothing to end or continue, so the word
+    has no meaning. Move it inside a `for` or `while`, or use `return`
+    to leave the function.
+
+E7006 match_no_arms
+title: the match has no arms
+example: match n { }
+related: E7001
+    A `match` with no arms has no value to give and covers no case.
+    Add at least one arm, usually a wildcard when the subject has no
+    finite list of variants.
+
+E7008 match_arm_types
+title: the arms give different types
+example: x as int = match n { 0 => 1, _ => "много" };
+related: E4001 E7001
+    A `match` is one expression, so all its arms must give one type.
+    The first arm fixes the expectation for the rest, and a later arm
+    of another type would make the value's type depend on the branch
+    taken.
+
+E7009 statement_does_nothing
+title: the statement does nothing
+example: main() { 1 + 2; }
+related: E3001
+    An expression used as a statement must have an effect: a call, a
+    method call, a message, an arena, or a return of absence. A bare
+    literal, name or arithmetic result is computed and thrown away.
+    Write `expression~;` when throwing the value away is intended.
+
+E7010 lost_absence
+title: the absence is thrown away
+example: half(n as int) as ~int { return n / 2; }
+example: main() { half(4); }
+related: E7009 E4039
+    An expression of type `~T` stands as a statement, and its result
+    goes nowhere: both the value and the reason why there is none are
+    lost. Store the result, handle the absence with `.then`, `.or` or
+    `.or_else`, leave with `.or_return()`, or end it on purpose with
+    `expression~;`. The second form: an absence is stored into a name
+    and overwritten unread in the same block. Read the earlier value,
+    or end it with `name~;` before writing.
+
+E7011 pattern_operator
+title: operators are not allowed in a pattern
+example: n as int = 3; s as string = match n { 1 | 2 => "a", _ => "b", };
+related: E7001 E4035
+    A `match` arm pattern matches a literal (including negative numbers
+    such as `-1`), a range, a constant name, a record or enum variant, a
+    typed binding `n as T`, or `_`. Expressions with operators such as
+    `1 | 2` or `n + 1` are not patterns; write separate arms instead.
+
+E8001 module_not_found
+title: the module file was not found
+example: use ghost::missing;
+related: E8002 E0001
+    A `use` names a module file, and no file exists at that path. The
+    path is resolved from the directory of the input file, not from
+    the current directory. Check the spelling of the module path and
+    that the file is there.
+
+E8002 module_not_read
+title: the module file cannot be read
+example: use legacy::module;
+related: E8001 E0002
+    A file named by `use` exists but cannot be read, or its bytes are
+    not UTF-8. The compiler stops: a program checked without one of
+    its modules is not the program the author wrote.
+
+E8003 private_name
+title: the name is private to its module
+example: private helper() {}
+example: // another file: helper();
+related: E8009 E8014
+    Only the declaring file can use a private name or member.
+    A scenario uses the public interface even in that file.
+    Use a public declaration or change its visibility.
+
+E8009 private_in_public
+title: a public signature uses a private type
+example: private struct Hidden { n as int; }
+example: public build() as Hidden { return Hidden { n = 1 }; }
+related: E8003 E8014
+    A public declaration or member exposes a type that clients
+    cannot name. Make the type public or change the signature.
+
+E8010 unknown_module
+title: unknown module prefix
+example: shop::buy();
+related: E8001 E8002
+    A qualified call names a module that this file does not use. A
+    module is named by its `use` path, and the last word of the path is
+    its short name: `use shop::cart;` gives `shop::cart` and `cart`.
+    Add the `use` to this file. Only the standard library needs no
+    `use`: `std::io::line(...)` names its module by itself.
+
+E8011 module_has_no_name
+title: the module does not declare the name
+example: a::missing();
+related: E3001 E8010
+    The named module is used, but it declares no function, type,
+    enum or constant with this name. Check the path and name.
+
+E8012 ambiguous_module
+title: a short name names two modules
+example: use shop::cart; use bank::cart; main() { cart::total(); }
+related: E8001 E8010
+    Two used modules share a short name. Write the full path to
+    the function, type, enum or constant's module.
+
+E8013 library_primitive
+title: a primitive of the standard library is called directly
+example: main() { read_line(bytes(8)); }
+related: E8010
+    A primitive is a built-in function that cannot be written in the
+    language itself; the standard library is built on primitives, and
+    only its files may call them. A program calls the function of the
+    library instead: `std::io::line(bytes(64))`.
+
+E8014 visibility_missing
+title: an imported declaration needs explicit visibility
+example: // in a file loaded by use: helper() {}
+related: E8003 E8015
+    Declare each function, type, enum and constant in an imported
+    module as `public` or `private`, directly or inside a section.
+
+E8015 modifier_not_allowed
+title: a visibility modifier is not allowed here
+example: public main() {}
+example: public { private helper() {} }
+related: E2015 E8014
+    A visibility section cannot contain another visibility modifier
+    at its own level. Entry points, checks, imports, enum variants and
+    cell fields cannot take visibility modifiers.
+
+E8016 module_cycle
+title: modules use each other in a cycle
+example: use a; // a.lang: use b; // b.lang: use a;
+related: E8001 E8010
+    The `use` graph must be acyclic: a module is computed after the
+    modules it uses. A file that uses itself or reaches itself through
+    other files has no such order. Remove one of the `use` lines.
+
+E8017 unqualified_module_name
+title: an imported name is written without its module
+example: use bank::ledger; main() { print(open()); }
+related: E8010 E8011 E8012
+    A name declared in another module is written with the module the
+    file `use`s: `ledger::open()`, `ledger::Entry`, `ledger::LIMIT`.
+    A bare name names only a declaration of this file or a builtin of
+    the language. Qualify the name, or add the `use` it needs.
+
+E9001 const_overflow
+title: the constant arithmetic does not fit the type
+example: const LIMIT as u8 = 200 + 100;
+related: E9002 E9003
+    A constant is computed before the run, and its arithmetic follows
+    the declared widths. When an operation overflows or divides by
+    zero, there is no value to store in the constant. Change the value
+    or the declared type; the program cannot start with a constant it
+    cannot compute.
+
+E9002 const_budget
+title: the constant computation exceeds the step budget
+example: const LIMIT as int = f();
+related: E9001 E9003
+    Constants are computed with a bounded number of steps so that a
+    build cannot hang on a runaway expression. This constant did not
+    finish within the budget. Simplify the expression or move part of
+    the work into the program.
+
+E9003 const_not_computed
+title: the expression is not computed before the run
+example: const MAYBE as ~int = 5;
+example: const N as int = MAYBE.or(0);
+related: E9008 E9007
+    A constant's value is ready before the program starts. Only forms
+    the checker can compute are allowed there: literals, immutable
+    values, operators on them, and calls to ordinary `pure` functions.
+    Put loops and assignments to local variables inside a called
+    `pure` function. Calls with side effects are refused.
+
+E9004 const_duplicate
+title: the constant is declared twice
+example: const LIMIT as int = 1;
+example: const LIMIT as int = 2;
+related: E3002
+    Two constants share one name. A constant is a single immutable
+    value, and a second declaration would make every later use
+    ambiguous. Rename one of them.
+
+E9005 native_form_unavailable
+title: the form is not translated to machine code
+example: lang jit shop.lang
+related: E9003
+    The native backend does not translate this form yet. The program
+    is valid: the interpreter and the checker accept it. The backend
+    refuses instead of substituting different code silently, because
+    two execution paths that disagree would hide the disagreement. Run
+    the program with `lang run`, or rewrite the form.
+
+E9006 const_name_case
+title: the constant name is not in capitals
+example: const limit as int = 10;
+related: E9004
+    Constant names are written in capitals. The spelling marks a value
+    computed before the run and never changed, which separates it from
+    locals at the place of use. Rename it, for example `MAX_COUNT`.
+
+E9007 const_not_declared_above
+title: the name is not a constant declared above
+example: const A as int = B;
+example: const B as int = 1;
+related: E9009
+    A constant may use only constants declared before it. The value is
+    computed once, in declaration order, so a later constant does not
+    exist yet and a local name does not exist at all. Move the
+    declaration above, or write the value.
+
+E9008 const_not_pure
+title: the called function is not declared `pure`
+example: const X as int = f();
+example: f() { return 1; }
+related: E9003
+    A constant is computed before the run, so a call in it must have
+    no effects. The function must say so with the `pure` contract.
+    Either declare the function `pure`, or move the call into the
+    program.
+
+E9009 const_type_not_allowed
+title: the type is not allowed for a constant
+example: const VIEW as Span<int> = ...;
+related: E5003 E9003
+    A constant must be an ordinary immutable value. A type carrying an
+    arena view, an outcome or another runtime resource cannot be built
+    before the run. Use a scalar, a string, or a struct of them.
+
+E9010 output_not_written
+title: the object file was not written
+example: lang object shop.lang
+related: E9005
+    Code generation finished, but the object file could not be written
+    to the named path. The message carries the operating-system
+    reason. Check the directory, the permissions, and the free space.
+
+I1001 unresolved_binding
+title: internal compiler error: unresolved binding
+example: lang run shop.lang
+related: I1004
+    A name reached a later stage without a resolved declaration. This
+    is a defect in the compiler, not in the program: the checker
+    promised the later stage a binding and did not deliver one. Report
+    the program that triggered it.
+
+I1002 bad_reason_or_site
+title: internal error: unknown reason or site
+example: lang run shop.lang
+related: I1001 I1004
+    The runtime received a reason code or a site number that is not in
+    the shared table in `lang-trap`. The checker and the runtime
+    disagree about the table, which is a compiler defect.
+
+I1003 halt_without_reason
+title: internal error: the runtime stopped without a reason
+example: lang run shop.lang
+related: I1002
+    The runtime reached a halt with no named reason. Every halt
+    carries a reason from the shared table; a missing one means the
+    runtime broke its own contract.
+
+I1004 internal_invariant
+title: internal compiler error: broken invariant
+example: lang run shop.lang
+related: I1001
+    A layer relied on a guarantee that another layer did not keep. The
+    message names the guarantee. This is a compiler defect; the
+    program is only the input that exposed it.
+
+W1001 unused_variable
+title: variable is never used
+example: unused as int = 1;
+related: E0005
+    A local name, a parameter, or a loop variable is bound but never
+    read. Remove it, use it, or write `_` as the name when the binding
+    is deliberate. Warnings do not stop compilation unless the rule is
+    denied.
+
+W1002 unused_import
+title: module is used for nothing
+example: use shop::prices; main() {}
+related: E8001 W1003
+    A `use` brings in a module file, but no function, type, enum or
+    constant declared there is named in any other file of the program.
+    Remove the `use`. A module that declares only tests is not
+    reported: bringing them in is its purpose.
+
+W1003 unused_private_item
+title: item is never used
+example: helper() {} main() {}
+related: W1001
+    A function is not reachable from `main`, from a test or a
+    scenario, from a `public` function, or from a method;
+    a constant is never read; a type or enum is named nowhere outside
+    its own declaration; or a field of a struct, entity, or cell is
+    written but never read, shown, or compared. Remove it or use it.
+    A program without `main` is a library: every item is visible to the
+    package, and the rule says nothing about its functions, types, and
+    fields. A name starting with `_` or marked `public`
+    is not reported.
+
+W1004 unused_mut
+title: name is declared `mut` but never written
+example: count as mut int = 0; print(count);
+related: W1001 E5005
+    A local name or a parameter is declared `mut`, but nothing assigns
+    to it, writes into its fields or places, takes a mutable address
+    (`&mut x`), or calls a method that changes it. Remove `mut`: the
+    reader then knows the value stays as it was bound. A call of a
+    method that may change the value counts as a write.
+
+W2001 unreachable_statement
+title: unreachable statement
+example: main() { return; print(1); }
+related: E0005
+    A statement follows `return`, `break`, or `continue` in the same
+    block. The earlier statement always leaves the block, so this one
+    is never executed. Remove it or move it before the exit.
+
+W2002 unconditional_recursion
+title: the function calls itself on every path
+example: deep(n as int) as int { return deep(n + 1); }
+related: W2001
+    Every path through the function reaches a call to the function
+    itself before any `return`. Such a function never returns: each
+    call opens the next frame, and the run stops at the call-depth
+    limit with the trap R1003 StackLimitExceeded. Add a branch that
+    returns without the call. The rule is careful: when a path might
+    leave the function first, it says nothing.
+
+W3001 constant_condition
+title: constant condition
+example: if false { print(1); }
+related: E0005
+    An `if` condition is the literal `true` or `false`, or a `while`
+    condition is the literal `false`. The branch is decided by the
+    text alone. `while true` is not reported: the language has no
+    separate loop form, and an endless loop is a legitimate intent.
+
+W3002 self_comparison
+title: comparison with itself
+example: same as bool = x == x;
+related: E0005
+    Both sides of a comparison name the same binding. Such a
+    comparison tells nothing about the value and usually means one
+    side was meant to be different. This rule does not claim the
+    result is constant: a floating-point value may compare unequal to
+    itself.
+
+W3004 unconditional_trap
+title: the operation always stops the program
+example: print(10 / 0);
+related: W3001
+    A division or a remainder by the literal zero does not depend on
+    data: when the line runs, the program stops with the trap R1002
+    DivisionByZero. The rule is an error by default, like
+    `unconditional_panic` in Rust; `--allow unconditional_trap` turns
+    it off. A divisor that is zero only for some data is not reported,
+    and neither is a line that never runs: the branch of `if false`,
+    the `else` of `if true`, the body of `while false`, the right side
+    of `false && ...` and `true || ...`.
+
+retired E7003 unhandled_failure
+replaced-by: E4006
+    the failure model was replaced by `~T`; a value that may be absent
+    is reported where a value is required
+
+retired E7004 empty_try
+    `try` was removed from the language
+
+retired W4001 redundant_discard
+    the old `discard` of a failure was removed with the failure model
+
+retired E4030 empty_as
+    `empty` no longer binds a name: absence is answered by `.then`,
+    `.or_else` and `.or`, where a step runs only when the value is there
+
+retired E6011 handler_failure
+replaced-by: E6010
+    the separate failure channel was replaced by `~T`; a handler that
+    may answer `empty` gives an answer of the wrong shape for `post`
+    and `emit`, which E6010 names
+
+retired E7007 match_arm_subject
+replaced-by: E2015
+    `present`, `empty`, `ok` and `fail` arms were removed with the old
+    model; writing one is refused as removed syntax
+
+retired E5006 narrowed_write
+    `present as name` was removed with the old model, so a narrowed
+    name that could not be written no longer arises
+
+retired W3003 lost_absence
+replaced-by: E7010
+    a thrown-away absence is an error now: silently losing a value and
+    the reason why there is none is behaviour nobody wrote
+
+retired E4031 empty_type_unclear
+    the literal `empty` was removed: an absence comes from a step or
+    from a place that is ended, and its type is always the type of
+    that place
+
+retired E5002 unchecked_move
+replaced-by: E5001
+    the move check runs over the tree for every function, so a function
+    the ownership graph does not translate is checked all the same
+
+retired E8005 face_repeated
+replaced-by: E8015
+    visibility sections replace the face; E3002 checks duplicate
+    declarations
+
+retired E8006 no_member
+    the module face was replaced by visibility on declarations
+
+retired E8007 declared_elsewhere
+    the module face was replaced by visibility on declarations
+
+retired E8008 not_declared_anywhere
+    the module face was replaced by visibility on declarations
+
+retired E3011 ambiguous_call
+replaced-by: E8017
+    a name from another module is never bare: the ambiguity E3011
+    described cannot arise, and the name must be qualified

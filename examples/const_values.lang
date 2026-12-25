@@ -1,0 +1,19 @@
+//@ печатает: bytes(64) 8080 Point { x = 0, y = 0 } Phase::Waiting { steps = 3 }
+struct Point {
+    x as int;
+    y as int;
+}
+
+enum Phase {
+    Ready,
+    Waiting(steps as int)
+}
+
+const CAPACITY as Resource = bytes(64);
+const PORT as ~int = 8080;
+const ORIGIN as Point = Point { x = 0, y = 0 };
+const PHASE as Phase = Phase::Waiting { steps = 3 };
+
+main() {
+    print("{CAPACITY} {PORT.or(0)} {ORIGIN} {PHASE}");
+}

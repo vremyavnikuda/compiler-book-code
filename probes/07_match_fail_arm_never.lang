@@ -1,0 +1,16 @@
+//@ expect: run-pass
+//@ stdout: contains "v = 10"
+//@ stdout: contains "handled: -1"
+enum Phase { Ready, Invalid }
+
+describe(s as Phase) as ~int {
+    s.when { |p| p == Phase::Ready }.or_return()~;
+    return 10;
+}
+
+main() {
+    v as int = describe(Phase::Ready).or(-1);
+    print("v = {v}");
+    w as int = describe(Phase::Invalid).or(-1);
+    print("handled: {w}");
+}

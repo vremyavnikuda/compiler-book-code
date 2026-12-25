@@ -1,0 +1,7 @@
+//@ expect: check-fail
+//@ stderr: contains "`Arena` does not outlive the arena"
+main() {
+    h as Arena = arena(bytes(16), "t") { |a|
+        a
+    };
+}

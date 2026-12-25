@@ -1,0 +1,53 @@
+//@ expect: run-pass
+//@ stdout: contains "mid1 = 9007199254740992"
+//@ stdout: contains "mid2 = 9007199254740996"
+//@ stdout: contains "tiny = true"
+//@ stdout: contains "neg_zero = true"
+//@ stdout: contains "under = true true"
+//@ stdout: contains "over = R1001"
+//@ stdout: contains "nan = R1012"
+//@ stdout: contains "inf = R1012"
+//@ stdout: contains "long = 1"
+use std::parse;
+use std::math;
+use std::text;
+
+main() {
+    mid1 as f64 = parse::float("9007199254740993").or(0.0);
+    print("mid1 = {mid1}");
+    mid2 as f64 = parse::float("9007199254740995").or(0.0);
+    print("mid2 = {mid2}");
+    tiny as f64 = parse::float("5e-324").or(0.0);
+    tiny_ok as bool = tiny > 0.0 && tiny < 0.000001;
+    print("tiny = {tiny_ok}");
+    z as f64 = parse::float("-0").or(1.0);
+    print("neg_zero = {math::div_f64(1.0, z) < 0.0}");
+    u as f64 = parse::float("-1e-400").or(1.0);
+    print("under = {u == 0.0} {math::div_f64(1.0, u) < 0.0}");
+    over as ~f64 = parse::float("1e309");
+    over.then { |v|
+        print("over = ok {v}");
+    }.or_else {
+        print("over = {~}");
+    };
+    nan as ~f64 = parse::float("NaN");
+    nan.then { |v|
+        print("nan = ok {v}");
+    }.or_else {
+        print("nan = {~}");
+    };
+    inf as ~f64 = parse::float("Infinity");
+    inf.then { |v|
+        print("inf = ok {v}");
+    }.or_else {
+        print("inf = {~}");
+    };
+    zeros as string = text::repeat("0", 33000).or("");
+    zeros_ref as Ref<string> = zeros.ref();
+    head as string = text::concat("1", zeros_ref);
+    head_ref as Ref<string> = head.ref();
+    long_text as string = text::concat(head_ref, "e-33000");
+    view as Ref<string> = long_text.ref();
+    long_value as f64 = parse::float(view).or(0.0);
+    print("long = {long_value}");
+}

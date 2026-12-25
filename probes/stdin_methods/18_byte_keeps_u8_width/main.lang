@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdin: "A"
+//@ stdout: contains "wrapped byte: 64"
+use std::io;
+use std::math;
+
+main() {
+    result as ~u8 = io::byte();
+    result.then { |b|
+        print("wrapped byte: {math::wrapping_add_u8(b, 255)}");
+    };
+}

@@ -1,0 +1,31 @@
+//@ expect: run-pass
+main() {
+    nums as mut List<int> = [10, 20, 30];
+    print("nums[1] = {nums[1]}");
+
+    nums[1] = 25;
+    print("after write: {nums[1]}");
+
+    nums[0] = nums[0] + 5;
+    print("compound: {nums[0]}");
+
+    cfg as mut Map<string, int> = Map();
+    cfg.put("port", 8080);
+    port as mut int = cfg["port"];
+    print("cfg.port = {port}");
+
+    cfg["port"] = 9090;
+    port = cfg["port"];
+    print("after map write: {port}");
+
+    print("first = {nums.first().or(0)}, last = {nums.last().or(0)}");
+
+    fallback as int = cfg.get("host").or(1);
+    print("get = {fallback}");
+
+    i as int = 1;
+    if i within nums {
+        proven as int = nums[i];
+        print("proven: {proven}");
+    }
+}

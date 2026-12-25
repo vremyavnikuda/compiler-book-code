@@ -1,0 +1,18 @@
+//@ expect: check-fail
+//@ stderr: contains "`state` stays with its owner"
+entity Node {
+    next as mut ~Node;
+
+    make() as State {
+        State { next~ }
+    }
+
+    close() mut {
+        state.next = state;
+    }
+}
+
+main() {
+    a as mut Node = Node();
+    a.close();
+}

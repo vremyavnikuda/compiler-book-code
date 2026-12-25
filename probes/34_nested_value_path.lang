@@ -1,0 +1,14 @@
+//@ stdout: contains "9"
+struct Inner {
+    n as mut int;
+}
+
+struct Outer {
+    inner as mut Inner;
+}
+
+main() {
+    o as mut Outer = Outer { inner = Inner { n = 1 } };
+    o.inner.n = 9;
+    print("{o.inner.n}");
+}

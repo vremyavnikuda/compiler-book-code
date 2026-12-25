@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "saturating_pow: 255 81"
+use std::math;
+
+main() {
+    twenty as u8 = 20;
+    three as i8 = 3;
+    print("saturating_pow: {math::saturating_pow_u8(twenty, 2)} {math::saturating_pow_i8(three, 4)}");
+}

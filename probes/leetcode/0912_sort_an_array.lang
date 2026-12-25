@@ -1,0 +1,93 @@
+//@ expect: run-pass
+//@ stdout: contains "слиянием 1: [1, 2, 3, 5]"
+//@ stdout: contains "слиянием 2: [0, 0, 1, 1, 2, 5]"
+//@ stdout: contains "быстрая 1: [1, 2, 3, 5]"
+//@ stdout: contains "быстрая 2: [0, 0, 1, 1, 2, 5]"
+entity Data {
+    nums as mut List<int>;
+}
+
+merge_sort(d as MutRef<Data>, l as int, r as int) {
+    if l >= r {
+        return;
+    }
+    mid as int = (l + r) >> 1;
+    merge_sort(d, l, mid);
+    merge_sort(d, mid + 1, r);
+    i as mut int = l;
+    j as mut int = mid + 1;
+    tmp as mut List<int> = [];
+    while i <= mid && j <= r {
+        if d.nums[i] <= d.nums[j] {
+            tmp.push(d.nums[i]);
+            i = i + 1;
+        } else {
+            tmp.push(d.nums[j]);
+            j = j + 1;
+        }
+    }
+    while i <= mid {
+        tmp.push(d.nums[i]);
+        i = i + 1;
+    }
+    while j <= r {
+        tmp.push(d.nums[j]);
+        j = j + 1;
+    }
+    for k in l..r + 1 {
+        d.nums[k] = tmp[k - l];
+    }
+}
+
+swap(d as MutRef<Data>, a as int, b as int) {
+    keep as int = d.nums[a];
+    d.nums[a] = d.nums[b];
+    d.nums[b] = keep;
+}
+
+quick_sort(d as MutRef<Data>, l as int, r as int) {
+    if l >= r {
+        return;
+    }
+    x as int = d.nums[(l + r) >> 1];
+    i as mut int = l - 1;
+    j as mut int = r + 1;
+    k as mut int = l;
+    while k < j {
+        if d.nums[k] < x {
+            swap(d, i + 1, k);
+            i = i + 1;
+            k = k + 1;
+        } else if d.nums[k] > x {
+            j = j - 1;
+            swap(d, j, k);
+        } else {
+            k = k + 1;
+        }
+    }
+    quick_sort(d, l, i);
+    quick_sort(d, j, r);
+}
+
+by_merge(nums as List<int>) as List<int> {
+    d as mut Data = Data { nums = nums };
+    last as int = d.nums.len() - 1;
+    edit as MutRef<Data> = d.mut_ref();
+    merge_sort(edit, 0, last);
+    return d.nums;
+}
+
+by_quick(nums as List<int>) as List<int> {
+    d as mut Data = Data { nums = nums };
+    last as int = d.nums.len() - 1;
+    edit as MutRef<Data> = d.mut_ref();
+    quick_sort(edit, 0, last);
+    return d.nums;
+}
+
+main() {
+    print("слиянием 1: {by_merge([5, 2, 3, 1])}");
+    print("слиянием 2: {by_merge([5, 1, 1, 2, 0, 0])}");
+    print("быстрая 1: {by_quick([5, 2, 3, 1])}");
+    print("быстрая 2: {by_quick([5, 1, 1, 2, 0, 0])}");
+}

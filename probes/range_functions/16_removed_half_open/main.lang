@@ -1,0 +1,8 @@
+//@ expect: check-fail
+//@ stderr: contains "expected expression, found `<`"
+//@ stderr: contains "|"
+main() {
+    for value in 0..<3 {
+        print(value);
+    }
+}

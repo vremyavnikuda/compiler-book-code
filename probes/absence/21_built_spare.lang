@@ -1,0 +1,10 @@
+//@ expect: check-fail
+//@ stderr: contains "E4001"
+//@ stderr: contains "made at run time"
+main() {
+    m as mut Map<int, string> = Map();
+    id as int = 3;
+    v as Ref<Map<int, string>> = m.ref();
+    f as Ref<string> = v.get(1).or("нет {id}");
+    print("{f}");
+}

@@ -1,0 +1,4 @@
+//@ expect: check-fail
+const square(n as int) as int (pure) { return n * n; }
+const AREA as int = square(6);
+main() {}

@@ -1,0 +1,23 @@
+//@ expect: run-pass
+//@ stdout: contains "sqrt = 3"
+//@ stdout: contains "floor = 3"
+//@ stdout: contains "ceil = 4"
+//@ stdout: contains "round = 4"
+//@ stdout: contains "is_nan = true"
+//@ stdout: contains "is_finite(z) = false"
+//@ stdout: contains "is_finite(w) = true"
+use std::math;
+
+main() {
+    x as float = 9.0;
+    print("sqrt = {math::sqrt_f64(x)}");
+    y as float = 3.7;
+    print("floor = {math::floor_f64(y)}");
+    print("ceil = {math::ceil_f64(y)}");
+    print("round = {math::round_f64(y)}");
+    z as float = math::div_f64(0.0, 0.0);
+    print("is_nan = {math::is_nan_f64(z)}");
+    print("is_finite(z) = {math::is_finite_f64(z)}");
+    w as float = 1.0;
+    print("is_finite(w) = {math::is_finite_f64(w)}");
+}

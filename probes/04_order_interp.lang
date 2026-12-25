@@ -1,0 +1,11 @@
+//@ expect: run-pass
+next(label as int) as int {
+    print("eval");
+    return label;
+}
+
+main() {
+    _a as int = next(1);
+    _b as int = next(2);
+    print("a={next(3)}, b={next(4)}");
+}

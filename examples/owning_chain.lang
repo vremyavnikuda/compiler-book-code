@@ -1,0 +1,16 @@
+//@ печатает: 1
+entity Node {
+    next as mut ~Node;
+    tag as int;
+
+    make(tag as int) as State {
+        State { tag = tag, next~ }
+    }
+}
+
+main() {
+    a as mut Node = Node(1);
+    b as Node = Node(2);
+    a.next = b;
+    print("{a.tag}");
+}

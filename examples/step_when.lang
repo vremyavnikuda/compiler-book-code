@@ -1,0 +1,15 @@
+//@ печатает: 7
+//@ печатает: -1
+//@ печатает: -1
+main() {
+    found as int = 7;
+    big as ~int = found.when { |v| v > 3 };
+    small as ~int = found.when { |v| v > 10 };
+
+    none as ~int = found.when { |v| v > 100 };
+    still as ~int = none.when { |v| v > 0 };
+
+    print("{big.or(-1)}");
+    print("{small.or(-1)}");
+    print("{still.or(-1)}");
+}

@@ -1,0 +1,525 @@
+public const PI as f64 = 3.141592653589793;
+public const E as f64 = 2.718281828459045;
+public const INF as f64 = div_f64(1.0, 0.0);
+public const NAN as f64 = div_f64(0.0, 0.0);
+
+public div_f64(a as f64, b as f64) as f64 (pure) {
+    return ieee_div_f64(a, b);
+}
+
+public sqrt_f64(x as f64) as f64 (pure) {
+    return ieee_sqrt_f64(x);
+}
+
+public is_nan_f64(x as f64) as bool (pure) {
+    value_copy as f64 = x;
+    return x != value_copy;
+}
+
+public is_finite_f64(x as f64) as bool (pure) {
+    return (x - x) == 0.0;
+}
+
+public is_inf_f64(x as f64) as bool (pure) {
+    return !is_nan_f64(x) && !is_finite_f64(x);
+}
+
+public is_zero_f64(x as f64) as bool (pure) {
+    return x == 0.0;
+}
+
+public trunc_f64(x as f64) as f64 (pure) {
+    limit as f64 = 4503599627370496.0;
+    if !is_finite_f64(x) || x >= limit || x <= -limit {
+        return x;
+    }
+    if x == 0.0 {
+        return x;
+    }
+    if x > -1.0 && x < 0.0 {
+        return -0.0;
+    }
+    return x.to_i64().or(0).to_f64();
+}
+
+public floor_f64(x as f64) as f64 (pure) {
+    t as f64 = trunc_f64(x);
+    if t > x {
+        return t - 1.0;
+    }
+    return t;
+}
+
+public ceil_f64(x as f64) as f64 (pure) {
+    t as f64 = trunc_f64(x);
+    if t < x {
+        return t + 1.0;
+    }
+    return t;
+}
+
+public round_f64(x as f64) as f64 (pure) {
+    t as f64 = trunc_f64(x);
+    d as f64 = x - t;
+    if d >= 0.5 {
+        return t + 1.0;
+    }
+    if d <= -0.5 {
+        return t - 1.0;
+    }
+    return t;
+}
+
+public abs_f64(x as f64) as f64 (pure) {
+    if x < 0.0 {
+        return -x;
+    }
+    if x == 0.0 {
+        return 0.0;
+    }
+    return x;
+}
+
+public min_f64(a as f64, b as f64) as f64 (pure) {
+    if is_nan_f64(a) {
+        return b;
+    }
+    if is_nan_f64(b) {
+        return a;
+    }
+    if a == 0.0 && b == 0.0 {
+        if div_f64(1.0, a) < 0.0 {
+            return a;
+        }
+        return b;
+    }
+    if a < b {
+        return a;
+    }
+    return b;
+}
+
+public max_f64(a as f64, b as f64) as f64 (pure) {
+    if is_nan_f64(a) {
+        return b;
+    }
+    if is_nan_f64(b) {
+        return a;
+    }
+    if a == 0.0 && b == 0.0 {
+        if div_f64(1.0, a) > 0.0 {
+            return a;
+        }
+        return b;
+    }
+    if a > b {
+        return a;
+    }
+    return b;
+}
+
+public clamp_f64(
+    x as f64, low as f64, high as f64,
+) as ~f64 (pure, requires(low <= high)) {
+    if is_nan_f64(x) {
+        return x;
+    }
+    if x < low {
+        return low;
+    }
+    if x > high {
+        return high;
+    }
+    return x;
+}
+
+public pow_int_f64(base as f64, exponent as u32) as f64 (pure) {
+    result as mut f64 = 1.0;
+    factor as mut f64 = base;
+    exp as mut u32 = exponent;
+    while exp > 0 {
+        if (exp % 2) == 1 {
+            result = result * factor;
+        }
+        exp = exp / 2;
+        if exp > 0 {
+            factor = factor * factor;
+        }
+    }
+    return result;
+}
+
+public abs_i64(x as i64) as i64 (pure) {
+    if x < 0 {
+        return -x;
+    }
+    return x;
+}
+
+public min<T: ordered>(a as T, b as T) as T (pure) {
+    if a < b {
+        return a;
+    }
+    return b;
+}
+
+public max<T: ordered>(a as T, b as T) as T (pure) {
+    if a > b {
+        return a;
+    }
+    return b;
+}
+
+public clamp<T: ordered>(
+    x as T, low as T, high as T,
+) as ~T (pure, requires(low <= high)) {
+    if x < low {
+        return low;
+    }
+    if x > high {
+        return high;
+    }
+    return x;
+}
+
+public min_i64(a as i64, b as i64) as i64 (pure) {
+    return min(a, b);
+}
+
+public max_i64(a as i64, b as i64) as i64 (pure) {
+    return max(a, b);
+}
+
+public clamp_i64(
+    x as i64, low as i64, high as i64,
+) as ~i64 (pure, requires(low <= high)) {
+    return clamp(x, low, high);
+}
+
+public clamp_i8(
+    x as i8, low as i8, high as i8,
+) as ~i8 (pure, requires(low <= high)) {
+    return clamp(x, low, high);
+}
+
+public clamp_decimal(
+    x as decimal, low as decimal, high as decimal,
+) as ~decimal (pure, requires(low <= high)) {
+    return clamp(x, low, high);
+}
+
+public pow_int_i64(base as i64, exponent as u32) as i64 (pure) {
+    result as mut i64 = 1;
+    factor as mut i64 = base;
+    exp as mut u32 = exponent;
+    while exp > 0 {
+        if (exp % 2) == 1 {
+            result = result * factor;
+        }
+        exp = exp / 2;
+        if exp > 0 {
+            factor = factor * factor;
+        }
+    }
+    return result;
+}
+
+private wrap_u8(v as i128) as u8 (pure) {
+    r as mut i128 = v % 256;
+    if r < 0 {
+        r = r + 256;
+    }
+    return r.to_u8().or(0);
+}
+
+private wrap_i8(v as i128) as i8 (pure) {
+    r as mut i128 = v % 256;
+    if r < 0 {
+        r = r + 256;
+    }
+    if r >= 128 {
+        return (r - 256).to_i8().or(0);
+    }
+    return r.to_i8().or(0);
+}
+
+private sat_u8(v as i128) as u8 (pure) {
+    if v < 0 {
+        return 0;
+    }
+    if v > 255 {
+        return 255;
+    }
+    return v.to_u8().or(0);
+}
+
+private sat_i8(v as i128) as i8 (pure) {
+    if v < -128 {
+        return -128;
+    }
+    if v > 127 {
+        return 127;
+    }
+    return v.to_i8().or(0);
+}
+
+public wrapping_add_u8(a as u8, b as u8) as u8 (pure) {
+    return a.add(b).or(wrap_u8(a.to_i128() + b.to_i128()));
+}
+
+public wrapping_sub_u8(a as u8, b as u8) as u8 (pure) {
+    return a.sub(b).or(wrap_u8(a.to_i128() - b.to_i128()));
+}
+
+public wrapping_mul_u8(a as u8, b as u8) as u8 (pure) {
+    return a.mul(b).or(wrap_u8(a.to_i128() * b.to_i128()));
+}
+
+public wrapping_neg_u8(a as u8) as u8 (pure) {
+    return wrap_u8(-a.to_i128());
+}
+
+public wrapping_pow_u8(base as u8, exp as u32) as u8 (pure) {
+    result as mut u8 = 1;
+    factor as mut u8 = base;
+    e as mut u32 = exp;
+    while e > 0 {
+        if (e % 2) == 1 {
+            result = wrapping_mul_u8(result, factor);
+        }
+        e = e / 2;
+        if e > 0 {
+            factor = wrapping_mul_u8(factor, factor);
+        }
+    }
+    return result;
+}
+
+public wrapping_shl_u8(x as u8, shift as u32) as u8 (pure) {
+    s as u64 = (shift % 8).to_u64();
+    return wrap_u8((x.to_u64() << s).to_i128());
+}
+
+public wrapping_shr_u8(x as u8, shift as u32) as u8 (pure) {
+    s as u8 = (shift % 8).to_u8().or(0);
+    return x >> s;
+}
+
+public saturating_add_u8(a as u8, b as u8) as u8 (pure) {
+    return a.add(b).or(255);
+}
+
+public saturating_sub_u8(a as u8, b as u8) as u8 (pure) {
+    return a.sub(b).or(0);
+}
+
+public saturating_mul_u8(a as u8, b as u8) as u8 (pure) {
+    return a.mul(b).or(255);
+}
+
+public saturating_neg_u8(a as u8) as u8 (pure) {
+    return sat_u8(-a.to_i128());
+}
+
+public saturating_pow_u8(base as u8, exp as u32) as u8 (pure) {
+    result as mut u8 = 1;
+    factor as mut u8 = base;
+    e as mut u32 = exp;
+    while e > 0 {
+        if (e % 2) == 1 {
+            result = saturating_mul_u8(result, factor);
+        }
+        e = e / 2;
+        if e > 0 {
+            factor = saturating_mul_u8(factor, factor);
+        }
+    }
+    return result;
+}
+
+public wrapping_add_i8(a as i8, b as i8) as i8 (pure) {
+    return a.add(b).or(wrap_i8(a.to_i128() + b.to_i128()));
+}
+
+public wrapping_sub_i8(a as i8, b as i8) as i8 (pure) {
+    return a.sub(b).or(wrap_i8(a.to_i128() - b.to_i128()));
+}
+
+public wrapping_mul_i8(a as i8, b as i8) as i8 (pure) {
+    return a.mul(b).or(wrap_i8(a.to_i128() * b.to_i128()));
+}
+
+public wrapping_abs_i8(a as i8) as i8 (pure) {
+    v as i128 = a.to_i128();
+    if v < 0 {
+        return wrap_i8(-v);
+    }
+    return a;
+}
+
+public wrapping_neg_i8(a as i8) as i8 (pure) {
+    return a.neg().or(wrap_i8(-a.to_i128()));
+}
+
+public wrapping_pow_i8(base as i8, exp as u32) as i8 (pure) {
+    result as mut i8 = 1;
+    factor as mut i8 = base;
+    e as mut u32 = exp;
+    while e > 0 {
+        if (e % 2) == 1 {
+            result = wrapping_mul_i8(result, factor);
+        }
+        e = e / 2;
+        if e > 0 {
+            factor = wrapping_mul_i8(factor, factor);
+        }
+    }
+    return result;
+}
+
+public wrapping_shl_i8(x as i8, shift as u32) as i8 (pure) {
+    s as i64 = (shift % 8).to_i64();
+    return wrap_i8((x.to_i64() << s).to_i128());
+}
+
+public wrapping_shr_i8(x as i8, shift as u32) as i8 (pure) {
+    s as i8 = (shift % 8).to_i8().or(0);
+    return x >> s;
+}
+
+public saturating_add_i8(a as i8, b as i8) as i8 (pure) {
+    return a.add(b).or(sat_i8(a.to_i128() + b.to_i128()));
+}
+
+public saturating_sub_i8(a as i8, b as i8) as i8 (pure) {
+    return a.sub(b).or(sat_i8(a.to_i128() - b.to_i128()));
+}
+
+public saturating_mul_i8(a as i8, b as i8) as i8 (pure) {
+    return a.mul(b).or(sat_i8(a.to_i128() * b.to_i128()));
+}
+
+public saturating_abs_i8(a as i8) as i8 (pure) {
+    v as i128 = a.to_i128();
+    if v < 0 {
+        return sat_i8(-v);
+    }
+    return a;
+}
+
+public saturating_neg_i8(a as i8) as i8 (pure) {
+    return a.neg().or(sat_i8(-a.to_i128()));
+}
+
+public saturating_pow_i8(base as i8, exp as u32) as i8 (pure) {
+    result as mut i8 = 1;
+    factor as mut i8 = base;
+    e as mut u32 = exp;
+    while e > 0 {
+        if (e % 2) == 1 {
+            result = saturating_mul_i8(result, factor);
+        }
+        e = e / 2;
+        if e > 0 {
+            factor = saturating_mul_i8(factor, factor);
+        }
+    }
+    return result;
+}
+
+private wrap_i64(v as i128) as i64 (pure) {
+    mod64 as i128 = 18446744073709551616;
+    half64 as i128 = 9223372036854775808;
+    r as mut i128 = v % mod64;
+    if r < 0 {
+        r = r + mod64;
+    }
+    if r >= half64 {
+        return (r - mod64).to_i64().or(0);
+    }
+    return r.to_i64().or(0);
+}
+
+public wrapping_add_i64(a as i64, b as i64) as i64 (pure) {
+    return a.add(b).or_else {
+        wrap_i64(a.to_i128() + b.to_i128())
+    };
+}
+
+public wrapping_sub_i64(a as i64, b as i64) as i64 (pure) {
+    return a.sub(b).or_else {
+        wrap_i64(a.to_i128() - b.to_i128())
+    };
+}
+
+public wrapping_mul_i64(a as i64, b as i64) as i64 (pure) {
+    return a.mul(b).or_else {
+        wrap_i64(a.to_i128() * b.to_i128())
+    };
+}
+
+public wrapping_add_u64(a as u64, b as u64) as u64 (pure) {
+    mod64 as i128 = 18446744073709551616;
+    return a.add(b).or_else {
+        (a.to_i128() + b.to_i128() - mod64).to_u64().or(0)
+    };
+}
+
+public wrapping_sub_u64(a as u64, b as u64) as u64 (pure) {
+    mod64 as i128 = 18446744073709551616;
+    return a.sub(b).or_else {
+        (a.to_i128() - b.to_i128() + mod64).to_u64().or(0)
+    };
+}
+
+public wrapping_mul_u64(a as u64, b as u64) as u64 (pure) {
+    base32 as u64 = 4294967296;
+    a_lo as u64 = a % base32;
+    a_hi as u64 = a / base32;
+    b_lo as u64 = b % base32;
+    b_hi as u64 = b / base32;
+    lo as u64 = a_lo * b_lo;
+    mid1 as u64 = (a_hi * b_lo) % base32;
+    mid2 as u64 = (a_lo * b_hi) % base32;
+    mid as u64 = ((mid1 + mid2) % base32) * base32;
+    return wrapping_add_u64(lo, mid);
+}
+
+public saturating_add_i64(a as i64, b as i64) as i64 (pure) {
+    return a.add(b).or_else {
+        match b < 0 {
+            true => -9223372036854775808,
+            false => 9223372036854775807,
+        }
+    };
+}
+
+public saturating_sub_i64(a as i64, b as i64) as i64 (pure) {
+    return a.sub(b).or_else {
+        match b < 0 {
+            true => 9223372036854775807,
+            false => -9223372036854775808,
+        }
+    };
+}
+
+public saturating_mul_i64(a as i64, b as i64) as i64 (pure) {
+    return a.mul(b).or_else {
+        match (a < 0) == (b < 0) {
+            true => 9223372036854775807,
+            false => -9223372036854775808,
+        }
+    };
+}
+
+public saturating_add_u64(a as u64, b as u64) as u64 (pure) {
+    return a.add(b).or(18446744073709551615);
+}
+
+public saturating_sub_u64(a as u64, b as u64) as u64 (pure) {
+    return a.sub(b).or(0);
+}
+
+public saturating_mul_u64(a as u64, b as u64) as u64 (pure) {
+    return a.mul(b).or(18446744073709551615);
+}

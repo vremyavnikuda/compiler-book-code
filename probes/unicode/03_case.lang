@@ -1,0 +1,23 @@
+//@ expect: run-pass
+//@ stdout: contains "fold=lang eq=true ne=false"
+use std::text;
+
+main() {
+    a as string = "Lang";
+    b as string = "lang";
+    a_v as Ref<string> = a.ref();
+    b_v as Ref<string> = b.ref();
+    eq as bool = text::equals_ignore_case(a_v, b_v);
+    ne as bool = a == b;
+    print("fold={text::case_fold(a_v)} eq={eq} ne={ne}");
+
+    assert text::case_fold("Straße") == "strasse";
+    assert text::equals_ignore_case("Straße", "STRASSE");
+    assert text::equals_ignore_case("ς", "σ");
+    assert text::equals_ignore_case("ﬃ", "FFI");
+    assert !text::equals_ignore_case("ﬃ", "FF");
+    assert !text::equals_ignore_case("ff", "ﬃ");
+    assert !text::equals_ignore_case("é", "e\u{301}");
+    assert text::equals_ignore_case("", "");
+    assert text::equals_ignore_case("\0ﬃ", "\0ffi");
+}

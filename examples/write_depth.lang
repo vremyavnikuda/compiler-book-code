@@ -1,0 +1,21 @@
+//@ печатает: o = Outer { inner = Inner { n = 9 } }
+//@ печатает: copy = Outer { inner = Inner { n = 1 } }
+//@ печатает: h = Holder { link = Shared { n = 9 } }
+struct Inner { n as mut int; }
+struct Outer { inner as mut Inner; }
+
+entity Shared { n as mut int; }
+struct Holder { link as mut Shared; }
+
+main() {
+    o as mut Outer = Outer { inner = Inner { n = 1 } };
+    copy as Outer = o.copy();
+    o.inner.n = 9;
+    print("o = {o}");
+    print("copy = {copy}");
+
+    s as Shared = Shared { n = 1 };
+    h as mut Holder = Holder { link = s };
+    h.link.n = 9;
+    print("h = {h}");
+}

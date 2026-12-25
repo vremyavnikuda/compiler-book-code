@@ -1,0 +1,77 @@
+public line(limit as Resource) as ~(~string) (io, alloc) {
+    return read_line(limit);
+}
+
+public byte() as ~u8 (io, no_alloc) {
+    return stdin_byte();
+}
+
+public char() as ~(~char) (io, no_alloc) {
+    return stdin_char();
+}
+
+public chunk(limit as Resource) as ~List<u8> (io, alloc) {
+    max as int = resource_bytes(limit);
+    if max == 0 {
+        empty as List<u8> = [];
+        return empty;
+    }
+    first as u8 = stdin_byte().or_return();
+    out as mut List<u8> = [first];
+    while out.len() < max {
+        match stdin_byte() {
+            b as u8 => {
+                out.push(b);
+            },
+            ~ => {
+                break;
+            },
+        };
+    }
+    return out;
+}
+
+public exact(limit as Resource) as ~List<u8> (io, alloc) {
+    max as int = resource_bytes(limit);
+    out as mut List<u8> = [];
+    while out.len() < max {
+        b as u8 = stdin_byte().or_return();
+        out.push(b);
+    }
+    return out;
+}
+
+public bytes_to_end(limit as Resource) as ~List<u8> (io, alloc) {
+    max as int = resource_bytes(limit);
+    out as mut List<u8> = [];
+    more as mut bool = false;
+    while true {
+        match stdin_byte() {
+            b as u8 => {
+                if out.len() < max {
+                    out.push(b);
+                } else {
+                    more = true;
+                    break;
+                }
+            },
+            ~ => {
+                break;
+            },
+        };
+    }
+    return out.when { |xs| !more && xs.len() <= max };
+}
+
+public write(text as Ref<string>) (io, no_alloc) {
+    write_text(text);
+}
+
+public eprint(text as Ref<string>) (io, no_alloc) {
+    ewrite_text(text);
+}
+
+public eprintln(text as Ref<string>) (io, no_alloc) {
+    ewrite_text(text);
+    ewrite_text("\n");
+}

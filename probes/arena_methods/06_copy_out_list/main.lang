@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "list: [42]"
+main() {
+    values as List<int> = arena(bytes(32), "t") { |a|
+        x as Span<int> = a.alloc(42);
+        a.copy_out(x)
+    };
+    print("list: {values}");
+}

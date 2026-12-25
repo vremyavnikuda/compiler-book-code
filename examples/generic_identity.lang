@@ -1,0 +1,22 @@
+//@ печатает: 42 текст
+//@ печатает: [1, 2] ["раз", "два"]
+identity<T>(value as T) as T {
+    return value;
+}
+
+pair<T>(a as T, b as T) as List<T> {
+    result as mut List<T> = [];
+    result.push(a);
+    result.push(b);
+    return result;
+}
+
+main() {
+    x as int = identity(42);
+    y as string = identity("текст");
+    print("{x} {y}");
+
+    nums as List<int> = pair(1, 2);
+    words as List<string> = pair("раз", "два");
+    print("{nums} {words}");
+}

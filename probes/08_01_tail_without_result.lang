@@ -1,0 +1,9 @@
+//@ expect: check-fail
+//@ stderr: contains "no result without `as`"
+show(x as int) {
+    x + 1
+}
+
+main() {
+    show(1);
+}

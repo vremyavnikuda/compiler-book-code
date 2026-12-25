@@ -1,0 +1,12 @@
+//@ expect: run-pass
+//@ stdout: contains "3.3333333333"
+//@ stdout: contains "2.50"
+main() {
+    a as decimal = 10.00d;
+    b as decimal = 3.00d;
+    print("{a / b}");
+
+    c as decimal = 10.00d;
+    d as decimal = 4.00d;
+    print("{c / d}");
+}

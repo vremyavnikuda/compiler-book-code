@@ -1,0 +1,8 @@
+//@ expect: run-pass
+//@ stdout: contains "sqrt = 3"
+use std::math;
+
+main() {
+    x as float = 9.0;
+    print("sqrt = {math::sqrt_f64(x)}");
+}

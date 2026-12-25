@@ -1,0 +1,6 @@
+//@ expect: check-fail
+const noisy(n as int) as int {
+    print("side effect");
+    return n;
+}
+main() { print(noisy(5)); }

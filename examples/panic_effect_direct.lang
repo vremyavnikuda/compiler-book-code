@@ -1,0 +1,8 @@
+//@ отвергается: effect `panic` is not declared
+divide(value as int) as int (io) {
+    return 10 / value;
+}
+
+main() {
+    print("{divide(2)}");
+}

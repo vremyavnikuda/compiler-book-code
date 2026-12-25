@@ -1,0 +1,39 @@
+//@ expect: run-pass
+//@ stdout: contains "ok"
+struct Box {
+    n as mut int;
+}
+
+cell Counter {
+    n as mut int = 0;
+
+    make() as State (alloc, idempotent) {
+        return State { n = 0 };
+    }
+
+    read_pure() as int (pure) {
+        return state.n;
+    }
+
+    read_idem() as int (idempotent) {
+        return state.n;
+    }
+
+    noop_mut() mut (pure) {
+    }
+
+    local_only() as int (pure) {
+        tmp as mut int = 1;
+        tmp = tmp + 2;
+        return tmp;
+    }
+
+    owned_arg(b as mut Box) as int (pure) {
+        b.n = 9;
+        return b.n;
+    }
+}
+
+main() {
+    print("ok");
+}

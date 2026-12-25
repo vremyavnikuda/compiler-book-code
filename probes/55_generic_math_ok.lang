@@ -1,0 +1,20 @@
+//@ expect: run-pass
+//@ stdout: contains "2 3"
+//@ stdout: contains "3.00"
+//@ stdout: contains "4"
+//@ stdout: contains "99"
+use std::math;
+
+show(low as int, high as int) {
+    print("{math::clamp(0, low, high).or(99)}");
+}
+
+main() {
+    print("{math::min(2, 3)} {math::max(2, 3)}");
+    print("{math::min_i64(3, 2)} {math::max_i64(3, 2)}");
+    print("{math::clamp_i64(5, 0, 3).or(-1)}");
+    print("{math::clamp_decimal(5d, 0d, 3d).or(-1d)}");
+    print("{math::min("a", "b")}");
+    show(4, 10);
+    show(10, -10);
+}

@@ -1,0 +1,9 @@
+//@ expect: run-pass
+//@ stdout: contains "wrapping_add: 0"
+use std::math;
+
+main() {
+    a as u8 = 255;
+    b as u8 = math::wrapping_add_u8(a, 1);
+    print("wrapping_add: {b}");
+}

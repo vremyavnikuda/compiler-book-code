@@ -1,0 +1,7 @@
+//@ expect: run-fail
+//@ stderr: contains "ArithmeticOverflow"
+main() {
+    u as uint = 0;
+    v as uint = u - 1;
+    print("v = {v}");
+}
